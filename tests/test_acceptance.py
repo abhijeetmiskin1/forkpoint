@@ -29,6 +29,13 @@ class WitnessAcceptance(unittest.TestCase):
         pickup = Source(HOLDOUT.name, "parcel_pickup.py", HOLDOUT.source)
         self.assertEqual(stateful_witnesses(pickup, "synthetic", limits=SearchLimits(max_depth=1)), [])
 
+    def test_rebound_source_declarations_abstain(self):
+        for edit in ('INITIAL_STATE += "late"', 'EVENTS[0] = "cancel"',
+                     'locker_result = other_function'):
+            with self.subTest(edit=edit):
+                source = Source(HOLDOUT.name, "pickup.py", HOLDOUT.source + "\n" + edit)
+                self.assertEqual(stateful_witnesses(source, "synthetic"), [])
+
     def test_pair_budget_reports_budget_without_a_guessed_witness(self):
         def reference(state, event):
             return (state + 1) % 3
@@ -103,10 +110,15 @@ class ProtocolAcceptance(unittest.TestCase):
             }}
             completed = subprocess.run(
                 [sys.executable, "-m", "forkpoint"],
-                input="{malformed-json}\n" + json.dumps(rank) + "\n",
+                input=("{malformed-json}\n"
+                       + json.dumps({"method": "rank", "params": {"private-marker": "sensitive-value"}})
+                       + "\n" + json.dumps(rank) + "\n"),
                 capture_output=True, text=True, check=True, timeout=5,
             )
         messages = [json.loads(line) for line in completed.stdout.splitlines()]
-        self.assertEqual(len(messages), 2)
+        self.assertEqual(len(messages), 3)
         self.assertIn("error", messages[0])
-        self.assertEqual(messages[1], {"result": {"ranking": []}})
+        self.assertIn("error", messages[1])
+        self.assertEqual(messages[2], {"result": {"ranking": []}})
+        self.assertNotIn("private-marker", completed.stderr)
+        self.assertNotIn("sensitive-value", completed.stderr)

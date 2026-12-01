@@ -1,4 +1,6 @@
+import json
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -99,8 +101,41 @@ def choose(state, event):
         prior = {"type": "answer", "turn": 1, "quote": "wire"}
         self.assertEqual(ledger.add(2, "g", "verified", proposition, (citation, prior)).status, "unclear")
 
+    def test_repeated_suggestion_and_failed_restart_are_session_local(self):
+        system = self.open()
+        self.assertEqual(system.suggest(), system.suggest())
+        self.answer(system, "The current state.")
+        self.assertTrue(system.notes()["verified"])
+        with self.assertRaises(KeyError):
+            system.start({}, [], {"path": "/unavailable/job.md"}, [], "ai_only")
+        self.assertEqual(system.notes(), {"verified": [], "contradicted": [], "unclear": []})
+        self.assertIsNone(system.suggest()["question"])
+
 
 class AssessmentPolicyTest(unittest.TestCase):
+    def test_wire_failed_restart_clears_the_previous_session(self):
+        messages = [
+            {"method": "start", "params": {
+                "resume": {"text_path": "/unavailable/resume.txt"}, "repos": [],
+                "job_description": {"path": "/unavailable/job.md"}, "build_results": [],
+                "mode": "copilot",
+            }},
+            {"method": "asked", "params": {"question": "What changed?"}},
+            {"method": "record", "params": {"candidate_answer": "Previous private answer."}},
+            {"method": "notes", "params": {}},
+            {"method": "start", "params": {}},
+            {"method": "notes", "params": {}},
+        ]
+        process = subprocess.run(
+            [sys.executable, "-m", "forkpoint"], text=True, capture_output=True,
+            input="".join(json.dumps(item) + "\n" for item in messages), check=True,
+        )
+        replies = [json.loads(line) for line in process.stdout.splitlines()]
+        self.assertTrue(replies[3]["result"]["unclear"])
+        self.assertIn("error", replies[4])
+        self.assertEqual(replies[5]["result"], {"verified": [], "contradicted": [], "unclear": []})
+        self.assertNotIn("Previous private answer", process.stderr)
+
     def test_typed_outcomes_paraphrases_and_scope(self):
         null = outcome("None", "test", None, "None", sequence=True)
         word = outcome('"None"', "test", None, "None", sequence=True)

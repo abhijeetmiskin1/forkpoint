@@ -255,18 +255,31 @@ def _data_root(job_path):
 
 
 class Forkpoint:
+    def __init__(self):
+        self._clear_session()
+
+    def _clear_session(self):
+        self.job = []
+        self.projects = []
+        self.state = InterviewState("copilot")
+        self.ledger = EvidenceLedger(())
+        self.bank = []
+
     def start(self, resume, repos, job_description, build_results, mode):
+        self._clear_session()
         deadline = time.monotonic() + PREPARATION_BUDGET_SECONDS
         root = _data_root(job_description["path"])
-        self.job = requirements(read_text(job_description["path"], authorized_root=root))
-        self.projects = prepare(
+        job = requirements(read_text(job_description["path"], authorized_root=root))
+        projects = prepare(
             read_text(resume["text_path"], authorized_root=root), repos,
-            {build["repo"]: build for build in build_results}, self.job,
+            {build["repo"]: build for build in build_results}, job,
             authorized_root=root, deadline=deadline,
         )
+        bank = _question_bank(projects, deadline)
+        ledger = EvidenceLedger(projects, job)
+        self.job, self.projects = job, projects
         self.state = InterviewState(mode)
-        self.ledger = EvidenceLedger(self.projects, self.job)
-        self.bank = _question_bank(self.projects, deadline)
+        self.ledger, self.bank = ledger, bank
         matched = sum(project.repo is not None for project in self.projects)
         return {
             "summary": (f"{len(self.projects)} projects are listed below. "

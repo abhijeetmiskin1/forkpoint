@@ -28,13 +28,8 @@ def _request(line):
     if not isinstance(request, dict):
         raise ValueError("Expected a request object")
     method, params = request.get("method"), request.get("params")
-    if not isinstance(method, str) or method not in PARAMETERS or not isinstance(params, dict):
+    if not isinstance(method, str) or method not in PARAMETERS:
         raise ValueError("Unknown method or invalid parameters")
-    expected = PARAMETERS[method]
-    if params.keys() != expected.keys() or any(
-        not isinstance(params[key], kind) for key, kind in expected.items()
-    ):
-        raise ValueError("Invalid parameters")
     return method, params
 
 
@@ -51,6 +46,13 @@ def main():
             continue
         try:
             method, params = _request(line)
+            if method == "start":
+                system = Forkpoint()
+            expected = PARAMETERS[method]
+            if not isinstance(params, dict) or params.keys() != expected.keys() or any(
+                not isinstance(params[key], kind) for key, kind in expected.items()
+            ):
+                raise ValueError("Invalid parameters")
             reply = json.dumps({"result": getattr(system, method)(**params)},
                                ensure_ascii=True, allow_nan=False)
         except Exception as exc:

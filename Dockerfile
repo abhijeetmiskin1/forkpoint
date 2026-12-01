@@ -5,7 +5,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/*
 
-ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONDONTWRITEBYTECODE=1 FORKPOINT_DATA_ROOT=/data
 WORKDIR /app
 COPY forkpoint/ /app/forkpoint/
 USER 65534:65534

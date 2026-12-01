@@ -305,10 +305,10 @@ def _statements(index, intelligence, matches, build):
     return found
 
 
-def prepare(resume, repos, builds, job):
+def prepare(resume, repos, builds, job, *, authorized_root=None, deadline=None):
     inventory = {}
     for repo in repos:
-        index = snapshot(repo)
+        index = snapshot(repo, authorized_root=authorized_root, deadline=deadline)
         inventory[repo["name"]] = index, inspect_repository(index)
     associations = _associate(_entries(resume, repos), repos, inventory)
     used = {repo for _, repo, _ in associations if repo is not None}

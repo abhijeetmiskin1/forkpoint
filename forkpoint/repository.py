@@ -167,17 +167,27 @@ def _safe_objects(objects):
     return True
 
 
-def _snapshot(view, objects, repo, head):
+def _remaining(deadline, limit):
+    if deadline is None:
+        return limit
+    seconds = min(limit, deadline - time.monotonic())
+    if seconds <= 0:
+        raise TimeoutError("Repository scan deadline reached")
+    return seconds
+
+
+def _snapshot(view, objects, repo, head, deadline):
     evidence = {"type": "commit", "repo": repo["name"], "commit": head}
     try:
         verified = _git(view, objects, "rev-parse", "--verify", f"{head}^{{commit}}",
-                        limit=100, timeout=2).strip().decode("ascii")
+                        limit=100, timeout=_remaining(deadline, 2)).strip().decode("ascii")
         if verified != head:
             return Snapshot()
     except (OSError, ValueError, subprocess.SubprocessError):
         return Snapshot()
     try:
-        tree = _git(view, objects, "ls-tree", "-rzl", head, limit=MAX_TREE, timeout=3)
+        tree = _git(view, objects, "ls-tree", "-rzl", head,
+                    limit=MAX_TREE, timeout=_remaining(deadline, 3))
     except (OSError, ValueError, subprocess.SubprocessError):
         return Snapshot(evidence)
 
@@ -201,7 +211,7 @@ def _snapshot(view, objects, repo, head):
             entries.append((path, identifier))
 
     sources = []
-    deadline = time.monotonic() + 5
+    deadline = time.monotonic() + _remaining(deadline, 5)
     for path, oid in sorted(entries, key=_source_order)[:MAX_SOURCES]:
         remaining = deadline - time.monotonic()
         if remaining <= 0:
@@ -215,8 +225,9 @@ def _snapshot(view, objects, repo, head):
     return Snapshot(evidence, tuple(sources))
 
 
-def snapshot(repo, *, authorized_root=None):
+def snapshot(repo, *, authorized_root=None, deadline=None):
     try:
+        _remaining(deadline, 2)
         root = Path(repo["path"])
         if not root.is_absolute() or ".." in root.parts or not stat.S_ISDIR(root.lstat().st_mode):
             return Snapshot()
@@ -242,6 +253,6 @@ def snapshot(repo, *, authorized_root=None):
                     "[core]\nrepositoryformatversion = 1\n[extensions]\nobjectformat = sha256\n",
                     encoding="ascii",
                 )
-            return _snapshot(view, objects, repo, head)
+            return _snapshot(view, objects, repo, head, deadline)
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
         return Snapshot()

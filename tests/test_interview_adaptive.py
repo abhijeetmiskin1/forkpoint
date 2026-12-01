@@ -1,0 +1,134 @@
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from benchmarks.stateful_cases import DEVELOPMENT, UNSUPPORTED_SOURCE
+from forkpoint import Forkpoint
+from forkpoint.assessment import rank_reports, trace_requirement
+from forkpoint.claims import outcome
+from forkpoint.evidence import EvidenceLedger
+
+
+class AdaptiveInterviewTest(unittest.TestCase):
+    def open(self, source=DEVELOPMENT.source):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        repo = root / "router"
+        repo.mkdir()
+        subprocess.run(["git", "init", "-q", "-b", "main", repo], check=True)
+        (repo / "router.py").write_text(source)
+        subprocess.run(["git", "-C", repo, "add", "."], check=True)
+        subprocess.run(
+            ["git", "-C", repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.test",
+             "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "commit", "-qm", "Add fixture"],
+            check=True,
+        )
+        resume = root / "resume.txt"
+        resume.write_text("PROJECTS\nRouter\nhttps://example.org/router\n- Defines a function next_route.\n")
+        job = root / "job.md"
+        job.write_text("## Requirements\n- Trace state transitions in small software components.\n"
+                       "- Implement a routing system.\n- Trace state machines in C++.\n")
+        system = Forkpoint()
+        system.start(
+            {"text_path": str(resume)}, [{"name": "router", "url": "https://example.org/router", "path": str(repo)}],
+            {"path": str(job)}, [], "ai_only",
+        )
+        return system
+
+    def answer(self, system, answer, question=None):
+        question = question or system.suggest()["question"]
+        system.asked(question)
+        return system.record(answer)
+
+    def test_policy_answers_choose_different_experiments(self):
+        system = self.open()
+        other = self.open()
+        opening = system.suggest()["question"]
+        self.assertIn("a path that returns an existing state", opening)
+        retained = self.answer(system, "The state stays the same.")
+        reset = self.answer(other, "It resets to the initial state.")
+        self.assertIn("single event", retained["follow_up"])
+        self.assertIn("in order", reset["follow_up"])
+        self.assertNotEqual(retained["follow_up"], reset["follow_up"])
+        self.answer(system, "wire")
+        result = self.answer(system, "The final state is relay.")
+        self.assertIn("matches", result["assessment"])
+        report = system.report()
+        self.assertEqual(report["skills"]["understanding"]["level"], 2)
+        self.assertEqual([fit["level"] for fit in report["job_fit"]], [2, None, None])
+        self.assertEqual(report["verdict"], "Inconclusive")
+
+    def test_override_binds_unique_atom_even_with_two_matching_hypotheses(self):
+        source = """INITIAL_STATE = 0
+EVENTS = ('arm', 'trigger')
+
+def choose(state, event):
+    if event == 'arm':
+        return 1
+    if event == 'trigger' and state != 0:
+        return state
+    return 0
+"""
+        system = self.open(source)
+        self.assertEqual(len([prompt for prompt in system.bank if prompt.stage == "sequence"]), 2)
+        result = self.answer(system, "1", 'What state does choose return from 0 after ["arm","trigger"]?')
+        self.assertIn("matches the returned state", result["assessment"])
+        self.assertEqual(len(system.notes()["verified"]), 1)
+
+    def test_ambiguous_keeps_alternatives_and_unsupported_abstains(self):
+        system = self.open()
+        result = self.answer(system, "Either the current state or the initial state.")
+        self.assertIn("uncertain", result["assessment"])
+        self.assertIn("in order", result["follow_up"])
+        self.assertEqual(system.notes()["contradicted"], [])
+        self.assertEqual(next(iter(system.state.compatible.values())), ("retain", "reset"))
+        unsupported = self.open(UNSUPPORTED_SOURCE)
+        self.assertFalse(any(prompt.witness for prompt in unsupported.bank))
+
+    def test_ledger_rejects_forged_lines_and_previous_answer_as_current(self):
+        system = self.open()
+        citation = system.suggest()["evidence"][0]
+        ledger = EvidenceLedger(system.projects)
+        ledger.capture(1, "wire")
+        proposition = outcome("wire", "test", "wire", "relay", sequence=True)
+        forged = dict(citation, path="../outside.py")
+        self.assertEqual(ledger.add(1, "g", "verified", proposition, (forged,)).status, "unclear")
+        ledger.capture(2, "relay")
+        prior = {"type": "answer", "turn": 1, "quote": "wire"}
+        self.assertEqual(ledger.add(2, "g", "verified", proposition, (citation, prior)).status, "unclear")
+
+
+class AssessmentPolicyTest(unittest.TestCase):
+    def test_typed_outcomes_paraphrases_and_scope(self):
+        null = outcome("None", "test", None, "None", sequence=True)
+        word = outcome('"None"', "test", None, "None", sequence=True)
+        self.assertIsNone(null.interpretations[0])
+        self.assertEqual(word.interpretations, ("None",))
+        for answer in ("No", "It doesn't run.", "The branch is not taken."):
+            observed = outcome(answer, "test", False, True, branch=True)
+            self.assertEqual(observed.interpretations, (False,))
+            self.assertIn(observed.quote, answer)
+        self.assertFalse(trace_requirement("Trace control flow in Go.", False))
+        self.assertFalse(trace_requirement("Trace control flow in C++.", False))
+        self.assertTrue(trace_requirement("Trace control flow in Python.", False))
+
+    def test_duplicate_conflicting_reports_abstain_and_use_one_id(self):
+        requirement = "Trace state transitions."
+        quote = f"- {requirement}"
+        evidence = [{"type": "code"}, {"type": "answer"}, {"type": "job_description", "quote": quote}]
+        def report(candidate, level):
+            return {"candidate": candidate, "report": {
+                "verdict": "Inconclusive", "evidence": [],
+                "job_fit": [{"requirement": requirement, "level": level, "evidence": evidence}],
+            }}
+        reports = [report("b", 2), report("b", 2), report("c", 4), report("c", 2)]
+        result = rank_reports(reports, [(requirement, quote)])
+        self.assertEqual(result, rank_reports(list(reversed(reports)), [(requirement, quote)]))
+        self.assertEqual([item["candidate"] for item in result["ranking"]], ["b", "c"])
+        self.assertIn("Conflicting", result["ranking"][1]["reason"])
+
+
+if __name__ == "__main__":
+    unittest.main()

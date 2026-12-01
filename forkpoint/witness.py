@@ -12,6 +12,7 @@ Scalar = bool | int | str | None
 COMPARE = {ast.Lt: operator.lt, ast.LtE: operator.le,
            ast.Gt: operator.gt, ast.GtE: operator.ge}
 SYMBOL = {ast.Lt: "<", ast.LtE: "<=", ast.Gt: ">", ast.GtE: ">="}
+REVERSED = {"<": ">", "<=": ">=", ">": "<", ">=": "<="}
 
 
 @dataclass(frozen=True)
@@ -41,9 +42,17 @@ class Witness:
                 f"`{self.argument}`?")
 
     def check_guard(self, answer):
-        guard = re.fullmatch(r"`?([\w]+)\s*(<=|>=|<|>)\s*(-?\d+)`?\.?", answer)
-        if guard and len(guard[3]) <= 15 and guard[1] == self.parameter:
-            return guard[2] == self.comparison and int(guard[3]) == self.argument
+        body = answer.rstrip(".").strip("`").strip()
+        if body.startswith("if ") and body.endswith(":"):
+            body = body[3:-1]
+        guard = re.fullmatch(r"([\w-]+)\s*(<=|>=|<|>)\s*([\w-]+)", body)
+        if guard:
+            left, comparison, right = guard.groups()
+            if right == self.parameter:
+                left, right = right, left
+                comparison = REVERSED[comparison]
+            if left == self.parameter and re.fullmatch(r"-?[0-9]{1,13}", right):
+                return comparison == self.comparison and int(right) == self.argument
         return None
 
 

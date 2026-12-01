@@ -1,0 +1,181 @@
+"""Validate small Python boundary cases without importing candidate code."""
+
+import ast
+from dataclasses import dataclass
+import operator
+import re
+
+from .repository import Source
+
+
+Scalar = bool | int | str | None
+COMPARE = {ast.Lt: operator.lt, ast.LtE: operator.le,
+           ast.Gt: operator.gt, ast.GtE: operator.ge}
+SYMBOL = {ast.Lt: "<", ast.LtE: "<=", ast.Gt: ">", ast.GtE: ">="}
+
+
+@dataclass(frozen=True)
+class Witness:
+    source: Source
+    function: str
+    parameter: str
+    start: int
+    end: int
+    argument: int
+    comparison: str
+    expected: Scalar
+    alternative: Scalar
+    branch_only: bool = False
+
+    @property
+    def evidence(self):
+        return self.source.evidence(self.start, self.end)
+
+    def question(self, project):
+        if self.branch_only:
+            return (f"In {project}, assuming execution reaches line {self.start} of "
+                    f"`{self.source.path}` with `{self.parameter}` equal to the integer "
+                    f"`{self.argument}`, does that if branch run?")
+        return (f"In {project}, what exact value does the body of `{self.function}` "
+                f"in `{self.source.path}` return when `{self.parameter}` is the integer "
+                f"`{self.argument}`?")
+
+    def check_guard(self, answer):
+        guard = re.fullmatch(r"`?([\w]+)\s*(<=|>=|<|>)\s*(-?\d+)`?\.?", answer)
+        if guard and len(guard[3]) <= 15 and guard[1] == self.parameter:
+            return guard[2] == self.comparison and int(guard[3]) == self.argument
+        return None
+
+
+def _integer(node):
+    if isinstance(node, ast.Constant) and type(node.value) is int:
+        return node.value
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+        if isinstance(node.operand, ast.Constant) and type(node.operand.value) is int:
+            return -node.operand.value
+    return None
+
+
+def _condition(node):
+    if not isinstance(node, ast.Compare) or len(node.ops) != 1:
+        return None
+    if not isinstance(node.left, ast.Name):
+        return None
+    comparison = type(node.ops[0])
+    boundary = _integer(node.comparators[0])
+    if comparison in COMPARE and boundary is not None and abs(boundary) <= 10**12:
+        return node.left.id, comparison, boundary
+    return None
+
+
+def _literal_return(node):
+    if not isinstance(node, ast.Return):
+        return False, None
+    if node.value is None:
+        return True, None
+    if isinstance(node.value, ast.Constant):
+        value = node.value.value
+        if value is None or type(value) is bool:
+            return True, value
+        if type(value) is str and len(value) <= 48 and value.isprintable():
+            return True, value
+    value = _integer(node.value)
+    return (True, value) if value is not None and abs(value) <= 10**12 else (False, None)
+
+
+def _validate(function, source):
+    args = function.args
+    parameters = args.posonlyargs + args.args
+    if (function.decorator_list or len(parameters) != 1 or args.vararg or args.kwarg
+            or args.kwonlyargs or args.defaults):
+        return None
+    parameter = parameters[0].arg
+    body = function.body[1:] if ast.get_docstring(function, clean=False) is not None else function.body
+    if len(body) == 1 and isinstance(body[0], ast.Return):
+        condition = _condition(body[0].value)
+        on_true, on_false = True, False
+    elif body and isinstance(body[0], ast.If):
+        branch = body[0]
+        tail = branch.orelse if len(body) == 1 else body[1:] if not branch.orelse else []
+        if len(branch.body) != 1 or len(tail) != 1:
+            return None
+        true_known, on_true = _literal_return(branch.body[0])
+        false_known, on_false = _literal_return(tail[0])
+        if not true_known or not false_known:
+            return None
+        condition = _condition(branch.test)
+    else:
+        return None
+    if (condition is None or condition[0] != parameter
+            or (type(on_true) is type(on_false) and on_true == on_false)):
+        return None
+
+    return _boundary(source, function.name, body[0].lineno, body[-1].end_lineno,
+                     condition, on_true, on_false)
+
+
+def _boundary(source, function, start, end, condition, on_true, on_false, branch_only=False):
+    parameter, comparison, argument = condition
+    # Strict and inclusive interpretations only disagree when both operands are equal.
+    expected_true = COMPARE[comparison](argument, argument)
+    switched_true = comparison in (ast.Lt, ast.Gt)
+    if expected_true == switched_true:
+        return None
+    expected = on_true if expected_true else on_false
+    alternative = on_true if switched_true else on_false
+    return Witness(source, function, parameter, start, end, argument, SYMBOL[comparison],
+                   expected, alternative, branch_only)
+
+
+def witnesses(source):
+    if not source.path.endswith(".py"):
+        return []
+    try:
+        tree = ast.parse(source.text)
+    except (SyntaxError, ValueError, RecursionError):
+        return []
+    definitions = {}
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            definitions.setdefault(node.name, []).append(node)
+    found = []
+    for functions in definitions.values():
+        if len(functions) == 1:
+            function = functions[0]
+            witness = _validate(function, source)
+            if witness is not None:
+                found.append(witness)
+            for node in function.body:
+                if not isinstance(node, ast.If) or (witness and node.lineno == witness.start):
+                    continue
+                condition = _condition(node.test)
+                if condition is not None:
+                    found.append(_boundary(source, function.name, node.lineno, node.test.end_lineno,
+                                           condition, True, False, branch_only=True))
+    return found
+
+
+def prediction(answer, branch_only=False):
+    """Read a single explicit literal prediction and leave other prose undecided."""
+    answer = answer.strip()
+    if not answer or len(answer) > 128 or "\n" in answer or "\r" in answer:
+        return None
+    if branch_only:
+        word = answer.rstrip(".").casefold()
+        if word in {"yes", "true", "no", "false"}:
+            return bool, word in {"yes", "true"}
+        return None
+    match = re.fullmatch(
+        r"(?:(?i:it returns?|returns?)\s+)?(?:`([^`]+)`|(.+?))\.?[,]?", answer
+    )
+    if match is None:
+        return None
+    value = match[1] or match[2]
+    if value.lower() in {"true", "false", "none"}:
+        value = value.lower().title()
+    try:
+        literal = ast.parse(value, mode="eval").body
+    except (SyntaxError, ValueError, RecursionError):
+        return None
+    known, result = _literal_return(ast.Return(value=literal))
+    return (type(result), result) if known else None

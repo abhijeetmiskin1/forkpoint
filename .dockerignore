@@ -1,0 +1,5 @@
+**
+!Dockerfile
+!forkpoint/
+!forkpoint/*.py
+forkpoint/__pycache__/

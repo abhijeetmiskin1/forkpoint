@@ -2,10 +2,11 @@
 
 import os
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import selectors
 import stat
 import subprocess
+import tempfile
 import time
 
 
@@ -13,12 +14,18 @@ MAX_BLOB = 64 * 1024
 MAX_TREE = 2 * 1024 * 1024
 MAX_SOURCES = 48
 LANGUAGES = {
-    ".c": "C", ".cc": "C++", ".cpp": "C++", ".cs": "C#", ".go": "Go",
+    ".c": "C", ".h": "C/C++", ".cc": "C++", ".cpp": "C++", ".hpp": "C++",
+    ".cs": "C#", ".go": "Go",
     ".java": "Java", ".js": "JavaScript", ".mjs": "JavaScript",
     ".py": "Python", ".rs": "Rust", ".sql": "SQL", ".ts": "TypeScript",
-    ".tsx": "TypeScript",
+    ".tsx": "TypeScript", ".jsx": "JavaScript", ".cjs": "JavaScript",
 }
-CONFIG_NAMES = {"dockerfile", "makefile", "package.json", "pyproject.toml"}
+CONFIG_NAMES = {
+    "dockerfile", "makefile", "package.json", "pyproject.toml", "cargo.toml",
+    "go.mod", "pom.xml", "build.gradle", "build.gradle.kts", "requirements.txt",
+    "cmakelists.txt", "tsconfig.json",
+}
+READMES = {"readme", "readme.md", "readme.rst", "readme.txt"}
 
 
 @dataclass(frozen=True)
@@ -40,25 +47,46 @@ class Snapshot:
     sources: tuple[Source, ...] = ()
 
 
-def read_text(path, limit=512 * 1024):
+def _belongs_to(root, path):
+    if root is None:
+        return True
+    return path.resolve(strict=True).is_relative_to(Path(root).resolve(strict=True))
+
+
+def read_text(path, limit=512 * 1024, *, authorized_root=None):
+    """Read an explicit harness input as bounded text, without following a final symlink."""
+    if not isinstance(path, (str, Path)):
+        return ""
+    candidate = Path(path)
+    if not candidate.is_absolute() or ".." in candidate.parts:
+        return ""
     try:
-        with Path(path).open("rb") as stream:
-            return stream.read(limit).decode("utf-8", errors="replace")
-    except OSError:
+        if not _belongs_to(authorized_root, candidate):
+            return ""
+        descriptor = os.open(candidate, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+        with os.fdopen(descriptor, "rb") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
+                return ""
+            data = stream.read(limit + 1)
+            if len(data) > limit or b"\0" in data:
+                return ""
+            return data.decode("utf-8", errors="replace")
+    except (OSError, RuntimeError, ValueError):
         return ""
 
 
-def _git(root, *args, limit, timeout):
+def _git(view, objects, *args, limit, timeout):
     env = {
         "PATH": os.defpath + os.pathsep + os.environ.get("PATH", ""),
         "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
         "GIT_NO_REPLACE_OBJECTS": "1", "GIT_NO_LAZY_FETCH": "1",
         "GIT_ALLOW_PROTOCOL": "", "GIT_OPTIONAL_LOCKS": "0", "LC_ALL": "C",
+        "GIT_OBJECT_DIRECTORY": str(objects),
     }
     with subprocess.Popen(
-        ["git", "-c", f"safe.directory={root}", "-c", "core.fsmonitor=false",
-         "--git-dir", str(root / ".git"), *args],
-        cwd=root, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+        ["git", "--no-pager", "--git-dir", str(view), *args],
+        cwd=view, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
     ) as process, selectors.DefaultSelector() as ready:
         ready.register(process.stdout, selectors.EVENT_READ)
@@ -83,39 +111,73 @@ def _git(root, *args, limit, timeout):
 
 
 def _eligible(path):
-    file = Path(path)
-    if file.name.lower() in CONFIG_NAMES:
-        return True
-    return file.suffix.lower() in LANGUAGES and not any(
+    file = PurePosixPath(path)
+    if file.is_absolute() or file.as_posix() != path or "\\" in path or any(
         part.startswith(".") or part.lower() in {"vendor", "node_modules", "dist"}
         for part in file.parts
-    )
+    ):
+        return False
+    return (file.suffix.lower() in LANGUAGES or file.name.lower() in CONFIG_NAMES
+            or (len(file.parts) == 1 and file.name.lower() in READMES))
 
 
 def _source_order(entry):
     path, _ = entry
     file = Path(path)
     is_test = any(part.lower().startswith("test") for part in file.parts)
-    return is_test, file.name.lower() not in CONFIG_NAMES, len(file.parts), path
+    is_readme = file.name.lower() in READMES
+    return is_readme, is_test, file.name.lower() not in CONFIG_NAMES, len(file.parts), path
 
 
-def snapshot(repo):
-    try:
-        root = Path(repo["path"])
-        if not root.is_absolute() or ".." in root.parts or not stat.S_ISDIR(root.lstat().st_mode):
-            return Snapshot()
-        # The harness owns the supplied root, which may use an OS alias such as /tmp on macOS.
-        root = root.resolve(strict=True)
-        if not stat.S_ISDIR((root / ".git").lstat().st_mode):
-            return Snapshot()
-        head = _git(root, "rev-parse", "--verify", "refs/heads/main^{commit}",
-                    limit=100, timeout=2).strip().decode("ascii")
-    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
-        return Snapshot()
+def _object_id(value):
+    return len(value) in {40, 64} and all(character in "0123456789abcdef" for character in value)
 
+
+def _main_revision(git):
+    branches = git / "refs" / "heads"
+    for path in (git, git / "refs", branches):
+        if not stat.S_ISDIR(path.lstat().st_mode):
+            return ""
+    loose = branches / "main"
+    if os.path.lexists(loose):
+        return read_text(loose, 128, authorized_root=git).strip()
+    packed = read_text(git / "packed-refs", 256 * 1024, authorized_root=git)
+    return next((line.removesuffix(" refs/heads/main") for line in packed.splitlines()
+                 if line.endswith(" refs/heads/main")), "")
+
+
+def _safe_objects(objects):
+    for folder in (objects, objects / "info", objects / "pack"):
+        if not stat.S_ISDIR(folder.lstat().st_mode):
+            return False
+    if any(os.path.lexists(objects / "info" / name) for name in ("alternates", "http-alternates")):
+        return False
+    # The harness normally materializes one pack; bound validation of larger clones too.
+    entries = 0
+    for item in objects.iterdir():
+        if item.is_symlink():
+            return False
+        if item.name not in {"pack", "info"} and (
+                len(item.name) != 2 or not stat.S_ISDIR(item.lstat().st_mode)):
+            return False
+        for child in item.iterdir():
+            entries += 1
+            if entries > 40_000 or not stat.S_ISREG(child.lstat().st_mode):
+                return False
+    return True
+
+
+def _snapshot(view, objects, repo, head):
     evidence = {"type": "commit", "repo": repo["name"], "commit": head}
     try:
-        tree = _git(root, "ls-tree", "-rzl", head, limit=MAX_TREE, timeout=3)
+        verified = _git(view, objects, "rev-parse", "--verify", f"{head}^{{commit}}",
+                        limit=100, timeout=2).strip().decode("ascii")
+        if verified != head:
+            return Snapshot()
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return Snapshot()
+    try:
+        tree = _git(view, objects, "ls-tree", "-rzl", head, limit=MAX_TREE, timeout=3)
     except (OSError, ValueError, subprocess.SubprocessError):
         return Snapshot(evidence)
 
@@ -128,14 +190,15 @@ def snapshot(repo):
         mode, kind, oid, size = fields
         if mode not in (b"100644", b"100755") or kind != b"blob":
             continue
-        if not 0 < int(size) <= MAX_BLOB:
+        if not size.isdigit() or not 0 < int(size) <= MAX_BLOB:
             continue
         try:
             path = name.decode("utf-8")
+            identifier = oid.decode("ascii")
         except UnicodeDecodeError:
             continue
-        if path.isprintable() and _eligible(path):
-            entries.append((path, oid.decode("ascii")))
+        if _object_id(identifier) and path.isprintable() and _eligible(path):
+            entries.append((path, identifier))
 
     sources = []
     deadline = time.monotonic() + 5
@@ -144,9 +207,41 @@ def snapshot(repo):
         if remaining <= 0:
             break
         try:
-            raw = _git(root, "cat-file", "blob", oid, limit=MAX_BLOB, timeout=remaining)
+            raw = _git(view, objects, "cat-file", "blob", oid, limit=MAX_BLOB, timeout=remaining)
             if b"\0" not in raw:
                 sources.append(Source(repo["name"], path, raw.decode("utf-8")))
         except (OSError, ValueError, subprocess.SubprocessError):
             continue
     return Snapshot(evidence, tuple(sources))
+
+
+def snapshot(repo, *, authorized_root=None):
+    try:
+        root = Path(repo["path"])
+        if not root.is_absolute() or ".." in root.parts or not stat.S_ISDIR(root.lstat().st_mode):
+            return Snapshot()
+        # The harness owns the supplied root, which may use an OS alias such as /tmp on macOS.
+        root = root.resolve(strict=True)
+        if not _belongs_to(authorized_root, root):
+            return Snapshot()
+        git = root / ".git"
+        head = _main_revision(git)
+        objects = git / "objects"
+        if not _object_id(head) or not _safe_objects(objects):
+            return Snapshot()
+
+        # Git opens only the supplied object database. Never read the candidate's
+        # local Git config, alternates, remotes, filters or worktree content.
+        with tempfile.TemporaryDirectory(prefix="forkpoint-git-") as temporary:
+            view = Path(temporary)
+            (view / "objects").mkdir()
+            (view / "refs").mkdir()
+            (view / "HEAD").write_text(f"{head}\n", encoding="ascii")
+            if len(head) == 64:
+                (view / "config").write_text(
+                    "[core]\nrepositoryformatversion = 1\n[extensions]\nobjectformat = sha256\n",
+                    encoding="ascii",
+                )
+            return _snapshot(view, objects, repo, head)
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+        return Snapshot()

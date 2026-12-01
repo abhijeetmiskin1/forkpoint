@@ -1,0 +1,32 @@
+{
+  "zero": {
+    "actual_questions": 0,
+    "suggestions": 0,
+    "schema_and_references_valid": true,
+    "last_suggestion_null": false
+  },
+  "one": {
+    "actual_questions": 1,
+    "suggestions": 1,
+    "schema_and_references_valid": true,
+    "last_suggestion_null": false
+  },
+  "ten": {
+    "actual_questions": 10,
+    "suggestions": 10,
+    "schema_and_references_valid": true,
+    "last_suggestion_null": false
+  },
+  "early-ai": {
+    "actual_questions": 7,
+    "suggestions": 8,
+    "schema_and_references_valid": true,
+    "last_suggestion_null": true
+  },
+  "unanswered": {
+    "actual_questions": 0,
+    "suggestions": 1,
+    "schema_and_references_valid": true,
+    "last_suggestion_null": false
+  }
+}

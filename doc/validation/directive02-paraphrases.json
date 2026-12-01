@@ -1,0 +1,248 @@
+{
+  "groups": [
+    {
+      "cases": [
+        {
+          "answer": "Yes.",
+          "classification": "matches",
+          "expected": "matches",
+          "interpretations": [
+            true
+          ]
+        },
+        {
+          "answer": "The branch runs!",
+          "classification": "matches",
+          "expected": "matches",
+          "interpretations": [
+            true
+          ]
+        },
+        {
+          "answer": "It runs.",
+          "classification": "matches",
+          "expected": "matches",
+          "interpretations": [
+            true
+          ]
+        },
+        {
+          "answer": "Yeah.",
+          "classification": "unresolved",
+          "expected": "matches",
+          "interpretations": []
+        },
+        {
+          "answer": "Yes, the condition is met.",
+          "classification": "unresolved",
+          "expected": "matches",
+          "interpretations": []
+        },
+        {
+          "answer": "The branch is taken because the threshold has been reached.",
+          "classification": "unresolved",
+          "expected": "matches",
+          "interpretations": []
+        },
+        {
+          "answer": "It doesn't run.",
+          "classification": "differs",
+          "expected": "differs",
+          "interpretations": [
+            false
+          ]
+        },
+        {
+          "answer": "False.",
+          "classification": "differs",
+          "expected": "differs",
+          "interpretations": [
+            false
+          ]
+        },
+        {
+          "answer": "The branch isn't taken.",
+          "classification": "differs",
+          "expected": "differs",
+          "interpretations": [
+            false
+          ]
+        }
+      ],
+      "concept": "branch result"
+    },
+    {
+      "cases": [
+        {
+          "answer": "It keeps the current state.",
+          "classification": "matches",
+          "expected": "matches",
+          "interpretations": [
+            "retain"
+          ]
+        },
+        {
+          "answer": "The state stays the same.",
+          "classification": "matches",
+          "expected": "matches",
+          "interpretations": [
+            "retain"
+          ]
+        },
+        {
+          "answer": "The previous state.",
+          "classification": "matches",
+          "expected": "matches",
+          "interpretations": [
+            "retain"
+          ]
+        },
+        {
+          "answer": "It hangs onto the old state.",
+          "classification": "unresolved",
+          "expected": "matches",
+          "interpretations": []
+        },
+        {
+          "answer": "It preserves its earlier result when nothing matches.",
+          "classification": "unresolved",
+          "expected": "matches",
+          "interpretations": []
+        },
+        {
+          "answer": "It returns the initial state.",
+          "classification": "differs",
+          "expected": "differs",
+          "interpretations": [
+            "reset"
+          ]
+        },
+        {
+          "answer": "It resets to the initial state.",
+          "classification": "differs",
+          "expected": "differs",
+          "interpretations": [
+            "reset"
+          ]
+        }
+      ],
+      "concept": "fallthrough policy"
+    },
+    {
+      "cases": [
+        {
+          "answer": "Current state.",
+          "classification": "matches",
+          "expected": "matches",
+          "interpretations": [
+            "retain"
+          ]
+        },
+        {
+          "answer": "It uses the current state in the guards.",
+          "classification": "matches",
+          "expected": "matches",
+          "interpretations": [
+            "retain"
+          ]
+        },
+        {
+          "answer": "It reads the previous state in the checks.",
+          "classification": "matches",
+          "expected": "matches",
+          "interpretations": [
+            "retain"
+          ]
+        },
+        {
+          "answer": "It bases the check on the latest carried value.",
+          "classification": "unresolved",
+          "expected": "matches",
+          "interpretations": []
+        },
+        {
+          "answer": "The initial state.",
+          "classification": "differs",
+          "expected": "differs",
+          "interpretations": [
+            "initial_guards"
+          ]
+        },
+        {
+          "answer": "It uses the initial state in the checks.",
+          "classification": "differs",
+          "expected": "differs",
+          "interpretations": [
+            "initial_guards"
+          ]
+        }
+      ],
+      "concept": "guard policy"
+    },
+    {
+      "cases": [
+        {
+          "answer": "relay",
+          "classification": "matches",
+          "expected": "matches",
+          "interpretations": [
+            "relay"
+          ]
+        },
+        {
+          "answer": "'relay'",
+          "classification": "matches",
+          "expected": "matches",
+          "interpretations": [
+            "relay"
+          ]
+        },
+        {
+          "answer": "It ends in relay.",
+          "classification": "matches",
+          "expected": "matches",
+          "interpretations": [
+            "relay"
+          ]
+        },
+        {
+          "answer": "The next state is relay.",
+          "classification": "matches",
+          "expected": "matches",
+          "interpretations": [
+            "relay"
+          ]
+        },
+        {
+          "answer": "After the earlier event, relay is still active.",
+          "classification": "unresolved",
+          "expected": "matches",
+          "interpretations": []
+        },
+        {
+          "answer": "wire",
+          "classification": "differs",
+          "expected": "differs",
+          "interpretations": [
+            "wire"
+          ]
+        },
+        {
+          "answer": "It ends in wire.",
+          "classification": "differs",
+          "expected": "differs",
+          "interpretations": [
+            "wire"
+          ]
+        }
+      ],
+      "concept": "final state"
+    }
+  ],
+  "limitations": "Fixed English examples evaluate extraction coverage only.",
+  "totals": {
+    "differs_correct": 9,
+    "matches_correct": 13,
+    "matches_unresolved": 7
+  }
+}

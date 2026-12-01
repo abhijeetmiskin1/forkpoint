@@ -1,0 +1,157 @@
+{
+  "adw_median_witness_length": 2.0,
+  "adw_supported_pairs_covered": 2,
+  "cases": [
+    {
+      "adw": {
+        "audited_witnesses": 1,
+        "compile_and_search_max_seconds": 0.0002288329997099936,
+        "compile_and_search_p50_seconds": 0.00010850001126527786,
+        "stable_over_repeats": true,
+        "validated_witnesses": [
+          {
+            "agrees_with_independent_labels": true,
+            "alternative": "wire",
+            "assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "events": [
+              7,
+              -1
+            ],
+            "expected": "relay",
+            "independent_alternative_trace": [
+              "relay",
+              "wire"
+            ],
+            "independent_reference_trace": [
+              "relay",
+              "relay"
+            ],
+            "oracle_method": "restricted_python_source_replay",
+            "search_steps": 11,
+            "shortest_in_independently_labeled_domain": true,
+            "source_reference": {
+              "end_line": 9,
+              "path": "relay_router.py",
+              "repo": "relay_router",
+              "start_line": 4,
+              "type": "code"
+            },
+            "valid_source_span": true
+          }
+        ],
+        "witnesses_passing_audit": 1
+      },
+      "event_alphabet": [
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        6,
+        7,
+        8
+      ],
+      "fixed_bank": {
+        "alternative_trace": [
+          "relay",
+          "wire"
+        ],
+        "events": [
+          7,
+          -1
+        ],
+        "reference_trace": [
+          "relay",
+          "relay"
+        ]
+      },
+      "partition": "development",
+      "reference_state_model": "hand-authored transition table",
+      "repository_family": "relay_router",
+      "source_sha256": "8c08d9dc2413d4f0d1a65f1bdaf697a1245441308931997901fcf26b0e54233e"
+    },
+    {
+      "adw": {
+        "audited_witnesses": 1,
+        "compile_and_search_max_seconds": 0.0004527500132098794,
+        "compile_and_search_p50_seconds": 0.0001403329661116004,
+        "stable_over_repeats": true,
+        "validated_witnesses": [
+          {
+            "agrees_with_independent_labels": true,
+            "alternative": "declined",
+            "assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "events": [
+              "credit",
+              "collect"
+            ],
+            "expected": "delivered",
+            "independent_alternative_trace": [
+              "credited",
+              "declined"
+            ],
+            "independent_reference_trace": [
+              "credited",
+              "delivered"
+            ],
+            "oracle_method": "restricted_python_source_replay",
+            "search_steps": 5,
+            "shortest_in_independently_labeled_domain": true,
+            "source_reference": {
+              "end_line": 11,
+              "path": "parcel_pickup.py",
+              "repo": "parcel_pickup",
+              "start_line": 4,
+              "type": "code"
+            },
+            "valid_source_span": true
+          }
+        ],
+        "witnesses_passing_audit": 1
+      },
+      "event_alphabet": [
+        "collect",
+        "credit"
+      ],
+      "fixed_bank": {
+        "alternative_trace": [
+          "credited",
+          "declined"
+        ],
+        "events": [
+          "credit",
+          "collect"
+        ],
+        "reference_trace": [
+          "credited",
+          "delivered"
+        ]
+      },
+      "partition": "holdout",
+      "reference_state_model": "hand-authored transition table",
+      "repository_family": "parcel_pickup",
+      "source_sha256": "4d1c60824ca1ae8701a344747e039b464df09eb4b10a025170ddfeb9c5b3943e"
+    }
+  ],
+  "comparison_scope": "The fixed prevalidated bank exhaustively labels the same fixture alphabets through depth two without candidate conditioning. Both methods may find equally short scenarios. This is a two-pair algorithm check, not an interview-quality comparison.",
+  "fixed_bank_median_witness_length": 2.0,
+  "fixed_bank_supported_pairs_covered": 2,
+  "hardware": "macOS-26.3-arm64-arm-64bit",
+  "independently_audited_witnesses": 2,
+  "python": "3.11.18",
+  "repeated_compilations_per_case": 25,
+  "supported_pairs": 2,
+  "unsupported_abstentions": 1,
+  "unsupported_cases": 1,
+  "witnesses_passing_audit": 2
+}

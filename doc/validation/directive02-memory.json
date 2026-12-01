@@ -1,0 +1,19 @@
+[
+  {
+    "platform": "macOS arm64",
+    "candidate": "candidate_01-copilot",
+    "calls": 14,
+    "ru_maxrss_units": "bytes",
+    "python_ru_maxrss": 24199168,
+    "max_child_ru_maxrss": 4587520
+  },
+  {
+    "platform": "Docker Linux aarch64",
+    "candidate": "candidate_01-copilot",
+    "calls": 14,
+    "ru_maxrss_units": "KiB",
+    "python_ru_maxrss": 23392,
+    "max_child_ru_maxrss": null,
+    "cgroup_memory_peak_bytes": 17936384
+  }
+]

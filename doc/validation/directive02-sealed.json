@@ -1,0 +1,56 @@
+{
+  "evaluated_core_module": "forkpoint/stateful.py from the archived policy revision",
+  "evaluated_core_module_sha256": "f2355498a543331f210b70ee56e4646869e561c636ee3a77cf9a7665faf167e6",
+  "family": "incremental index lifecycle",
+  "pairs": [
+    {
+      "alternative_trace": [
+        1,
+        2,
+        0
+      ],
+      "evaluated_steps": 6,
+      "events": [
+        "merge",
+        "merge",
+        "poll"
+      ],
+      "expected_minimum": 3,
+      "hypothesis": "RESET_ON_FALLTHROUGH",
+      "independent_minimum": 3,
+      "independently_validated": true,
+      "reference_trace": [
+        1,
+        2,
+        2
+      ]
+    },
+    {
+      "alternative_trace": [
+        1,
+        1
+      ],
+      "evaluated_steps": 3,
+      "events": [
+        "merge",
+        "merge"
+      ],
+      "expected_minimum": 2,
+      "hypothesis": "INITIAL_STATE_GUARDS",
+      "independent_minimum": 2,
+      "independently_validated": true,
+      "reference_trace": [
+        1,
+        2
+      ]
+    }
+  ],
+  "policy_revision_before_fixture_authoring": "8484ff49b816e9b5ee88e9a27c0da6a863b5a064",
+  "supported_fixture_sha256": "33649e315a86679220640aa3f1cb81692e3894a77db99698770849fb8477055b",
+  "supported_pairs": 2,
+  "unexpected_pairs": [],
+  "unsupported_abstentions": 1,
+  "unsupported_cases": 1,
+  "unsupported_fixture_sha256": "5d8bb1f57513fc3382738f9661c7e989fe0e80acd85bdefc515ecbe877434fb5",
+  "validated_pairs": 2
+}

@@ -78,7 +78,7 @@ UNSUPPORTED = {"service/bridge.ts", "native/hash.c"}
 
 
 def render_answer(value):
-    return ("Yes" if value else "No") if type(value) is bool else str(value)
+    return repr(value)
 
 
 def evaluate(engine_type, extract, source_type):

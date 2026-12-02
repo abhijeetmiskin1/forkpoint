@@ -1,0 +1,327 @@
+"""Validate small non-Python guard fragments under explicit primitive types."""
+
+from collections import Counter
+from dataclasses import dataclass
+from pathlib import PurePosixPath
+import re
+
+from .repository import Source
+from .semantics import Comparison, Field, Operator
+from .witness import REVERSED, Witness
+
+
+_LANGUAGES = {
+    ".js": "JavaScript", ".mjs": "JavaScript", ".cjs": "JavaScript",
+    ".ts": "TypeScript", ".java": "Java", ".c": "C",
+}
+_JS = {"JavaScript", "TypeScript"}
+_TOKEN = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]*|[0-9][A-Za-z0-9_$]*|<=|>=|\?\.|\S")
+_IDENTIFIER = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]*\Z")
+_DECIMAL = re.compile(r"(?:0|[1-9][0-9]{0,15})\Z")
+_RELATIONS = frozenset(REVERSED)
+_MAX_SOURCE_BYTES = 64 * 1024
+_MAX_WITNESSES = 32
+_C_RETURN_TYPES = frozenset({"void", "int", "char", "long", "short", "float", "double",
+                             "signed", "unsigned", "_Bool"})
+_RESERVED_OPERANDS = frozenset({"true", "false", "null", "undefined", "NaN", "Infinity",
+                                "if", "else", "for", "while", "return", "this", "super"})
+
+
+@dataclass(frozen=True)
+class LanguageWitness(Witness):
+    language: str = ""
+    domain: str = ""
+
+    @property
+    def predicate(self):
+        return Comparison(Field.EVENT, Operator(self.comparison), self.argument)
+
+    @property
+    def assumptions(self):
+        return (f"The variable is {self.domain}.",
+                "The cited guard is reached and its local variable has the stated value.",
+                "This validates a guard outcome without claiming reachability or surrounding behavior.")
+
+    def question(self, project):
+        if not self.branch_only:
+            return (f"In {project}, what does the {self.language} function body `{self.function}` "
+                    f"at line {self.start} of `{self.source.path}` return when `{self.parameter}` is "
+                    f"{self.argument} as {self.domain}?")
+        return (f"In {project}, if execution reaches the {self.language} guard on line {self.start} "
+                f"of `{self.source.path}` with `{self.parameter}` equal to {self.argument} "
+                f"as {self.domain}, is the if branch taken?")
+
+    def check_guard(self, answer):
+        if len(answer) > 192 or "\n" in answer:
+            return None
+        condition = answer.rstrip(".").strip().strip("`")
+        if condition.startswith("if (") and condition.endswith(")"):
+            condition = condition[4:-1]
+        try:
+            comparison = _comparison([token.text for token in _lex(condition, self.language)])
+        except Unlexable:
+            return None
+        if comparison and comparison[0] == self.parameter:
+            return comparison[1:] == (self.comparison, self.argument)
+        return None
+
+
+class Unlexable(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class Token:
+    text: str
+    line: int
+
+
+@dataclass(frozen=True)
+class FunctionScope:
+    name: str
+    opening: int
+    parameters: frozenset[str]
+    return_type: str | None
+
+
+def _quoted(text, position, quote):
+    cursor = position + len(quote)
+    while cursor < len(text):
+        if text.startswith(quote, cursor):
+            return cursor + len(quote)
+        if text[cursor] == "\\":
+            cursor += 2
+            continue
+        if quote == "`" and text.startswith("${", cursor):
+            raise Unlexable("interpolated template literal")
+        if text[cursor] == "\n" and quote in {"'", '"'}:
+            raise Unlexable("unclosed single-line literal")
+        cursor += 1
+    raise Unlexable("unterminated literal")
+
+
+def _lex(text, language):
+    # Java Unicode escapes and C translation phases can change the lexical structure even in comments.
+    if any(marker in text for marker in ("\r", "\u2028", "\u2029", "\0", "\ufeff")):
+        raise Unlexable("unmodeled line or translation character")
+    if language == "Java" and "\\u" in text:
+        raise Unlexable("Java pre-lexical Unicode translation")
+    if language == "C" and any(marker in text for marker in ("#", "%:", "<%", "%>", "<:", ":>", "??", "\\\n")):
+        raise Unlexable("C translation syntax including directive, digraph or line splice")
+    if language in _JS and any(marker in text for marker in ("<!--", "-->", "#!")):
+        raise Unlexable("unmodeled JavaScript comment syntax")
+
+    cursor, line = 0, 1
+    tokens = []
+    while cursor < len(text):
+        character = text[cursor]
+        if character.isspace():
+            line += character == "\n"
+            cursor += 1
+            continue
+        if text.startswith("//", cursor):
+            end = text.find("\n", cursor + 2)
+            cursor = len(text) if end == -1 else end
+            continue
+        if text.startswith("/*", cursor):
+            end = text.find("*/", cursor + 2)
+            if end == -1:
+                raise Unlexable("unclosed block comment")
+            line += text.count("\n", cursor, end + 2)
+            cursor = end + 2
+            continue
+        if language in _JS and character == "/":
+            # Distinguishing JavaScript division and regexp literals requires parser state.
+            raise Unlexable("ambiguous JavaScript slash")
+        if character in {"'", '"', "`"}:
+            if character == "`" and language not in _JS:
+                raise Unlexable("unexpected backtick")
+            quote = '"""' if language == "Java" and text.startswith('"""', cursor) else character
+            end = _quoted(text, cursor, quote)
+            tokens.append(Token("<literal>", line))
+            line += text.count("\n", cursor, end)
+            cursor = end
+            continue
+        token = _TOKEN.match(text, cursor)
+        if token is None or character == "\\" or not character.isascii():
+            raise Unlexable("unsupported source token")
+        tokens.append(Token(token[0], line))
+        cursor = token.end()
+    return tokens
+
+
+def _integer(tokens):
+    if len(tokens) == 2 and tokens[0] == "-":
+        digits, sign = tokens[1], -1
+    elif len(tokens) == 1:
+        digits, sign = tokens[0], 1
+    else:
+        return None
+    return sign * int(digits) if _DECIMAL.fullmatch(digits) else None
+
+
+def _comparison(tokens):
+    if len(tokens) not in {3, 4}:
+        return None
+    if _IDENTIFIER.fullmatch(tokens[0]) and tokens[1] in _RELATIONS:
+        operand, operation, literal = tokens[0], tokens[1], _integer(tokens[2:])
+    elif _IDENTIFIER.fullmatch(tokens[-1]) and tokens[-2] in _RELATIONS:
+        operand, operation, literal = tokens[-1], REVERSED[tokens[-2]], _integer(tokens[:-2])
+    else:
+        return None
+    if operand in _RESERVED_OPERANDS or literal is None:
+        return None
+    return operand, operation, literal
+
+
+def _matched_delimiters(tokens):
+    stack = []
+    pairs = {}
+    openings = {"(", "[", "{"}
+    closing = {")": "(", "]": "[", "}": "{"}
+    for index, token in enumerate(tokens):
+        value = token.text
+        if value in openings:
+            stack.append(index)
+        elif value in closing:
+            if not stack or tokens[stack[-1]].text != closing[value]:
+                raise Unlexable("unbalanced delimiters")
+            pairs[index] = stack.pop()
+    if stack:
+        raise Unlexable("unbalanced delimiters")
+    return pairs
+
+
+def _function_parameters(tokens, brace, pairs, language):
+    close = brace - 1
+    return_type = None
+    if (language == "TypeScript" and close >= 2 and tokens[close - 1].text == ":"
+            and tokens[close].text in {"number", "boolean", "string", "void", "unknown", "never"}):
+        return_type = tokens[close].text
+        close -= 2
+    if close < 0 or tokens[close].text != ")":
+        return None
+    start = pairs[close]
+    if start < 2 or not _IDENTIFIER.fullmatch(tokens[start - 1].text):
+        return None
+    function = tokens[start - 1].text
+    before = tokens[start - 2].text
+    if function in _RESERVED_OPERANDS | {"switch", "catch", "with", "synchronized"}:
+        return None
+    if language in _JS and before != "function":
+        return None
+    if language in _JS and start >= 3 and tokens[start - 3].text == "async":
+        return None
+    if language == "C" and before not in _C_RETURN_TYPES:
+        return None
+    if language == "Java" and not _IDENTIFIER.fullmatch(before):
+        return None
+    if language in {"C", "Java"}:
+        return_type = before
+
+    declarations = [[]]
+    for token in tokens[start + 1:close]:
+        if token.text in {"(", ")", "[", "]", "{", "}", "..."}:
+            return None
+        if token.text == ",":
+            declarations.append([])
+        else:
+            declarations[-1].append(token.text)
+    allowed = set()
+    for parts in declarations:
+        if language == "JavaScript" and len(parts) == 1:
+            name = parts[0]
+        elif language == "TypeScript" and len(parts) == 3 and parts[1:] == [":", "number"]:
+            name = parts[0]
+        elif language == "Java" and len(parts) == 2 and parts[0] == "int":
+            name = parts[1]
+        elif language == "C" and parts[:-1] in (["int"], ["signed"], ["signed", "int"]):
+            name = parts[-1]
+        else:
+            continue
+        if (_IDENTIFIER.fullmatch(name) and name not in _RESERVED_OPERANDS
+                and (language != "C" or "$" not in name)):
+            allowed.add(name)
+    return FunctionScope(function, brace, frozenset(allowed), return_type) if allowed else None
+
+
+def _pure_return(tokens, index, scope, language):
+    if index != scope.opening + 1:
+        return None
+    type_matches = (
+        language == "JavaScript" or
+        language == "TypeScript" and scope.return_type in {None, "boolean"} or
+        language == "Java" and scope.return_type == "boolean" or
+        language == "C" and scope.return_type == "int"
+    )
+    if not type_matches:
+        return None
+    for width in (3, 4):
+        end = index + 1 + width
+        if [token.text for token in tokens[end:end + 2]] == [";", "}"]:
+            condition = _comparison([token.text for token in tokens[index + 1:end]])
+            if condition:
+                return condition, tokens[end].line
+    return None
+
+
+def _branch(tokens, index):
+    if tokens[index + 1].text != "(":
+        return None
+    for end in (index + 5, index + 6):
+        if end + 1 < len(tokens) and tokens[end].text == ")" and tokens[end + 1].text == "{":
+            condition = _comparison([item.text for item in tokens[index + 2:end]])
+            if condition:
+                return condition, tokens[end].line
+    return None
+
+
+def language_witnesses(source: Source) -> list[LanguageWitness]:
+    """Return validated Tier 2 local guards from the supported languages."""
+    language = _LANGUAGES.get(PurePosixPath(source.path).suffix.lower())
+    if not language or len(source.text) > _MAX_SOURCE_BYTES:
+        return []
+    text = source.text.replace("\r\n", "\n")
+    try:
+        if len(text.encode("utf-8")) > _MAX_SOURCE_BYTES:
+            return []
+        tokens = _lex(text, language)
+        pairs = _matched_delimiters(tokens)
+    except (Unlexable, UnicodeError):
+        return []
+    domain = ("a primitive safe-integer Number" if language in _JS
+              else "a signed 32-bit int")
+    maximum = (2**53 - 1) if language in _JS else (2**31 - 1)
+    found, scopes = [], []
+    guards_by_line = Counter(token.line for token in tokens if token.text == "if")
+    for index, token in enumerate(tokens):
+        if token.text == "{":
+            scopes.append(_function_parameters(tokens, index, pairs, language))
+        elif token.text == "}":
+            scopes.pop()
+        if index + 5 >= len(tokens) or not scopes or not scopes[-1]:
+            continue
+        scope = scopes[-1]
+        branch_only = token.text == "if"
+        found_condition = None
+        if branch_only and guards_by_line[token.line] == 1 and tokens[index - 1].text not in {".", "?.", "#", ")"}:
+            found_condition = _branch(tokens, index)
+        elif token.text == "return":
+            found_condition = _pure_return(tokens, index, scope, language)
+        if found_condition is None:
+            continue
+        (parameter, comparison, boundary), last_line = found_condition
+        if parameter not in scope.parameters or abs(boundary) > maximum:
+            continue
+        # At equality, the primitive numeric ordering operation holds precisely for inclusive guards.
+        expected = comparison in {"<=", ">="}
+        alternative = not expected
+        if language == "C" and not branch_only:
+            expected, alternative = int(expected), int(alternative)
+        found.append(LanguageWitness(
+            source, scope.name, parameter, token.line, last_line, boundary,
+            comparison, expected, alternative, branch_only, language, domain,
+        ))
+        if len(found) == _MAX_WITNESSES:
+            break
+    return found

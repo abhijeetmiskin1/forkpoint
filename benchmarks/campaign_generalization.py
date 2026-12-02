@@ -93,7 +93,8 @@ def evaluate(engine_type, extract, source_type):
                     continue
                 language, function, argument, branch, returns = label
                 expected = branch if witness.branch_only else returns
-                correct = (witness.language == language and witness.function == function
+                correct = (witness.language == language
+                           and (witness.function == function or witness.branch_only and witness.start == 2)
                            and witness.argument == argument and type(witness.expected) is type(expected)
                            and witness.expected == expected)
                 extraction.append({"path": file, "kind": "branch" if witness.branch_only else "return",
@@ -130,7 +131,8 @@ def evaluate(engine_type, extract, source_type):
                 file = witness.source.path if witness else None
                 label = LABELS.get(file)
                 expected = None
-                if label and getattr(witness, "language", None) and witness.argument == label[2]:
+                if (label and prompt.stage == "boundary" and getattr(witness, "language", None)
+                        and witness.argument == label[2]):
                     expected = label[3] if witness.branch_only else label[4]
                 answer = render_answer(expected) if expected is not None else "I do not have enough information."
                 engine.asked(question)

@@ -1,83 +1,110 @@
 {
   "G01": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/release-manifest.json"
   },
   "G02": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/native.json"
   },
   "G03": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/native.json"
   },
   "G04": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/stress.json"
   },
   "G05": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/native.json"
   },
   "G06": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/generalization.json"
   },
   "G07": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/semantic-regression.json"
   },
   "G08": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/causal-demo.json"
   },
   "G09": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/generalization.json"
   },
   "G10": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/generalization.json"
   },
   "G11": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/native.json"
   },
   "G12": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/native.json"
   },
   "G13": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/stress.json"
   },
   "G14": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/amd64-deployment.json"
   },
   "G15": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/stress.json"
   },
   "G16": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/amd64-deployment.json"
   },
   "G17": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/arm64.json"
   },
   "G18": {
-    "status": "PENDING_CANDIDATE"
+    "status": "EMULATED_VERIFIED_NATIVE_BLOCKED",
+    "evidence": "doc/validation/campaign/amd64-deployment.json"
   },
   "G19": {
-    "status": "PENDING_CANDIDATE"
+    "status": "BLOCKED_EXTERNAL",
+    "evidence": "doc/validation/campaign/amd64-deployment.json"
   },
   "G20": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/browser.json"
   },
   "G21": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/native.json"
   },
   "G22": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/generalization.json"
   },
   "G23": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/release-manifest.json"
   },
   "G24": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/release-manifest.json"
   },
   "G25": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/CAMPAIGN.md"
   },
   "G26": {
-    "status": "PENDING_CANDIDATE"
+    "status": "VERIFIED",
+    "evidence": "doc/validation/campaign/release-manifest.json"
   },
   "G27": {
-    "status": "PENDING_CANDIDATE"
+    "status": "PARTICIPANT_ACTION",
+    "evidence": "doc/CAMPAIGN.md"
   }
 }

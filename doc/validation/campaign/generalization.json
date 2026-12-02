@@ -1,0 +1,357 @@
+{
+  "extraction": [
+    {
+      "path": "service/admission.ts",
+      "kind": "return",
+      "expected": 429,
+      "verdict": "verified"
+    },
+    {
+      "path": "service/retry.mjs",
+      "kind": "return",
+      "expected": false,
+      "verdict": "verified"
+    },
+    {
+      "path": "service/amount.ts",
+      "kind": "branch",
+      "expected": true,
+      "verdict": "verified"
+    },
+    {
+      "path": "service/Throttle.java",
+      "kind": "return",
+      "expected": false,
+      "verdict": "verified"
+    },
+    {
+      "path": "native/window.c",
+      "kind": "return",
+      "expected": 1,
+      "verdict": "verified"
+    }
+  ],
+  "interviews": [
+    {
+      "project": "Dispatch Control",
+      "source_revision": "c88e0f6ba8cca9dd0dedbee4e3d39f8296671ae8",
+      "turns": [
+        {
+          "path": "service/admission.ts",
+          "question": "In Dispatch Control, what does the TypeScript function body `admissionStatus` at line 2 of `service/admission.ts` return when `queued` is 8 as a primitive safe-integer Number?",
+          "answer": "429",
+          "expected": 429,
+          "status": "verified",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "Dispatch Control",
+              "path": "service/admission.ts",
+              "start_line": 2,
+              "end_line": 5
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "429"
+            }
+          ]
+        },
+        {
+          "path": "service/admission.ts",
+          "question": "In Dispatch Control, which comparison on line 2 of `service/admission.ts` determines the return value?",
+          "answer": "I do not have enough information.",
+          "expected": null,
+          "status": "unclear",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "Dispatch Control",
+              "path": "service/admission.ts",
+              "start_line": 2,
+              "end_line": 5
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "429"
+            }
+          ]
+        },
+        {
+          "path": null,
+          "question": "Which of your changes to Dispatch Control can you point to in the Git history?",
+          "answer": "I do not have enough information.",
+          "expected": null,
+          "status": "unclear",
+          "evidence": [
+            {
+              "type": "commit",
+              "repo": "Dispatch Control",
+              "commit": "c88e0f6ba8cca9dd0dedbee4e3d39f8296671ae8"
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "I do not have enough information."
+            }
+          ]
+        },
+        {
+          "path": null,
+          "question": "How would you test a behavior around `service/admission.ts` near line 1 in Dispatch Control if an input doubled in size?",
+          "answer": "I do not have enough information.",
+          "expected": null,
+          "status": "unclear",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "Dispatch Control",
+              "path": "service/admission.ts",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "answer",
+              "turn": 4,
+              "quote": "I do not have enough information."
+            }
+          ]
+        },
+        {
+          "path": "service/amount.ts",
+          "question": "In Dispatch Control, if execution reaches the TypeScript guard on line 2 of `service/amount.ts`, both reads of `entry.cents` yield 0, and `Number.isSafeInteger` is the standard builtin, is the if branch taken?",
+          "answer": "True",
+          "expected": true,
+          "status": "verified",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "Dispatch Control",
+              "path": "service/amount.ts",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 5,
+              "quote": "True"
+            }
+          ]
+        },
+        {
+          "path": "service/amount.ts",
+          "question": "In Dispatch Control, which comparison on line 2 of `service/amount.ts` determines whether the branch runs?",
+          "answer": "I do not have enough information.",
+          "expected": null,
+          "status": "unclear",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "Dispatch Control",
+              "path": "service/amount.ts",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 5,
+              "quote": "True"
+            }
+          ]
+        },
+        {
+          "path": "service/retry.mjs",
+          "question": "In Dispatch Control, what does the JavaScript function body `allowsRetry` at line 2 of `service/retry.mjs` return when `attempt` is 4 as a primitive safe-integer Number?",
+          "answer": "False",
+          "expected": false,
+          "status": "verified",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "Dispatch Control",
+              "path": "service/retry.mjs",
+              "start_line": 2,
+              "end_line": 3
+            },
+            {
+              "type": "answer",
+              "turn": 7,
+              "quote": "False"
+            }
+          ]
+        },
+        {
+          "path": "service/retry.mjs",
+          "question": "In Dispatch Control, which comparison on line 2 of `service/retry.mjs` determines the return value?",
+          "answer": "I do not have enough information.",
+          "expected": null,
+          "status": "unclear",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "Dispatch Control",
+              "path": "service/retry.mjs",
+              "start_line": 2,
+              "end_line": 3
+            },
+            {
+              "type": "answer",
+              "turn": 7,
+              "quote": "False"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "project": "Archive Delivery",
+      "source_revision": "f6926a009ba080fab76caf5e3896a71c7e103db5",
+      "turns": [
+        {
+          "path": "native/window.c",
+          "question": "In Archive Delivery, what does the C function body `retry_window` at line 2 of `native/window.c` return when `errors` is 5 as a signed 32-bit int?",
+          "answer": "1",
+          "expected": 1,
+          "status": "verified",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "Archive Delivery",
+              "path": "native/window.c",
+              "start_line": 2,
+              "end_line": 5
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "1"
+            }
+          ]
+        },
+        {
+          "path": "native/window.c",
+          "question": "In Archive Delivery, which comparison on line 2 of `native/window.c` determines the return value?",
+          "answer": "I do not have enough information.",
+          "expected": null,
+          "status": "unclear",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "Archive Delivery",
+              "path": "native/window.c",
+              "start_line": 2,
+              "end_line": 5
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "1"
+            }
+          ]
+        },
+        {
+          "path": null,
+          "question": "Which of your changes to Archive Delivery can you point to in the Git history?",
+          "answer": "I do not have enough information.",
+          "expected": null,
+          "status": "unclear",
+          "evidence": [
+            {
+              "type": "commit",
+              "repo": "Archive Delivery",
+              "commit": "f6926a009ba080fab76caf5e3896a71c7e103db5"
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "I do not have enough information."
+            }
+          ]
+        },
+        {
+          "path": null,
+          "question": "How would you test a behavior around `native/hash.c` near line 2 in Archive Delivery if an input doubled in size?",
+          "answer": "I do not have enough information.",
+          "expected": null,
+          "status": "unclear",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "Archive Delivery",
+              "path": "native/hash.c",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 4,
+              "quote": "I do not have enough information."
+            }
+          ]
+        },
+        {
+          "path": "service/Throttle.java",
+          "question": "In Archive Delivery, what does the Java function body `canDispatch` at line 3 of `service/Throttle.java` return when `active` is 12 as a signed 32-bit int?",
+          "answer": "False",
+          "expected": false,
+          "status": "verified",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "Archive Delivery",
+              "path": "service/Throttle.java",
+              "start_line": 3,
+              "end_line": 4
+            },
+            {
+              "type": "answer",
+              "turn": 5,
+              "quote": "False"
+            }
+          ]
+        },
+        {
+          "path": "service/Throttle.java",
+          "question": "In Archive Delivery, which comparison on line 3 of `service/Throttle.java` determines the return value?",
+          "answer": "I do not have enough information.",
+          "expected": null,
+          "status": "unclear",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "Archive Delivery",
+              "path": "service/Throttle.java",
+              "start_line": 3,
+              "end_line": 4
+            },
+            {
+              "type": "answer",
+              "turn": 5,
+              "quote": "False"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "unsupported_paths": [
+    "native/hash.c",
+    "service/bridge.ts"
+  ],
+  "summary": {
+    "extraction": {
+      "verified": 5
+    },
+    "unsupported_abstentions": 2,
+    "actual_questions": 14,
+    "independent_verified_paths": [
+      "native/window.c",
+      "service/Throttle.java",
+      "service/admission.ts",
+      "service/amount.ts",
+      "service/retry.mjs"
+    ]
+  },
+  "engine_revision": "5c4ee8b1b045d0d3e70c37fb02ba6129e6e1d602"
+}

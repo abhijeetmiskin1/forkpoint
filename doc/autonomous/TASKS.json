@@ -8,18 +8,22 @@
     "owned_files": [
       "forkpoint/language_semantics.py"
     ],
-    "status": "RUNNING",
+    "status": "VERIFIED",
     "acceptance_criteria": "Independent verification and preservation of official compatibility",
     "baseline_commit": "9db526d",
-    "implementation_commit": null,
-    "verification_commands": [],
-    "evidence_paths": [],
-    "reviewer": null,
-    "review_result": null,
-    "attempt_count": 1,
-    "last_failure": null,
+    "implementation_commit": "5c4ee8b",
+    "verification_commands": [
+      "python3.11 -m unittest discover -s tests -q"
+    ],
+    "evidence_paths": [
+      "doc/validation/campaign/generalization.json"
+    ],
+    "reviewer": "evaluation_campaign",
+    "review_result": "Five correct extractions and shadow abstention",
+    "attempt_count": 2,
+    "last_failure": "Visible Number shadow could invalidate builtin premise. Corrected and independently rerun.",
     "blocker": null,
-    "next_action": "Complete dependency-ready engineering"
+    "next_action": null
   },
   {
     "id": "B",
@@ -31,18 +35,22 @@
       "forkpoint/claims.py",
       "tests/test_campaign_semantics.py"
     ],
-    "status": "RUNNING",
+    "status": "VERIFIED",
     "acceptance_criteria": "Independent verification and preservation of official compatibility",
     "baseline_commit": "9db526d",
-    "implementation_commit": null,
-    "verification_commands": [],
-    "evidence_paths": [],
-    "reviewer": null,
-    "review_result": null,
+    "implementation_commit": "49066e3",
+    "verification_commands": [
+      "python3.11 -m unittest discover -s tests -q"
+    ],
+    "evidence_paths": [
+      "doc/validation/campaign/semantic-regression.json"
+    ],
+    "reviewer": "root",
+    "review_result": "Focused semantic tests and all 29 prior development labels",
     "attempt_count": 1,
     "last_failure": null,
     "blocker": null,
-    "next_action": "Complete dependency-ready engineering"
+    "next_action": null
   },
   {
     "id": "C",
@@ -54,18 +62,22 @@
       "forkpoint/preparation.py",
       "forkpoint/assessment.py"
     ],
-    "status": "RUNNING",
+    "status": "VERIFIED",
     "acceptance_criteria": "Independent verification and preservation of official compatibility",
     "baseline_commit": "9db526d",
-    "implementation_commit": null,
-    "verification_commands": [],
-    "evidence_paths": [],
-    "reviewer": null,
-    "review_result": null,
+    "implementation_commit": "363a51b",
+    "verification_commands": [
+      "python3.11 -m unittest discover -s tests -q"
+    ],
+    "evidence_paths": [
+      "doc/validation/campaign/native.json"
+    ],
+    "reviewer": "root",
+    "review_result": "Focused assessment regressions and official matrices",
     "attempt_count": 1,
     "last_failure": null,
     "blocker": null,
-    "next_action": "Complete dependency-ready engineering"
+    "next_action": null
   },
   {
     "id": "E",
@@ -78,18 +90,22 @@
     "owned_files": [
       "benchmarks"
     ],
-    "status": "RUNNING",
+    "status": "VERIFIED",
     "acceptance_criteria": "Independent verification and preservation of official compatibility",
     "baseline_commit": "9db526d",
-    "implementation_commit": null,
-    "verification_commands": [],
-    "evidence_paths": [],
-    "reviewer": null,
-    "review_result": null,
+    "implementation_commit": "5bf0cae",
+    "verification_commands": [
+      "python3.11 -m unittest discover -s tests -q"
+    ],
+    "evidence_paths": [
+      "doc/validation/campaign/generalization.json"
+    ],
+    "reviewer": "evaluation_campaign",
+    "review_result": "Identical fixture revisions and five independently verified paths",
     "attempt_count": 1,
     "last_failure": null,
     "blocker": null,
-    "next_action": "Complete dependency-ready engineering"
+    "next_action": null
   },
   {
     "id": "F",
@@ -106,17 +122,73 @@
       "doc/autonomous",
       "runs"
     ],
-    "status": "DISCOVERED",
+    "status": "VERIFIED",
     "acceptance_criteria": "Independent verification and preservation of official compatibility",
     "baseline_commit": "9db526d",
-    "implementation_commit": null,
-    "verification_commands": [],
-    "evidence_paths": [],
-    "reviewer": null,
-    "review_result": null,
-    "attempt_count": 0,
+    "implementation_commit": "5c4ee8b",
+    "verification_commands": [
+      "python3.11 -m unittest discover -s tests -q"
+    ],
+    "evidence_paths": [
+      "doc/validation/campaign/release-manifest.json"
+    ],
+    "reviewer": "assessment_campaign",
+    "review_result": "Checked exact archive, Chromium and matrix provenance",
+    "attempt_count": 1,
     "last_failure": null,
     "blocker": null,
-    "next_action": "Complete dependency-ready engineering"
+    "next_action": null
+  },
+  {
+    "id": "AMD64",
+    "priority": "P0",
+    "objective": "Native Linux AMD64 acceptance",
+    "dependencies": [
+      "F"
+    ],
+    "owner": "root",
+    "owned_files": [],
+    "status": "BLOCKED_EXTERNAL",
+    "acceptance_criteria": "Official matrix on identified hardware",
+    "baseline_commit": "9db526d",
+    "implementation_commit": null,
+    "verification_commands": [
+      "python3.11 -m benchmarks.directive04_deployment --help"
+    ],
+    "evidence_paths": [
+      "doc/validation/campaign/amd64-deployment.json"
+    ],
+    "reviewer": null,
+    "review_result": null,
+    "attempt_count": 1,
+    "last_failure": null,
+    "blocker": "Requires authorized matching hardware",
+    "next_action": "Run documented deployment acceptance there"
+  },
+  {
+    "id": "T4",
+    "priority": "P0",
+    "objective": "Actual NVIDIA T4 acceptance",
+    "dependencies": [
+      "F"
+    ],
+    "owner": "root",
+    "owned_files": [],
+    "status": "BLOCKED_EXTERNAL",
+    "acceptance_criteria": "Official matrix on identified hardware",
+    "baseline_commit": "9db526d",
+    "implementation_commit": null,
+    "verification_commands": [
+      "python3.11 -m benchmarks.directive04_deployment --help"
+    ],
+    "evidence_paths": [
+      "doc/validation/campaign/amd64-deployment.json"
+    ],
+    "reviewer": null,
+    "review_result": null,
+    "attempt_count": 1,
+    "last_failure": null,
+    "blocker": "Requires authorized matching hardware",
+    "next_action": "Run documented deployment acceptance there"
   }
 ]

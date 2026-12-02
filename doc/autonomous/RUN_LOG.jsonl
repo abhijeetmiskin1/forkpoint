@@ -1,1 +1,5 @@
 {"timestamp": "2026-12-02T13:14:41.532219+00:00", "event": "campaign_started", "baseline": "9db526d", "workers": ["languages_campaign", "root", "assessment_campaign", "evaluation_campaign"]}
+{"timestamp": "2026-12-02T13:18:46.226035+00:00", "event": "candidate_frozen", "detail": "5c4ee8b"}
+{"timestamp": "2026-12-02T13:18:46.226192+00:00", "event": "independent_evaluation", "detail": "five verified paths, two unsupported abstentions"}
+{"timestamp": "2026-12-02T13:18:46.226196+00:00", "event": "release_acceptance", "detail": "77 tests and 36 official interviews"}
+{"timestamp": "2026-12-02T13:18:46.226198+00:00", "event": "packaged", "detail": "source archive, AMD64 archive and Chromium Workbench independently verified"}

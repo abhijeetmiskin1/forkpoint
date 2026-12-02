@@ -1,6 +1,6 @@
 # Forkpoint development build
 
-This page records the initial development build. See the latest commands, benchmark and workbench in the [Directive 06 engineering report](DIRECTIVE_06.md). Earlier results are in the [Directive 05 report](DIRECTIVE_05.md), the [Directive 04 report](DIRECTIVE_04.md), [Directive 03 report](DIRECTIVE_03.md) and [Directive 02 report](DIRECTIVE_02.md).
+This page records the initial development build. See the latest commands, benchmark and workbench in the [completion campaign report](CAMPAIGN.md). Earlier results are in the [Directive 06 report](DIRECTIVE_06.md), the [Directive 05 report](DIRECTIVE_05.md), the [Directive 04 report](DIRECTIVE_04.md), [Directive 03 report](DIRECTIVE_03.md) and [Directive 02 report](DIRECTIVE_02.md).
 
 Forkpoint implements the seven methods in the Asysment AI Interviewer harness. It indexes committed files from each supplied project, records the evaluator's build results and asks source-grounded questions. For simple Python comparisons it asks for the result at the exact boundary, then checks the answer and the comparison against the committed code.
 

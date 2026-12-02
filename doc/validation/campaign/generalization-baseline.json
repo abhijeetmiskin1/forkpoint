@@ -1,0 +1,210 @@
+{
+  "extraction": [
+    {
+      "path": "service/admission.ts",
+      "kind": "branch",
+      "expected": true,
+      "verdict": "verified"
+    },
+    {
+      "path": "native/window.c",
+      "kind": "branch",
+      "expected": false,
+      "verdict": "verified"
+    }
+  ],
+  "interviews": [
+    {
+      "project": "Dispatch Control",
+      "source_revision": "c88e0f6ba8cca9dd0dedbee4e3d39f8296671ae8",
+      "turns": [
+        {
+          "path": "service/admission.ts",
+          "question": "In Dispatch Control, if execution reaches the TypeScript guard on line 2 of `service/admission.ts` with `queued` equal to 8 as a primitive safe-integer Number, is the if branch taken?",
+          "answer": "Yes",
+          "expected": true,
+          "status": "verified",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "Dispatch Control",
+              "path": "service/admission.ts",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "Yes"
+            }
+          ]
+        },
+        {
+          "path": "service/admission.ts",
+          "question": "In Dispatch Control, which comparison on line 2 of `service/admission.ts` determines whether the branch runs?",
+          "answer": "I do not have enough information.",
+          "expected": null,
+          "status": "unclear",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "Dispatch Control",
+              "path": "service/admission.ts",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "Yes"
+            }
+          ]
+        },
+        {
+          "path": null,
+          "question": "Which of your changes to Dispatch Control can you point to in the Git history?",
+          "answer": "I do not have enough information.",
+          "expected": null,
+          "status": "unclear",
+          "evidence": [
+            {
+              "type": "commit",
+              "repo": "Dispatch Control",
+              "commit": "c88e0f6ba8cca9dd0dedbee4e3d39f8296671ae8"
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "I do not have enough information."
+            }
+          ]
+        },
+        {
+          "path": null,
+          "question": "How would you test a behavior around `service/admission.ts` near line 1 in Dispatch Control if an input doubled in size?",
+          "answer": "I do not have enough information.",
+          "expected": null,
+          "status": "unclear",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "Dispatch Control",
+              "path": "service/admission.ts",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "answer",
+              "turn": 4,
+              "quote": "I do not have enough information."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "project": "Archive Delivery",
+      "source_revision": "f6926a009ba080fab76caf5e3896a71c7e103db5",
+      "turns": [
+        {
+          "path": "native/window.c",
+          "question": "In Archive Delivery, if execution reaches the C guard on line 2 of `native/window.c` with `errors` equal to 5 as a signed 32-bit int, is the if branch taken?",
+          "answer": "No",
+          "expected": false,
+          "status": "verified",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "Archive Delivery",
+              "path": "native/window.c",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "No"
+            }
+          ]
+        },
+        {
+          "path": "native/window.c",
+          "question": "In Archive Delivery, which comparison on line 2 of `native/window.c` determines whether the branch runs?",
+          "answer": "I do not have enough information.",
+          "expected": null,
+          "status": "unclear",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "Archive Delivery",
+              "path": "native/window.c",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "No"
+            }
+          ]
+        },
+        {
+          "path": null,
+          "question": "Which of your changes to Archive Delivery can you point to in the Git history?",
+          "answer": "I do not have enough information.",
+          "expected": null,
+          "status": "unclear",
+          "evidence": [
+            {
+              "type": "commit",
+              "repo": "Archive Delivery",
+              "commit": "f6926a009ba080fab76caf5e3896a71c7e103db5"
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "I do not have enough information."
+            }
+          ]
+        },
+        {
+          "path": null,
+          "question": "How would you test a behavior around `native/hash.c` near line 2 in Archive Delivery if an input doubled in size?",
+          "answer": "I do not have enough information.",
+          "expected": null,
+          "status": "unclear",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "Archive Delivery",
+              "path": "native/hash.c",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 4,
+              "quote": "I do not have enough information."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "unsupported_paths": [
+    "native/hash.c",
+    "service/bridge.ts"
+  ],
+  "summary": {
+    "extraction": {
+      "verified": 2
+    },
+    "unsupported_abstentions": 2,
+    "actual_questions": 8,
+    "independent_verified_paths": [
+      "native/window.c",
+      "service/admission.ts"
+    ]
+  },
+  "engine_revision": "9db526d61d95826266c2ed4ac95a01c33c4066ba"
+}

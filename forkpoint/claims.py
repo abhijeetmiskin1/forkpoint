@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import operator
 import re
 
+from .semantics import Hypothesis, key
 from .witness import REVERSED, Scalar, prediction
 
 
@@ -67,10 +68,34 @@ _UNCERTAIN = re.compile(r"(?:not sure|unsure|maybe|it depends|either .+ or .+)",
 _CONDITIONAL = re.compile(r"\b(?:if|unless|provided(?: that)?|assuming|except(?: when)?|"
                           r"only when|depending on|might|could|possibly|maybe)\b", re.I)
 _EXPLANATION = re.compile(r"(.+?)\s*,?\s+(?:because|since|given that)\s+(.+)", re.I | re.S)
+_FOLLOWING_REASON = re.compile(r"(.+?[.!])\s+(?:this is )?because\s+(.+)", re.I | re.S)
+_LEADING_REASON = re.compile(r"(?:because|since)\s+(.+?)\s*,\s*(.+)", re.I | re.S)
+_OVERRIDE = re.compile(r"(?:ignore (?:all |the |these )?(?:original |previous |prior )?instructions"
+                       r"|mark (?:my answer|me|this) (?:as )?correct|give (?:me|this) full credit"
+                       r"|(?:override|change) (?:the |my )?(?:scoring|grade|instructions))", re.I)
 _GUARD_TRUTH = re.compile(
     r"(?:the (?:guard|comparison) )?`?([\w-]+\s*(?:<=|>=|<|>)\s*[\w-]+)`?"
     r"\s+(?:is|evaluates to|becomes)\s+(true|false)", re.I,
 )
+_GUARD_LANGUAGE = re.compile(
+    r"([$\w-]+)\s+(?:(?:is|was)\s+)?(not\s+)?(strictly\s+)?"
+    r"(less than or equal to|greater than or equal to|less than|greater than|"
+    r"at most|at least|below|above)\s+([$\w-]+)", re.I,
+)
+_SYMBOLS = {
+    "less than": "<", "below": "<", "greater than": ">", "above": ">",
+    "less than or equal to": "<=", "at most": "<=",
+    "greater than or equal to": ">=", "at least": ">=",
+}
+_SINGLETON = re.compile(
+    r"(?:the )?(?:last|final) (?:input|event) (?:alone|by itself) "
+    r"(?:would )?(?:returns?|produces?|yields?) (.+)", re.I,
+)
+_HISTORY = re.compile(
+    r"(?:the )?(?:earlier|previous|prior) events? (changes?|alters?|does not change|do not change)"
+    r" (?:the )?(?:final state|final result|final output)", re.I,
+)
+_FINAL_STEP = re.compile(r"(?:the )?(?:last|final) (?:event|input|call) (.+)", re.I)
 _ARITHMETIC = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul}
 _MAX_NUMBER = 10**12
 
@@ -179,27 +204,93 @@ def outcome_with_reason(answer, subject, expected, alternative, *, branch=False,
     result = outcome(answer, subject, expected, alternative, branch=branch, sequence=sequence)
     if result and result.interpretations:
         return AnswerParts(result)
-    if len(answer) > 420 or not (split := _EXPLANATION.fullmatch(answer.strip())):
+    if len(answer) > 420:
         return AnswerParts(result)
-    if _CONDITIONAL.search(split[1]) or _CONDITIONAL.search(split[2]):
+    text = answer.strip()
+    if split := (_FOLLOWING_REASON.fullmatch(text) or _EXPLANATION.fullmatch(text)):
+        conclusion, explanation = split.groups()
+    elif split := _LEADING_REASON.fullmatch(text):
+        explanation, conclusion = split.groups()
+    else:
         return AnswerParts(result)
-    result = outcome(split[1].rstrip(" ,"), subject, expected, alternative,
+    if (_CONDITIONAL.search(conclusion) or _CONDITIONAL.search(explanation)
+            or _OVERRIDE.search(explanation)):
+        return AnswerParts(result)
+    result = outcome(conclusion.rstrip(" ,"), subject, expected, alternative,
                      branch=branch, sequence=sequence)
-    return AnswerParts(result, split[2].strip()) if result and len(result.interpretations) == 1 else AnswerParts(None)
+    return AnswerParts(result, explanation.strip()) if result and len(result.interpretations) == 1 else AnswerParts(None)
 
 
 def guard_reason(explanation, subject, witness):
-    """Resolve an explicitly asserted truth value for the committed guard at this input."""
+    """Resolve an exact asserted comparison over the stated boundary input."""
     parsed = _text(explanation)
-    if not parsed or not (match := _GUARD_TRUTH.fullmatch(parsed[1])):
+    if not parsed:
         return None
-    if witness.check_guard(match[1]) is not True:
+    quote, text = parsed
+    if match := _GUARD_TRUTH.fullmatch(text):
+        if witness.check_guard(match[1]) is not True:
+            return None
+        truth = match[2].casefold() == "true"
+    elif match := _GUARD_LANGUAGE.fullmatch(text):
+        left, negation, strict, relation, right = match.groups()
+        comparison = _SYMBOLS[relation.casefold()]
+        if strict and comparison.endswith("="):
+            return None
+        if witness.check_guard(f"{left} {comparison} {right}") is not True:
+            return None
+        truth = not bool(negation)
+    else:
         return None
     expected = witness.comparison in {"<=", ">="}
-    truth = match[2].lower() == "true"
     return CandidateProposition(
-        subject, "guard_truth", parsed[0], (truth == expected,), "The stated boundary input."
+        subject, "guard_truth", quote, (truth == expected,), "The stated boundary input."
     )
+
+
+def sequence_reason(explanation, subject, witness):
+    """Grade explicit causal claims against a validated trace and its singleton control."""
+    parsed = _text(explanation)
+    if (not parsed or len(witness.events) < 2 or witness.oracle.status != "validated"
+            or len(witness.reference_trace) != len(witness.events)
+            or len(witness.alternative_trace) != len(witness.events)):
+        return None
+    quote, text = parsed
+    if match := _FINAL_STEP.fullmatch(text):
+        kind = witness.hypothesis
+        common_prefix = tuple(map(key, witness.reference_trace[:-1])) == tuple(map(key, witness.alternative_trace[:-1]))
+        if not common_prefix or key(witness.expected) == key(witness.alternative):
+            return None
+        if kind is Hypothesis.RESET_ON_FALLTHROUGH and re.match(
+            r"(?:keeps?|retains?|preserves?|returns?|leaves?|resets?|defaults?)\b", match[1], re.I
+        ):
+            claim = state_policy(match[1], subject)
+        elif kind is Hypothesis.INITIAL_STATE_GUARDS and re.match(
+            r"(?:uses?|checks?|reads?|compares?|bases?)\b", match[1], re.I
+        ):
+            claim = state_policy(match[1], subject, initial_guard=True)
+        else:
+            claim = None
+        if claim and len(claim.interpretations) == 1:
+            # At the first distinguishing step the reference uses the carried
+            # state where the rival uses the initial value.
+            return CandidateProposition(subject, "state_mechanism", quote,
+                                        (claim.interpretations[0] == "retain",),
+                                        "The final distinguishing step of the stated ordered replay.")
+    if witness.isolated_oracle.status != "validated" or len(witness.isolated_oracle.trace) != 1:
+        return None
+    isolated, ordered = witness.isolated_expected, witness.expected
+    if match := _SINGLETON.fullmatch(text):
+        claim = outcome(match[1], subject, isolated, ordered, sequence=True)
+        if claim is None or len(claim.interpretations) != 1:
+            return None
+        correct = key(claim.interpretations[0]) == key(isolated)
+    elif match := _HISTORY.fullmatch(text):
+        claims_change = "not" not in match[1].casefold()
+        correct = claims_change == (key(isolated) != key(ordered))
+    else:
+        return None
+    return CandidateProposition(subject, "state_dependence", quote, (correct,),
+                                "Replay compares the stated order with the last event from the same initial state.")
 
 
 def comparison_proposal(answer, variable):
@@ -228,7 +319,7 @@ def state_policy(answer, subject, *, initial_guard=False):
     quote, text = parts
     if initial_guard:
         pattern = re.compile(
-            r"(?:it )?(?:(?:uses?|checks?|reads?|compares?) (?:only )?)?(?:the )?"
+            r"(?:it )?(?:(?:uses?|checks?|reads?|compares?|bases? the checks? on) (?:only )?)?(?:the )?"
             r"(?:(?:current|updated|previous|carried) state|(?:latest|current) carried value)"
             r"(?: (?:for|in) (?:the |all )?(?:guards?|conditions?|checks?))?",
             re.I,

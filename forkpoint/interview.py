@@ -9,7 +9,7 @@ import time
 
 from .assessment import SkillAssessment, adaptation_requirement, rank_reports, trace_requirement
 from .claims import (AnswerParts, CandidateProposition, comparison_proposal, guard_reason,
-                     outcome_with_reason, state_policy)
+                     outcome_with_reason, sequence_reason, state_policy)
 from .contribution import ContributionScope, contribution_scope
 from .counterfactual import AdaptationCheck, CounterfactualCase, counterfactual_scenarios, verify_threshold_proposal
 from .evidence import EvidenceLedger, EvidenceRecord
@@ -294,6 +294,15 @@ def _scored_skill(turns):
             scored_atoms.add(atom)
             yield group, True, "Python", SkillAssessment(2, _distinct(
                 (*verified["sequence"].evidence, *explanation.evidence)
+            ))
+        elif ("sequence" in verified and (reason := verified["sequence"].reasoning)
+              and reason.status == "verified"):
+            atom = verified["sequence"].prompt.witness.atom_id
+            if atom in scored_atoms:
+                continue
+            scored_atoms.add(atom)
+            yield group, True, "Python", SkillAssessment(2, _distinct(
+                (*verified["sequence"].evidence, *reason.references)
             ))
 
 
@@ -672,15 +681,18 @@ class Forkpoint:
             turn.assessment = f"Turn {number} needs review for the question the interviewer asked."
         turn.primary_assessment = turn.assessment
         if parts and parts.explanation:
-            reason = (guard_reason(parts.explanation, prompt.group, prompt.witness)
-                      if prompt.stage == "boundary" else None)
+            reason = None
+            if prompt.stage == "boundary":
+                reason = guard_reason(parts.explanation, prompt.group, prompt.witness)
+            elif prompt.stage == "sequence" and isinstance(prompt.witness, StatefulWitness):
+                reason = sequence_reason(parts.explanation, prompt.group, prompt.witness)
             if reason:
                 turn.reasoning = self.ledger.resolve(
                     number, prompt.group, _answer_status(reason, True), reason, refs
                 )
-                qualifier = (" The stated guard evaluation matches the source."
+                qualifier = (" The stated reasoning matches the validated behavior."
                              if turn.reasoning.status == "verified" else
-                             " The stated guard evaluation differs from the source.")
+                             " The stated reasoning differs from the validated behavior.")
             else:
                 qualifier = " The explanation needs separate evidence."
             turn.assessment += qualifier
@@ -701,9 +713,9 @@ class Forkpoint:
             if turn.assessment:
                 result[turn.status].append({"text": turn.primary_assessment, "evidence": list(turn.evidence)})
                 if reason := turn.reasoning:
-                    detail = ("The stated guard evaluation matches the source."
+                    detail = ("The stated reasoning matches the validated behavior."
                               if reason.status == "verified" else
-                              "The stated guard evaluation differs from the source.")
+                              "The stated reasoning differs from the validated behavior.")
                     result[reason.status].append({"text": detail, "evidence": list(reason.references)})
         return result
 

@@ -34,6 +34,7 @@ class Profile:
     ambiguity: bool = False
     irrelevant: bool = False
     partial: bool = False
+    partial_knowledge: bool = False
     hypothetical: bool = False
 
 
@@ -44,6 +45,7 @@ PROFILES = (
     Profile("ambiguous", ambiguity=True),
     Profile("alternative implementation reasoning", RESET, hypothetical=True),
     Profile("irrelevant", irrelevant=True),
+    Profile("partially knowledgeable", partial_knowledge=True),
     Profile("partial contribution", partial=True),
 )
 
@@ -150,6 +152,8 @@ def opening_answer(profile, opening):
         return "I worked on the project website."
     if profile.hypothetical:
         return "It would reset to the initial state if we rewrote this rule."
+    if profile.partial_knowledge:
+        return "I am not sure."
     if profile.ambiguity:
         if opening.witness.hypothesis.name == GUARDS:
             return "Either the current state or the initial state."
@@ -168,6 +172,8 @@ def response(profile, opening, probe):
     expected = truth[REFERENCE]
     if profile.irrelevant or profile.partial and probe.atom is not opening.atom:
         return "That part was outside my contribution."
+    if profile.partial_knowledge and probe.kind == "sequence" and probe.atom is opening.atom:
+        return "I cannot follow how the earlier event affects the next call."
     if profile.ambiguity:
         differing = next((value for _, value in probe.finals if key(value) != key(expected)), NO_VALUE)
         return (f"Either {expected!r} or {differing!r}." if differing is not NO_VALUE
@@ -423,8 +429,16 @@ def evaluate(families, engine=None):
                 results.append({**result, "trial_milliseconds": (perf_counter() - started) * 1000})
     observed_witnesses = [witness for row in audits for witness in row["witnesses"] if witness["events"]]
     expected_witnesses = [witness for row in audits for witness in row["witnesses"]]
+    stable_trials = [{key: item for key, item in row.items() if key != "trial_milliseconds"}
+                     for row in results]
+    stable_digest = sha256(json.dumps(stable_trials, sort_keys=True).encode()).hexdigest()
     return {"hardware": platform.platform(), "python": platform.python_version(), "question_budgets": BUDGETS,
             "audit": audits, "bank_setup_seconds": elapsed, "summary": summarize(results),
+            "stable_trial_sha256": stable_digest,
+            "per_partition": {partition: summarize([row for row in results if row["partition"] == partition])
+                              for partition in sorted({family.partition for family in families})},
+            "per_family": {family.name: summarize([row for row in results if row["family"] == family.name])
+                           for family in families},
             "witness_precision": {"valid": sum(w["oracle_matches_shortest"] for w in observed_witnesses),
                                   "emitted": len(observed_witnesses)},
             "witness_coverage": {"valid": sum(w["oracle_matches_shortest"] for w in expected_witnesses),

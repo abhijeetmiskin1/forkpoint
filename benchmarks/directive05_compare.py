@@ -7,7 +7,9 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+from statistics import median
 import sys
+from time import perf_counter
 
 from .directive03 import build_bank, key
 from .directive03_cases import DEVELOPMENT, VALIDATION
@@ -39,8 +41,11 @@ def diagnostics(row):
 def evaluate(Forkpoint, families, make_bank, configurations, budgets):
     results = []
     audited = {}
+    bank_costs = {}
     for family in families:
+        started = perf_counter()
         bank, checks = make_bank(family)
+        bank_costs[family.name] = perf_counter() - started
         audited[family.name] = checks
         if any(not check["oracle_matches_shortest"] for check in checks):
             raise ValueError(f"Independent witness audit failed for {family.name}")
@@ -51,7 +56,7 @@ def evaluate(Forkpoint, families, make_bank, configurations, budgets):
                     runnable[name] = fixed_engine(Forkpoint, family, budget, bank, target_first=name == "F0")
                 elif name == "H5":
                     runnable[name] = lambda: Forkpoint(question_policy="hybrid")
-                elif name == "H5-C":
+                elif name in {"C5", "H5-C"}:
                     runnable[name] = lambda: Forkpoint(question_policy="coverage")
                 else:
                     runnable[name] = Forkpoint
@@ -70,10 +75,10 @@ def evaluate(Forkpoint, families, make_bank, configurations, budgets):
                     bad, abstentions = diagnostics(row)
                     row.update(policy=name, false_transition_contradictions=bad,
                                unresolved_transition_answers=abstentions)
-                    if name.startswith("H5"):
+                    if name.startswith("H5") or name == "C5":
                         row["strategy_records"] = created[0].strategy_replay()
                     results.append(row)
-    return results, audited
+    return results, audited, bank_costs
 
 
 def aggregate(rows):
@@ -83,6 +88,7 @@ def aggregate(rows):
     totals["stages"] = dict(Counter(turn["stage"] for row in rows for turn in row["turns"]))
     totals["observations_per_question"] = (totals["observations"] / totals["questions"]
                                            if totals["questions"] else None)
+    totals["median_preparation_seconds"] = median(row["start_seconds"] for row in rows) if rows else None
     return totals
 
 
@@ -90,7 +96,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--engine", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--policies", nargs="+", choices=("A4", "F0", "F1", "H5", "H5-C"), required=True)
+    parser.add_argument("--policies", nargs="+", choices=("A4", "F0", "F1", "H5", "C5", "H5-C"), required=True)
     parser.add_argument("--budgets", nargs="+", type=int, choices=BUDGETS, default=BUDGETS)
     parser.add_argument("--sealed", action="store_true")
     args = parser.parse_args()
@@ -104,8 +110,10 @@ def main():
     from forkpoint.repository import Source
     from forkpoint.stateful import stateful_witnesses
 
-    rows, audit = evaluate(Forkpoint, families, lambda family: build_bank(family, Source, stateful_witnesses),
-                           args.policies, args.budgets)
+    rows, audit, bank_costs = evaluate(
+        Forkpoint, families, lambda family: build_bank(family, Source, stateful_witnesses),
+        args.policies, args.budgets,
+    )
     revision = subprocess.check_output(["git", "-C", engine, "rev-parse", "HEAD"], text=True).strip()
     stable = [{key: value for key, value in row.items() if key != "start_seconds"} for row in rows]
     report = {
@@ -113,6 +121,7 @@ def main():
         "source_clean": not subprocess.check_output(["git", "-C", engine, "status", "--porcelain", "--", "forkpoint"]),
         "partition": "sealed" if args.sealed else "opened",
         "audit": audit,
+        "shared_bank_setup_seconds": bank_costs,
         "summary": {f"{budget}:{policy}": aggregate([row for row in rows if row["policy"] == policy
                                                     and row["question_budget"] == budget])
                     for budget in args.budgets for policy in args.policies},
@@ -120,6 +129,8 @@ def main():
         "trials": rows,
         "limits": ["Synthetic transitions only. Outside-scope questions count against the cap.",
                    "F0 and F1 know the common validated witness bank and opening before responses.",
+                   "C5 and H5-C name the same production-compatible coverage controller.",
+                   "Shared bank setup is timed separately, before candidate preparation.",
                    "Technique comparisons do not establish human interview quality or attribution."],
     }
     with args.out.open("x", encoding="utf-8") as stream:

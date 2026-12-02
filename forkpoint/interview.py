@@ -1,6 +1,6 @@
 """Official interface for repository-grounded interviews and evidence assessment."""
 
-from dataclasses import dataclass, field, replace
+from dataclasses import asdict, dataclass, field, replace
 import json
 import os
 from pathlib import Path
@@ -13,11 +13,13 @@ from .claims import (AnswerParts, CandidateProposition, comparison_proposal, gua
 from .contribution import ContributionScope, contribution_scope
 from .counterfactual import AdaptationCheck, CounterfactualCase, counterfactual_scenarios, verify_threshold_proposal
 from .evidence import EvidenceLedger, EvidenceRecord
-from .frontier import REFERENCE, ExperimentMetadata, HypothesisFrontier, SelectionDecision
+from .frontier import REFERENCE, ExperimentMetadata, HypothesisFrontier, SelectionDecision, known_separations
 from .language_semantics import language_witnesses
 from .preparation import prepare, requirements
 from .repository import read_text
+from .semantics import stable_id
 from .stateful import INITIAL_STATE_GUARDS, StatefulWitness, stateful_witnesses
+from .strategy import Policy, QuestionOption, StrategyDecision, choose_strategy
 from .witness import Witness, witnesses
 
 
@@ -74,6 +76,8 @@ class InterviewState:
     selection: SelectionDecision | None = None
     contributions: list[ContributionScope] = field(default_factory=list)
     stop_reason: str | None = None
+    session_id: str = ""
+    strategy_decision: StrategyDecision | None = None
 
 
 def _boundary_prompt(project, witness):
@@ -325,7 +329,10 @@ def _data_root(job_path):
 
 
 class Forkpoint:
-    def __init__(self):
+    def __init__(self, *, question_policy: Policy = "legacy"):
+        if question_policy not in {"legacy", "hybrid", "coverage"}:
+            raise ValueError("unsupported question policy")
+        self.question_policy = question_policy
         self._clear_session()
 
     def _clear_session(self):
@@ -337,6 +344,7 @@ class Forkpoint:
         self.frontier = HypothesisFrontier()
         self._experiments = {}
         self._experiment_metadata = {}
+        self._strategy_prompt = None
 
     def start(self, resume, repos, job_description, build_results, mode):
         self._clear_session()
@@ -351,7 +359,10 @@ class Forkpoint:
         bank = _question_bank(projects, deadline)
         ledger = EvidenceLedger(projects, job)
         self.job, self.projects = job, projects
-        self.state = InterviewState(mode)
+        self.state = InterviewState(mode, session_id=stable_id(
+            "interview", mode, job,
+            [(project.repo, project.sources.head) for project in projects],
+        ))
         self.ledger, self.bank = ledger, bank
         self._experiments = {prompt.witness.identifier: prompt for prompt in bank if prompt.stage == "sequence"}
         self.frontier = HypothesisFrontier(prompt.witness for prompt in self._experiments.values())
@@ -436,6 +447,145 @@ class Forkpoint:
         return None
 
     def _next(self):
+        if self.question_policy == "legacy":
+            return self._legacy_next()
+        remaining, _, eligible, uncovered = self._remaining()
+        proposals, prompts = self._strategy_plan(self.question_policy)
+        self.state.strategy_decision = decision = proposals
+        self.state.stop_reason = decision.decision_reason
+        self._strategy_prompt = None
+        if (self.question_policy == "hybrid" and remaining > 0
+                and self._sufficient(uncovered, remaining, eligible)):
+            stop = "The scoped criteria are evidenced and no validated separation remains."
+            self.state.strategy_decision = replace(
+                decision, selected_strategy=None, selected_question_id=None,
+                estimated_coverage_gain=0, known_pair_separations=0,
+                estimated_opportunity_cost=0, decision_reason=stop,
+            )
+            self.state.stop_reason = stop
+        elif decision.selected_question_id:
+            self._strategy_prompt = prompts[decision.selected_question_id]
+        return self._strategy_prompt
+
+    @staticmethod
+    def _concept(prompt):
+        return getattr(prompt.witness, "atom_id", None) or prompt.group or f"{prompt.project}:{prompt.area}"
+
+    def _clarification(self, asked):
+        if not self.state.turns:
+            return None
+        turn = self.state.turns[-1]
+        record = self.ledger.records.get(len(self.state.turns))
+        if not (turn.prompt and turn.prompt.stage == "policy" and turn.status == "unclear"
+                and record and record.proposition and len(record.proposition.interpretations) > 1):
+            return None
+        # Keep the original interpretation scope and verify the actual clarified question.
+        if turn.question.startswith("To clarify your previous answer, "):
+            return None
+        question = "To clarify your previous answer, " + turn.prompt.question[0].lower() + turn.prompt.question[1:]
+        if question not in asked:
+            return replace(turn.prompt, question=question, evidence=record.references,
+                           reason="Choose one of the stated interpretations for this condition.")
+        return None
+
+    def _option_grounded(self, prompt, validated):
+        if not prompt.evidence or any(not self.ledger._resolves(ref) for ref in prompt.evidence):
+            return False
+        if isinstance(prompt.witness, StatefulWitness):
+            if prompt.witness.identifier not in validated:
+                return False
+            if prompt.stage == "contrast":
+                return (prompt.witness.isolated_oracle.status == "validated"
+                        and len(prompt.witness.isolated_oracle.trace) == 1)
+        if isinstance(prompt.witness, CounterfactualCase):
+            case = prompt.witness
+            if case.validation_status != "validated" or case.original_oracle.status != "validated":
+                return False
+            if prompt.stage == "counterexample":
+                return bool(prompt.counterexample and prompt.counterexample.status == "counterexample"
+                            and prompt.counterexample.target.status == "validated"
+                            and prompt.counterexample.proposal.status == "validated")
+        return True
+
+    def _strategy_plan(self, policy, *, only=None):
+        remaining, asked, eligible, uncovered = self._remaining()
+        # A stated policy is information about an interpretation, not a replay of the code.
+        # The fixed control counts actual topics asked and never chooses from the answer.
+        groups = {self._concept(turn.prompt) for turn in self.state.turns
+                  if turn.prompt and turn.prompt.stage != "policy"
+                  and (policy == "coverage" or turn.status in {"verified", "contradicted"})}
+        follow_up = None if policy == "coverage" else self.state.follow_up
+        clarification = None if policy == "coverage" else self._clarification(asked)
+        prompts = list(eligible)
+        if follow_up and follow_up.question not in asked:
+            prompts.append(follow_up)
+        if clarification:
+            prompts.append(clarification)
+        validated = {row.witness.identifier: row for row in self.frontier.matrix}
+        ranked = {}
+        if policy != "coverage":
+            selection = self.frontier.choose(
+                remaining=remaining, eligible_ids=(p.witness.identifier for p in prompts if p.stage == "sequence"),
+                covered_concepts=groups, metadata=self._experiment_metadata,
+            )
+            ranked = {entry.row.witness.identifier: entry for entry in selection.ranked}
+        seen_questions = set()
+        options, by_id = [], {}
+        for index, prompt in enumerate(prompts):
+            if prompt.question in seen_questions:
+                continue
+            seen_questions.add(prompt.question)
+            concept = self._concept(prompt)
+            value, pairs = None, 0
+            if prompt.stage == "sequence":
+                identifier = prompt.witness.identifier
+                value = ranked.get(identifier)
+                if value:
+                    pairs = value.known_pairs
+                elif policy == "coverage" and identifier in validated:
+                    predictions = validated[identifier].predictions
+                    pairs = len(known_separations(predictions, (item.model for item in predictions)))
+            strategy = "structured_coverage"
+            if prompt is clarification:
+                strategy = "clarification"
+            elif isinstance(prompt.witness, CounterfactualCase):
+                strategy = "counterfactual_verification"
+            elif prompt.stage == "sequence" and policy != "coverage" and (value or concept in groups):
+                strategy = "adaptive_discrimination"
+            if only and strategy != only:
+                continue
+            identifier = stable_id("question", prompt.project, prompt.stage, prompt.question)
+            by_id[identifier] = prompt
+            options.append(QuestionOption(
+                identifier, strategy, concept, concept not in groups, prompt.area in uncovered,
+                self._option_grounded(prompt, validated),
+                known_pairs=pairs,
+                targeted_pairs=value.targeted_pairs if value and strategy == "adaptive_discrimination" else 0,
+                events=len(prompt.witness.events) if prompt.stage == "sequence" else 0,
+                work=prompt.witness.search.evaluated_steps if prompt.stage == "sequence" else 0,
+                order=index,
+                verifiable=prompt.stage in {"sequence", "contrast", "boundary", "guard",
+                                            "counterfactual", "adaptation", "counterexample"},
+            ))
+        decision = choose_strategy(
+            options, policy=policy, session=self.state.session_id, turn=len(self.state.turns) + 1,
+            budget=remaining, obligations=sorted(uncovered), groups=sorted(groups), reserve=len(uncovered),
+        )
+        return decision, by_id
+
+    def strategy_replay(self):
+        """Inspect proposals from the current evidence without eliciting or grading responses."""
+        result = {}
+        views = (("coverage", "coverage", None), ("adaptive", "hybrid", "adaptive_discrimination"),
+                 ("hybrid", "hybrid", None), ("counterfactual", "hybrid", "counterfactual_verification"))
+        for name, policy, only in views:
+            decision, prompts = self._strategy_plan(policy, only=only)
+            chosen = prompts.get(decision.selected_question_id)
+            result[name] = {"decision": asdict(decision), "question": chosen.question if chosen else None,
+                            "outcome_status": "unmeasured hypothetical question"}
+        return result
+
+    def _legacy_next(self):
         remaining, asked, eligible, uncovered = self._remaining()
         self.state.stop_reason = None
         if remaining <= 0:
@@ -478,7 +628,9 @@ class Forkpoint:
         if turns and not turns[-1].assessment:
             raise ValueError("Record the previous answer first")
         follow_up = self.state.follow_up
-        candidates = ([follow_up] if follow_up else []) + self.bank
+        candidates = ([self._strategy_prompt] if self._strategy_prompt else []) + (
+            [follow_up] if follow_up else []
+        ) + self.bank
         prompt = next((item for item in candidates if item.question == question), None)
         if prompt is None and (match := RETURN_QUESTION.fullmatch(question.strip())):
             matches = [item for item in self.bank if isinstance(item.witness, Witness)
@@ -490,6 +642,7 @@ class Forkpoint:
             prompt = _state_override(question.strip(), self.bank)
         turns.append(Turn(question, prompt))
         self.state.follow_up = None
+        self._strategy_prompt = None
         return {}
 
     def _sequence_follow_up(self, prompt, record, reason):
@@ -603,6 +756,8 @@ class Forkpoint:
         result["stop_reason"] = self.state.stop_reason
         result["unresolved_requirements"] = [item["requirement"] for item in self.report()["job_fit"]
                                              if item["level"] is None]
+        if self.state.strategy_decision:
+            result["strategy_decision"] = asdict(self.state.strategy_decision)
         decision = self.state.selection
         if decision:
             result["selection"] = {

@@ -1,0 +1,814 @@
+{
+  "family": {
+    "name": "independent_pressure_station",
+    "partition": "independent",
+    "atoms": [
+      {
+        "function": "a_pulse",
+        "initial": 0,
+        "alphabet": [
+          "ignite",
+          "sample"
+        ],
+        "source": "INITIAL_STATE = 0\nEVENTS = (\"ignite\", \"sample\")\n\ndef a_pulse(state, event):\n    if event == \"ignite\":\n        return 1\n    return state\n",
+        "outcomes": {
+          "RETAIN_STATE": {
+            "0": [
+              1,
+              0
+            ],
+            "1": [
+              1,
+              1
+            ]
+          },
+          "RESET_ON_FALLTHROUGH": {
+            "0": [
+              1,
+              0
+            ],
+            "1": [
+              1,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "function": "z_valve",
+        "initial": 10,
+        "alphabet": [
+          "close",
+          "prime",
+          "release"
+        ],
+        "source": "INITIAL_STATE = 10\nEVENTS = (\"close\", \"prime\", \"release\")\n\ndef z_valve(state, event):\n    if event == \"prime\":\n        return 20\n    if event == \"release\" and state == 20:\n        return 30\n    if event == \"close\":\n        return 10\n    return 10\n",
+        "outcomes": {
+          "RETAIN_STATE": {
+            "10": [
+              10,
+              20,
+              10
+            ],
+            "20": [
+              10,
+              20,
+              30
+            ],
+            "30": [
+              10,
+              20,
+              10
+            ]
+          },
+          "INITIAL_STATE_GUARDS": {
+            "10": [
+              10,
+              20,
+              10
+            ],
+            "20": [
+              10,
+              20,
+              10
+            ],
+            "30": [
+              10,
+              20,
+              10
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "witness_audits": [
+    {
+      "atom": "a_pulse",
+      "rival": "RESET_ON_FALLTHROUGH",
+      "events": [
+        "ignite",
+        "sample"
+      ],
+      "oracle_matches_shortest": true,
+      "search_steps": 4,
+      "expected_trace": [
+        1,
+        1
+      ],
+      "rival_trace": [
+        1,
+        0
+      ]
+    },
+    {
+      "atom": "z_valve",
+      "rival": "INITIAL_STATE_GUARDS",
+      "events": [
+        "prime",
+        "release"
+      ],
+      "oracle_matches_shortest": true,
+      "search_steps": 6,
+      "expected_trace": [
+        20,
+        30
+      ],
+      "rival_trace": [
+        20,
+        10
+      ]
+    }
+  ],
+  "causal_checks": 9,
+  "trials": {
+    "live": {
+      "family": "independent_pressure_station",
+      "partition": "independent",
+      "fixture_revision": "5562699a94e292e6d60db64a43fc3d7f9062068f",
+      "profile": "independent initial-guard misconception",
+      "question_budget": 4,
+      "actual_questions": 4,
+      "turns": [
+        {
+          "number": 1,
+          "stage": "policy",
+          "question": "In independent_pressure_station, when `a_pulse` in `a_pulse.py` follows a path that returns an existing state, which state does it return?",
+          "answer": "It keeps the current state.",
+          "oracle_expected": null,
+          "status": "verified",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "a_pulse.py",
+              "start_line": 4,
+              "end_line": 7
+            },
+            {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "a_pulse.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "a_pulse.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It keeps the current state."
+            }
+          ]
+        },
+        {
+          "number": 2,
+          "stage": "sequence",
+          "question": "In independent_pressure_station, replay the body of `z_valve` in `z_valve.py` from state `10` and process the input sequence `'prime', 'release'` in order. Pass each returned state into the next call. What is the final state?",
+          "answer": "10",
+          "oracle_expected": 30,
+          "status": "contradicted",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "z_valve.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "z_valve.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "z_valve.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "10"
+            }
+          ]
+        },
+        {
+          "number": 3,
+          "stage": "contrast",
+          "question": "In independent_pressure_station, starting from 10, what state does `z_valve` in `z_valve.py` return for just the single event 'release'?",
+          "answer": "10",
+          "oracle_expected": 10,
+          "status": "verified",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "z_valve.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "z_valve.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "z_valve.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "10"
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "10"
+            }
+          ]
+        },
+        {
+          "number": 4,
+          "stage": "contribution",
+          "question": "Which of your changes to independent_pressure_station can you point to in the Git history?",
+          "answer": "I do not have evidence for that question.",
+          "oracle_expected": null,
+          "status": "unclear",
+          "evidence": [
+            {
+              "type": "commit",
+              "repo": "independent_pressure_station",
+              "commit": "5562699a94e292e6d60db64a43fc3d7f9062068f"
+            },
+            {
+              "type": "answer",
+              "turn": 4,
+              "quote": "I do not have evidence for that question."
+            }
+          ]
+        }
+      ],
+      "independent_transition_concepts": 1,
+      "target_isolation_question": 2,
+      "understanding": null,
+      "ownership": "Inconclusive",
+      "frontier_after_first_policy": {
+        "remaining_question_budget": 9,
+        "atoms": [
+          {
+            "behavior_atom_id": "02d877535d51cbc7708a14a74e500d51e347bb9090293425cb63c1c38714a1e1",
+            "reference_model_id": "RETAIN_STATE",
+            "source_revision": "5562699a94e292e6d60db64a43fc3d7f9062068f",
+            "source": {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "z_valve.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            "active_hypotheses": [
+              "RETAIN_STATE",
+              "INITIAL_STATE_GUARDS"
+            ],
+            "eliminated_hypotheses": [],
+            "ambiguous_hypotheses": [],
+            "candidate_supported_hypotheses": [],
+            "model_provenance": [
+              {
+                "model": "RETAIN_STATE",
+                "origin": "committed source",
+                "candidate_turns": []
+              },
+              {
+                "model": "INITIAL_STATE_GUARDS",
+                "origin": "code-derived alternative",
+                "candidate_turns": []
+              }
+            ],
+            "verified_sequence_count": 0,
+            "observations": [],
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "evidence_groups": [
+              "02d877535d51cbc7708a14a74e500d51e347bb9090293425cb63c1c38714a1e1"
+            ],
+            "equivalent_on_known_bank_rows": [],
+            "matrix": [
+              {
+                "witness_id": "ebded4d0b0eca3f8f7941d91b9f8075bbd52fef23c5eff27f2836dcfadb1376c",
+                "initial": 10,
+                "events": [
+                  "prime",
+                  "release"
+                ],
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": 30,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": 10,
+                    "value_type": "int"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "INITIAL_STATE_GUARDS"
+                  ]
+                ],
+                "cost": {
+                  "events": 2,
+                  "search_steps": 6,
+                  "visited_pairs": 2
+                }
+              }
+            ]
+          },
+          {
+            "behavior_atom_id": "ebd58d73d4d6e844547d65de0b0391862a1b77fc632a4bc789454e83767ddfad",
+            "reference_model_id": "RETAIN_STATE",
+            "source_revision": "5562699a94e292e6d60db64a43fc3d7f9062068f",
+            "source": {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "a_pulse.py",
+              "start_line": 4,
+              "end_line": 7
+            },
+            "active_hypotheses": [
+              "RETAIN_STATE"
+            ],
+            "eliminated_hypotheses": [
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "ambiguous_hypotheses": [],
+            "candidate_supported_hypotheses": [
+              "RETAIN_STATE"
+            ],
+            "model_provenance": [
+              {
+                "model": "RETAIN_STATE",
+                "origin": "committed source",
+                "candidate_turns": [
+                  1
+                ]
+              },
+              {
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative",
+                "candidate_turns": []
+              }
+            ],
+            "verified_sequence_count": 0,
+            "observations": [
+              {
+                "turn": 1,
+                "quote": "It keeps the current state.",
+                "kind": "policy",
+                "witness_id": "41bda92d1a0430f878544f69891d9ecc7786f23ac76317d826dacf0beef1d606",
+                "interpretations": [
+                  "retain"
+                ],
+                "candidate_model_support": [
+                  "RETAIN_STATE"
+                ],
+                "candidate_model_exclusion": [
+                  "RESET_ON_FALLTHROUGH"
+                ],
+                "reference_status": "verified"
+              }
+            ],
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "evidence_groups": [
+              "ebd58d73d4d6e844547d65de0b0391862a1b77fc632a4bc789454e83767ddfad"
+            ],
+            "equivalent_on_known_bank_rows": [],
+            "matrix": [
+              {
+                "witness_id": "41bda92d1a0430f878544f69891d9ecc7786f23ac76317d826dacf0beef1d606",
+                "initial": 0,
+                "events": [
+                  "ignite",
+                  "sample"
+                ],
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": 1,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": 0,
+                    "value_type": "int"
+                  }
+                ],
+                "separated_active_pairs": [],
+                "cost": {
+                  "events": 2,
+                  "search_steps": 4,
+                  "visited_pairs": 2
+                }
+              }
+            ]
+          }
+        ],
+        "rejected_witnesses": {},
+        "stop_reason": null,
+        "unresolved_requirements": [
+          "Trace Python state transitions."
+        ],
+        "selection": {
+          "witness_id": "ebded4d0b0eca3f8f7941d91b9f8075bbd52fef23c5eff27f2836dcfadb1376c",
+          "reason": "validated sequence separates active interpretations within the question budget",
+          "rejections": {
+            "41bda92d1a0430f878544f69891d9ecc7786f23ac76317d826dacf0beef1d606": "no known separation among active interpretations"
+          }
+        },
+        "contribution_scopes": [],
+        "counterfactuals": []
+      },
+      "start_seconds": 0.07170262502040714
+    },
+    "fixed-opener": {
+      "family": "independent_pressure_station",
+      "partition": "independent",
+      "fixture_revision": "5562699a94e292e6d60db64a43fc3d7f9062068f",
+      "profile": "independent initial-guard misconception",
+      "question_budget": 4,
+      "actual_questions": 4,
+      "turns": [
+        {
+          "number": 1,
+          "stage": "policy",
+          "question": "In independent_pressure_station, when `a_pulse` in `a_pulse.py` follows a path that returns an existing state, which state does it return?",
+          "answer": "It keeps the current state.",
+          "oracle_expected": null,
+          "status": "verified",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "a_pulse.py",
+              "start_line": 4,
+              "end_line": 7
+            },
+            {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "a_pulse.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "a_pulse.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It keeps the current state."
+            }
+          ]
+        },
+        {
+          "number": 2,
+          "stage": "sequence",
+          "question": "In independent_pressure_station, replay the body of `a_pulse` in `a_pulse.py` from state `0` and process the input sequence `'ignite', 'sample'` in order. Pass each returned state into the next call. What is the final state?",
+          "answer": "1",
+          "oracle_expected": 1,
+          "status": "verified",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "a_pulse.py",
+              "start_line": 4,
+              "end_line": 7
+            },
+            {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "a_pulse.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "a_pulse.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "1"
+            }
+          ]
+        },
+        {
+          "number": 3,
+          "stage": "sequence",
+          "question": "In independent_pressure_station, replay the body of `z_valve` in `z_valve.py` from state `10` and process the input sequence `'prime', 'release'` in order. Pass each returned state into the next call. What is the final state?",
+          "answer": "10",
+          "oracle_expected": 30,
+          "status": "contradicted",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "z_valve.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "z_valve.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "z_valve.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "10"
+            }
+          ]
+        },
+        {
+          "number": 4,
+          "stage": "contrast",
+          "question": "In independent_pressure_station, starting from 0, what state does `a_pulse` in `a_pulse.py` return for just the single event 'sample'?",
+          "answer": "0",
+          "oracle_expected": 0,
+          "status": "verified",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "a_pulse.py",
+              "start_line": 4,
+              "end_line": 7
+            },
+            {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "a_pulse.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "a_pulse.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 4,
+              "quote": "0"
+            }
+          ]
+        }
+      ],
+      "independent_transition_concepts": 2,
+      "target_isolation_question": 3,
+      "understanding": 2,
+      "ownership": "Inconclusive",
+      "frontier_after_first_policy": {
+        "remaining_question_budget": 9,
+        "atoms": [
+          {
+            "behavior_atom_id": "02d877535d51cbc7708a14a74e500d51e347bb9090293425cb63c1c38714a1e1",
+            "reference_model_id": "RETAIN_STATE",
+            "source_revision": "5562699a94e292e6d60db64a43fc3d7f9062068f",
+            "source": {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "z_valve.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            "active_hypotheses": [
+              "RETAIN_STATE",
+              "INITIAL_STATE_GUARDS"
+            ],
+            "eliminated_hypotheses": [],
+            "ambiguous_hypotheses": [],
+            "candidate_supported_hypotheses": [],
+            "model_provenance": [
+              {
+                "model": "RETAIN_STATE",
+                "origin": "committed source",
+                "candidate_turns": []
+              },
+              {
+                "model": "INITIAL_STATE_GUARDS",
+                "origin": "code-derived alternative",
+                "candidate_turns": []
+              }
+            ],
+            "verified_sequence_count": 0,
+            "observations": [],
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "evidence_groups": [
+              "02d877535d51cbc7708a14a74e500d51e347bb9090293425cb63c1c38714a1e1"
+            ],
+            "equivalent_on_known_bank_rows": [],
+            "matrix": [
+              {
+                "witness_id": "ebded4d0b0eca3f8f7941d91b9f8075bbd52fef23c5eff27f2836dcfadb1376c",
+                "initial": 10,
+                "events": [
+                  "prime",
+                  "release"
+                ],
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": 30,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": 10,
+                    "value_type": "int"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "INITIAL_STATE_GUARDS"
+                  ]
+                ],
+                "cost": {
+                  "events": 2,
+                  "search_steps": 6,
+                  "visited_pairs": 2
+                }
+              }
+            ]
+          },
+          {
+            "behavior_atom_id": "ebd58d73d4d6e844547d65de0b0391862a1b77fc632a4bc789454e83767ddfad",
+            "reference_model_id": "RETAIN_STATE",
+            "source_revision": "5562699a94e292e6d60db64a43fc3d7f9062068f",
+            "source": {
+              "type": "code",
+              "repo": "independent_pressure_station",
+              "path": "a_pulse.py",
+              "start_line": 4,
+              "end_line": 7
+            },
+            "active_hypotheses": [
+              "RETAIN_STATE"
+            ],
+            "eliminated_hypotheses": [
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "ambiguous_hypotheses": [],
+            "candidate_supported_hypotheses": [
+              "RETAIN_STATE"
+            ],
+            "model_provenance": [
+              {
+                "model": "RETAIN_STATE",
+                "origin": "committed source",
+                "candidate_turns": [
+                  1
+                ]
+              },
+              {
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative",
+                "candidate_turns": []
+              }
+            ],
+            "verified_sequence_count": 0,
+            "observations": [
+              {
+                "turn": 1,
+                "quote": "It keeps the current state.",
+                "kind": "policy",
+                "witness_id": "41bda92d1a0430f878544f69891d9ecc7786f23ac76317d826dacf0beef1d606",
+                "interpretations": [
+                  "retain"
+                ],
+                "candidate_model_support": [
+                  "RETAIN_STATE"
+                ],
+                "candidate_model_exclusion": [
+                  "RESET_ON_FALLTHROUGH"
+                ],
+                "reference_status": "verified"
+              }
+            ],
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "evidence_groups": [
+              "ebd58d73d4d6e844547d65de0b0391862a1b77fc632a4bc789454e83767ddfad"
+            ],
+            "equivalent_on_known_bank_rows": [],
+            "matrix": [
+              {
+                "witness_id": "41bda92d1a0430f878544f69891d9ecc7786f23ac76317d826dacf0beef1d606",
+                "initial": 0,
+                "events": [
+                  "ignite",
+                  "sample"
+                ],
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": 1,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": 0,
+                    "value_type": "int"
+                  }
+                ],
+                "separated_active_pairs": [],
+                "cost": {
+                  "events": 2,
+                  "search_steps": 4,
+                  "visited_pairs": 2
+                }
+              }
+            ]
+          }
+        ],
+        "rejected_witnesses": {},
+        "stop_reason": null,
+        "unresolved_requirements": [
+          "Trace Python state transitions."
+        ],
+        "contribution_scopes": [],
+        "counterfactuals": []
+      },
+      "start_seconds": 0.07078950002323836
+    }
+  }
+}

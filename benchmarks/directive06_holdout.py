@@ -93,7 +93,8 @@ def answerer(profile, prompt, atoms, target):
     from .directive03_live import _answer
 
     witness = prompt.witness
-    if prompt.stage == "counterfactual" and profile.name == "knowledgeable":
+    if (prompt.stage == "counterfactual" and profile.name == "knowledgeable"
+            and witness.threshold is None):
         atom = atoms.get(witness.source.path)
         table = atom.outcomes.get(REFERENCE) if atom else None
         state = witness.changed.initial

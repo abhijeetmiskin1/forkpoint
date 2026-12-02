@@ -15,7 +15,7 @@ _LANGUAGES = {
     ".ts": "TypeScript", ".java": "Java", ".c": "C",
 }
 _JS = {"JavaScript", "TypeScript"}
-_TOKEN = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]*|[0-9][A-Za-z0-9_$]*|<=|>=|\?\.|\S")
+_TOKEN = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]*|[0-9][A-Za-z0-9_$]*|<=|>=|\?\.|\|\||\S")
 _IDENTIFIER = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]*\Z")
 _DECIMAL = re.compile(r"(?:0|[1-9][0-9]{0,15})\Z")
 _RELATIONS = frozenset(REVERSED)
@@ -65,6 +65,36 @@ class LanguageWitness(Witness):
             return None
         if comparison and comparison[0] == self.parameter:
             return comparison[1:] == (self.comparison, self.argument)
+        return None
+
+
+@dataclass(frozen=True)
+class SafeIntegerMemberWitness(LanguageWitness):
+    @property
+    def assumptions(self):
+        return super().assumptions + (
+            "Number.isSafeInteger is the standard builtin and both reads produce the same primitive value.",
+        )
+
+    def question(self, project):
+        return (
+            f"In {project}, if execution reaches the {self.language} guard on line {self.start} "
+            f"of `{self.source.path}`, both reads of `{self.parameter}` yield {self.argument}, "
+            "and `Number.isSafeInteger` is the standard builtin, is the if branch taken?"
+        )
+
+    def check_guard(self, answer):
+        if len(answer) > 192 or "\n" in answer:
+            return None
+        condition = answer.rstrip(".").strip().strip("`")
+        if condition.startswith("if (") and condition.endswith(")"):
+            condition = condition[4:-1]
+        try:
+            checked = _safe_integer_member([token.text for token in _lex(condition, self.language)])
+        except Unlexable:
+            return None
+        if checked and checked[0] == self.parameter:
+            return checked[1:] == (self.comparison, self.argument)
         return None
 
 
@@ -278,6 +308,22 @@ def _branch(tokens, index):
     return None
 
 
+def _safe_integer_member(tokens):
+    if len(tokens) not in {15, 16}:
+        return None
+    if tokens[:5] != ["!", "Number", ".", "isSafeInteger", "("] or tokens[8:10] != [")", "||"]:
+        return None
+    owner, dot, member = tokens[5:8]
+    if (dot != "." or owner in _RESERVED_OPERANDS or not _IDENTIFIER.fullmatch(owner)
+            or not _IDENTIFIER.fullmatch(member) or tokens[10:13] != [owner, ".", member]
+            or tokens[13] not in _RELATIONS):
+        return None
+    boundary = _integer(tokens[14:])
+    if boundary is None:
+        return None
+    return f"{owner}.{member}", tokens[13], boundary
+
+
 def language_witnesses(source: Source) -> list[LanguageWitness]:
     """Return validated Tier 2 local guards from the supported languages."""
     language = _LANGUAGES.get(PurePosixPath(source.path).suffix.lower())
@@ -301,6 +347,25 @@ def language_witnesses(source: Source) -> list[LanguageWitness]:
             scopes.append(_function_parameters(tokens, index, pairs, language))
         elif token.text == "}":
             scopes.pop()
+        if (language in _JS and token.text == "if" and guards_by_line[token.line] == 1
+                and index > 0 and tokens[index - 1].text not in {".", "?.", "#", ")"}
+                and index + 1 < len(tokens) and tokens[index + 1].text == "("):
+            for end in (index + 17, index + 18):
+                if (end + 1 >= len(tokens)
+                        or tokens[end].text != ")" or pairs.get(end) != index + 1
+                        or tokens[end + 1].text != "{"):
+                    continue
+                guard = _safe_integer_member([item.text for item in tokens[index + 2:end]])
+                if guard and abs(guard[2]) <= maximum:
+                    member, comparison, boundary = guard
+                    expected = comparison in {"<=", ">="}
+                    found.append(SafeIntegerMemberWitness(
+                        source, "", member, token.line, tokens[end].line, boundary,
+                        comparison, expected, not expected, True, language, domain,
+                    ))
+                    break
+            if len(found) == _MAX_WITNESSES:
+                break
         if index + 5 >= len(tokens) or not scopes or not scopes[-1]:
             continue
         scope = scopes[-1]

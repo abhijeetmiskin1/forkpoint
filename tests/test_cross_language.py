@@ -47,6 +47,26 @@ class CrossLanguageTests(unittest.TestCase):
                 self.assertEqual((match.expected, match.alternative), (expected, alternative))
                 self.assertEqual(match.function, "gate")
 
+    def test_guard_for_stable_safe_integer_object_member(self):
+        condition = "!Number.isSafeInteger(entry.cents) || entry.cents <= 0"
+        template = "export async function check(entry: unknown) {\n if (%s) { return 422; }\n}"
+        match, = language_witnesses(source("gateway.ts", template % condition))
+        self.assertIs(match.expected, True)
+        self.assertIs(match.alternative, False)
+        self.assertIn("both reads", match.question("gateway"))
+        self.assertIn("standard builtin", match.question("gateway"))
+        self.assertIs(match.check_guard(condition), True)
+        self.assertIs(match.check_guard(condition.replace(" <= ", " < ")), False)
+        self.assertIsNone(match.check_guard("entry.cents <= 0"))
+        for changed in (
+            condition.replace("||", "&&"),
+            condition.replace("||", "| |"),
+            condition.replace("|| entry.", "|| other."),
+            condition.replace("0", "9007199254740992"),
+        ):
+            with self.subTest(changed=changed):
+                self.assertEqual(language_witnesses(source("gateway.ts", template % changed)), [])
+
     def test_nonprimitive_or_lexically_ambiguous_fragments_abstain(self):
         cases = (
             ("guard.js", "function check(a) { const s = 'if (a < 2) { return 1; }'; }"),

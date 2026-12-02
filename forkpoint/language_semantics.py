@@ -355,6 +355,18 @@ def _literal_branch_function(tokens, index, language, scope, close, maximum):
     return condition, tokens[end - 1].line, on_true, on_false
 
 
+def _standard_number_calls(tokens):
+    """Screen out visible rebinding before offering a conditional builtin witness."""
+    words = [token.text for token in tokens]
+    if "eval" in words or "with" in words:
+        return False
+    return all(
+        words[index:index + 4] == ["Number", ".", "isSafeInteger", "("]
+        and (index == 0 or words[index - 1] not in {".", "?."})
+        for index, word in enumerate(words) if word == "Number"
+    )
+
+
 def _safe_integer_member(tokens):
     if len(tokens) not in {15, 16}:
         return None
@@ -387,6 +399,7 @@ def language_witnesses(source: Source) -> list[LanguageWitness]:
     domain = ("a primitive safe-integer Number" if language in _JS
               else "a signed 32-bit int")
     maximum = (2**53 - 1) if language in _JS else (2**31 - 1)
+    allow_member_guards = language in _JS and _standard_number_calls(tokens)
     found, scopes = [], []
     closes = {opening: close for close, opening in pairs.items()}
     guards_by_line = Counter(token.line for token in tokens if token.text == "if")
@@ -395,7 +408,7 @@ def language_witnesses(source: Source) -> list[LanguageWitness]:
             scopes.append(_function_parameters(tokens, index, pairs, language))
         elif token.text == "}":
             scopes.pop()
-        if (language in _JS and token.text == "if" and guards_by_line[token.line] == 1
+        if (allow_member_guards and token.text == "if" and guards_by_line[token.line] == 1
                 and index > 0 and tokens[index - 1].text not in {".", "?.", "#", ")"}
                 and index + 1 < len(tokens) and tokens[index + 1].text == "("):
             for end in (index + 17, index + 18):

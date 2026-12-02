@@ -74,6 +74,14 @@ class CrossLanguageTests(unittest.TestCase):
         self.assertIs(match.check_guard(condition), True)
         self.assertIs(match.check_guard(condition.replace(" <= ", " < ")), False)
         self.assertIsNone(match.check_guard("entry.cents <= 0"))
+        for shadow in (
+            "const Number = {isSafeInteger: () => false};",
+            "Number.isSafeInteger = () => false;",
+            "globalThis.Number.isSafeInteger = () => false;",
+        ):
+            with self.subTest(shadow=shadow):
+                body = shadow + "\n" + template % condition
+                self.assertEqual(language_witnesses(source("gateway.ts", body)), [])
         for changed in (
             condition.replace("||", "&&"),
             condition.replace("||", "| |"),

@@ -33,6 +33,19 @@ def freeze(image, kit, policy_files, *, archive=None):
         "import json, platform; from forkpoint import Forkpoint; "
         "print(json.dumps({'python': platform.python_version(), 'policy': Forkpoint().question_policy}))",
     ))
+    image_sources = json.loads(invoke(
+        "docker", "run", "--rm", "--network", "none", "--pull", "never",
+        "--platform", platform, "--entrypoint", "python", image, "-c",
+        "import hashlib,json,pathlib; print(json.dumps({str(p.relative_to('/app')): "
+        "hashlib.sha256(p.read_bytes()).hexdigest() for p in pathlib.Path('/app/forkpoint').glob('*.py')}))",
+    ))
+    checkout_sources = {str(path): digest(path) for path in sorted(Path("forkpoint").glob("*.py"))}
+    if image_sources != checkout_sources:
+        raise ValueError("Installed Forkpoint source differs from the checkout")
+    for path, expected in checkout_sources.items():
+        committed = subprocess.check_output(["git", "show", f"HEAD:{path}"])
+        if sha256(committed).hexdigest() != expected:
+            raise ValueError(f"Installed Forkpoint source differs from the commit: {path}")
     result = {
         "source_revision": invoke("git", "rev-parse", "HEAD"),
         "image_tag": image,
@@ -44,6 +57,7 @@ def freeze(image, kit, policy_files, *, archive=None):
         "runtime": runtime,
         "dpkg_packages": sorted(packages),
         "dpkg_packages_sha256": sha256(package_inventory.encode()).hexdigest(),
+        "verified_image_source_digests": checkout_sources,
         "policy_source_digests": {str(path): digest(path) for path in policy_files},
         "starter_archive_sha256": digest(kit),
         "rejected_local_model": "disabled",

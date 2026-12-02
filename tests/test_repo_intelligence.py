@@ -59,6 +59,26 @@ class RepositoryIntelligenceTest(unittest.TestCase):
         self.assertEqual(project.intelligence.documentation[0].source.path, "README.md")
         self.assertEqual(project.anchor["path"], "weather.py")
 
+    def test_supplied_run_evidence_is_separate_from_build(self):
+        repo = self.repo("tool", {"tool.py": "def run(): return 1\n"})
+        resume = ("## Projects\n- tool\n  - Builds successfully.\n  - Runs successfully.\n"
+                  "  - Runs successfully in production.\n")
+        for build_status, build_code, run_code, expected in (
+            ("success", 0, 0, ["verified", "verified", "unverifiable"]),
+            ("success", 0, 2, ["verified", "contradicted", "unverifiable"]),
+            ("failure", 2, None, ["contradicted", "unverifiable", "unverifiable"]),
+        ):
+            with self.subTest(run_code=run_code):
+                build = {"repo": "tool", "status": build_status, "build_exit_code": build_code,
+                         "run_exit_code": run_code}
+                [project] = prepare(resume, [repo], {"tool": build}, [])
+                claims = project.description["claims"]
+                self.assertEqual([claim["status"] for claim in claims], expected)
+                if run_code is not None:
+                    self.assertIn({"type": "build", "repo": "tool"}, claims[1]["evidence"])
+                else:
+                    self.assertEqual([item["type"] for item in claims[1]["evidence"]], ["resume"])
+
     def test_missing_ambiguous_and_language_plus_entity_fallback(self):
         one = self.repo("one", {"engine.py": "class VectorLedger:\n    pass\n"},
                         "https://code.example/group-one/ledger")

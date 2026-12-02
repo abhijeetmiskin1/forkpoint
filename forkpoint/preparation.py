@@ -263,6 +263,10 @@ def _verified_claim(claim, intelligence, build):
     if build and re.fullmatch(r"(?:builds successfully|the build (?:passed|succeeded))", wording, re.I):
         status = "verified" if build["status"] == "success" else "contradicted"
         return status, {"type": "build", "repo": build["repo"]}
+    if (build and build["status"] == "success" and type(build.get("run_exit_code")) is int
+            and re.fullmatch(r"(?:runs successfully|the run (?:passed|succeeded))", wording, re.I)):
+        status = "verified" if build["run_exit_code"] == 0 else "contradicted"
+        return status, {"type": "build", "repo": build["repo"]}
     return "unverifiable", None
 
 

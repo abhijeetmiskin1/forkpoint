@@ -28,7 +28,8 @@ def trace_requirement(requirement, stateful, language="Python"):
     """A narrow, auditable link between an assessed witness and a job criterion."""
     text = requirement.casefold()
     # A single trace cannot establish implementation, rationale or adaptation skills.
-    if re.search(r"\b(?:write|implement|build|design|adapt|develop|why|concurren\w+)\b", text):
+    if re.search(r"\b(?:writ\w*|implement\w*|build\w*|design\w*|adapt\w*|develop\w*|"
+                 r"architect\w*|debug\w*|test\w*|deploy\w*|optimi[sz]\w*|why|concurren\w+)\b", text):
         return False
     if not _language_applies(requirement, language):
         return False
@@ -44,7 +45,8 @@ def adaptation_requirement(requirement):
     return (_language_applies(requirement, "Python")
             and re.search(r"\b(?:adapt|adjust|modify|change)\b", text) is not None
             and re.search(r"\b(?:threshold|boundary)\b", text) is not None
-            and re.search(r"\b(?:design|architect|concurren\w+|distributed)\b", text) is None)
+            and re.search(r"\b(?:design\w*|architect\w*|concurren\w*|distributed|"
+                          r"deploy\w*|optimi[sz]\w*)\b", text) is None)
 
 
 @dataclass(frozen=True)

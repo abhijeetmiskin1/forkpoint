@@ -32,6 +32,24 @@ async function main() {
                 assert.ok(await page.locator("#detail details[open] pre").isVisible());
             }
         }
+        const budget = hybrid.find(value => /^B6 .*4 question/.test(value));
+        if (process.env.FORKPOINT_REQUIRE_BUDGET) assert.ok(budget);
+        if (budget) {
+            await page.getByLabel("Policy").selectOption({ label: budget });
+            const budgetPanel = page.getByText("Evidence budget", { exact: true });
+            let inspected = false;
+            for (const option of await page.locator("#scenario option").allTextContents()) {
+                await page.getByLabel("Scenario").selectOption({ label: option });
+                if (await budgetPanel.count()) {
+                    await page.locator("#timeline button").first().focus();
+                    await page.keyboard.press("Enter");
+                    assert.match(await page.locator("#detail").innerText(), /remaining before this decision/);
+                    inspected = true;
+                    break;
+                }
+            }
+            assert.ok(inspected);
+        }
         const demo = hybrid.find(value => value.startsWith("H5 causal replay"));
         if (demo) {
             await page.getByLabel("Policy").selectOption({ label: demo });

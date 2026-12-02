@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src __SCRIPT_HASH__; base-uri 'none'; form-action 'none'">
+<title>Forkpoint Experiment Workbench</title>
+<style>__STYLES__</style>
+</head>
+<body>
+<header><div class="shell"><div class="wordmark">Forkpoint</div><h1>Experiment Workbench</h1><p>Replay the questions, answers, and source evidence from the live benchmark.</p></div></header>
+<main class="shell">
+<section class="controls" aria-label="Replay selection">
+<label>Policy<select id="policy"></select></label>
+<label>Scenario<select id="scenario"></select></label>
+</section>
+<div id="summary" class="summary" aria-live="polite"></div>
+<div class="replay">
+<section><h2>Interview timeline</h2><ol id="timeline"></ol></section>
+<section class="detail" aria-labelledby="turn-title"><h2 id="turn-title">Selected turn</h2><div id="detail"></div></section>
+</div>
+<section class="frontier" aria-labelledby="frontier-title"><h2 id="frontier-title">Hypotheses after the opening</h2><div id="frontier"></div></section>
+</main>
+<script type="application/json" id="recording">__RECORDING__</script>
+<script>__SCRIPT__</script>
+</body>
+</html>

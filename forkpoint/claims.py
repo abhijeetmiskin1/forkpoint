@@ -285,6 +285,8 @@ def sequence_reason(explanation, subject, witness):
             return None
         correct = key(claim.interpretations[0]) == key(isolated)
     elif match := _HISTORY.fullmatch(text):
+        if len(witness.events) > 2 and not re.search(r"\bevents\b", text, re.I):
+            return None
         claims_change = "not" not in match[1].casefold()
         correct = claims_change == (key(isolated) != key(ordered))
     else:
@@ -318,6 +320,8 @@ def state_policy(answer, subject, *, initial_guard=False):
         return None
     quote, text = parts
     if initial_guard:
+        if re.search(r"\b(?:only|all)\b", text, re.I):
+            return None
         pattern = re.compile(
             r"(?:it )?(?:(?:uses?|checks?|reads?|compares?|bases? the checks? on) (?:only )?)?(?:the )?"
             r"(?:(?:current|updated|previous|carried) state|(?:latest|current) carried value)"

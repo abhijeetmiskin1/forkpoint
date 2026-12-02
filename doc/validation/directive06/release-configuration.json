@@ -1,0 +1,20 @@
+{
+  "release_commit": "1385623f60ea23ed250cdbf5fc3f1b201bfb6a1c",
+  "default_question_policy": "legacy (A4)",
+  "experimental_question_policies": [
+    "coverage",
+    "hybrid",
+    "budget",
+    "fixed"
+  ],
+  "evidence_budget_controller": "evidence-budget-1 for opt-in budget",
+  "semantic_verifier_sha256": "764fc072ad2f186acd309e2f1b30d1f4467947037189026ef3496ce56414c497",
+  "proof_gate_source_tree": "1385623f60ea23ed250cdbf5fc3f1b201bfb6a1c",
+  "local_model_scoring": false,
+  "repository_execution_policy": "static committed source only",
+  "offline_requirements": "load saved Docker image and use the unpacked official starter kit",
+  "runtime_version": "3.11.18",
+  "dependency_lock_digest": "214df7f4bc55d6f769c94d6935a2807b0dc32504664b0b0cfe3f0f8ddc01eaec",
+  "workbench_artifact_digest": "3c066277af92a9a2f0751844f6ce367d72a3b83d117cf0e8790b935549549db7",
+  "official_starter_kit_identity": "cf4e20bbc3a808cb73950d107860712b80f5c8405b8f40cf3e350f4415142337"
+}

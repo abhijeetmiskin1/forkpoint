@@ -118,6 +118,9 @@ async function boot() {
             info.observations + " concept observations / " + info.questions + " actual questions across " +
             info.profiles + " profiles · Runtime " + (version ? version.slice(0, 7) : "unrecorded") +
             (trial.fixture_revision ? " · Source " + trial.fixture_revision.slice(0, 7) : "");
+        if (bundle.production) {
+            byId("summary").append(" · Production default: " + bundle.production);
+        }
         if (Number.isFinite(info.median_preparation_seconds)) {
             byId("summary").append(" · Median preparation " + (info.median_preparation_seconds * 1000).toFixed(1) + " ms");
         }

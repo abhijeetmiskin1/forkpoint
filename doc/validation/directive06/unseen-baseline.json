@@ -1,0 +1,655 @@
+{
+  "fixture_revisions": {
+    "Queue Dispatch": "9deb1c366347d9f8426849430e652e3d7953d54f",
+    "Receipt Gateway": "cc66368024356e42a4b78484d2f74398a12d9440"
+  },
+  "preparation_seconds": 0.13659912499133497,
+  "brief": {
+    "summary": "2 projects are listed below. 2 have supplied repository matches. Start with the source-backed plan.",
+    "projects": [
+      {
+        "name": "Queue Dispatch",
+        "repo": "Queue Dispatch",
+        "overview": "Committed source is available for review. Indexed languages: Python.",
+        "relevance": "The initial index found no supported match to a listed requirement.",
+        "build_status": "unknown",
+        "claims": [],
+        "statements": [
+          {
+            "text": "Indexed committed source in Python.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "Queue Dispatch",
+                "path": "queueing/lease.py",
+                "start_line": 1,
+                "end_line": 1
+              }
+            ]
+          },
+          {
+            "text": "Committed source declares function `lease_state` in `queueing/lease.py`.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "Queue Dispatch",
+                "path": "queueing/lease.py",
+                "start_line": 4,
+                "end_line": 4
+              }
+            ]
+          },
+          {
+            "text": "Committed source declares function `next_delivery` in `queueing/lease.py`.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "Queue Dispatch",
+                "path": "queueing/lease.py",
+                "start_line": 13,
+                "end_line": 13
+              }
+            ]
+          },
+          {
+            "text": "Committed source declares function `acknowledge` in `queueing/store.py`.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "Queue Dispatch",
+                "path": "queueing/store.py",
+                "start_line": 1,
+                "end_line": 1
+              }
+            ]
+          },
+          {
+            "text": "`README.md` provides documentation; its claims require source or runtime evidence.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "Queue Dispatch",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 1
+              }
+            ]
+          },
+          {
+            "text": "The checked source is pinned to the cited main-branch revision.",
+            "evidence": [
+              {
+                "type": "commit",
+                "repo": "Queue Dispatch",
+                "commit": "9deb1c366347d9f8426849430e652e3d7953d54f"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Receipt Gateway",
+        "repo": "Receipt Gateway",
+        "overview": "Committed source is available for review. Indexed languages: Java, C, TypeScript, JavaScript.",
+        "relevance": "The initial index found no supported match to a listed requirement.",
+        "build_status": "unknown",
+        "claims": [],
+        "statements": [
+          {
+            "text": "Indexed committed source in Java, C, TypeScript, JavaScript.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "Receipt Gateway",
+                "path": "compat/Amount.java",
+                "start_line": 1,
+                "end_line": 1
+              },
+              {
+                "type": "code",
+                "repo": "Receipt Gateway",
+                "path": "compat/checksum.c",
+                "start_line": 1,
+                "end_line": 1
+              },
+              {
+                "type": "code",
+                "repo": "Receipt Gateway",
+                "path": "src/gateway.ts",
+                "start_line": 1,
+                "end_line": 1
+              },
+              {
+                "type": "code",
+                "repo": "Receipt Gateway",
+                "path": "src/token.js",
+                "start_line": 1,
+                "end_line": 1
+              }
+            ]
+          },
+          {
+            "text": "Committed source declares class `Amount` in `compat/Amount.java`.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "Receipt Gateway",
+                "path": "compat/Amount.java",
+                "start_line": 1,
+                "end_line": 1
+              }
+            ]
+          },
+          {
+            "text": "Committed source declares function `total` in `compat/Amount.java`.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "Receipt Gateway",
+                "path": "compat/Amount.java",
+                "start_line": 2,
+                "end_line": 2
+              }
+            ]
+          },
+          {
+            "text": "Committed source declares function `roll` in `compat/checksum.c`.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "Receipt Gateway",
+                "path": "compat/checksum.c",
+                "start_line": 2,
+                "end_line": 2
+              }
+            ]
+          },
+          {
+            "text": "`README.md` provides documentation; its claims require source or runtime evidence.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "Receipt Gateway",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 1
+              }
+            ]
+          },
+          {
+            "text": "The checked source is pinned to the cited main-branch revision.",
+            "evidence": [
+              {
+                "type": "commit",
+                "repo": "Receipt Gateway",
+                "commit": "cc66368024356e42a4b78484d2f74398a12d9440"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "plan": [
+      {
+        "area": "understanding",
+        "focus": "Trace committed code and resolve credible alternative explanations."
+      },
+      {
+        "area": "ownership",
+        "focus": "Ask which change the candidate made and where that change appears in history."
+      },
+      {
+        "area": "design_reasoning",
+        "focus": "Discuss a trade-off under a changed requirement."
+      },
+      {
+        "area": "job_fit",
+        "focus": "Connect a relevant job requirement to a demonstrated behavior."
+      }
+    ]
+  },
+  "turns": [
+    {
+      "number": 1,
+      "stage": "policy",
+      "question": "In Queue Dispatch, when `lease_state` in `queueing/lease.py` follows a path that returns an existing state, which state does it return?",
+      "answer": "I cannot substantiate that from the behavior I worked on.",
+      "independent_outcome": null,
+      "status": "unclear",
+      "references": [
+        {
+          "type": "code",
+          "repo": "Queue Dispatch",
+          "path": "queueing/lease.py",
+          "start_line": 4,
+          "end_line": 11
+        },
+        {
+          "type": "code",
+          "repo": "Queue Dispatch",
+          "path": "queueing/lease.py",
+          "start_line": 1,
+          "end_line": 1
+        },
+        {
+          "type": "code",
+          "repo": "Queue Dispatch",
+          "path": "queueing/lease.py",
+          "start_line": 2,
+          "end_line": 2
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "stage": "contribution",
+      "question": "Which of your changes to Queue Dispatch can you point to in the Git history?",
+      "answer": "I cannot substantiate that from the behavior I worked on.",
+      "independent_outcome": null,
+      "status": "unclear",
+      "references": [
+        {
+          "type": "commit",
+          "repo": "Queue Dispatch",
+          "commit": "9deb1c366347d9f8426849430e652e3d7953d54f"
+        },
+        {
+          "type": "answer",
+          "turn": 2,
+          "quote": "I cannot substantiate that from the behavior I worked on."
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "stage": "counterfactual",
+      "question": "In Queue Dispatch, replay `lease_state` in `queueing/lease.py` from state `'ready'` with events `'ack', 'lease'`, carrying each returned state forward. Reverse the order of the two events. What final state would that change produce?",
+      "answer": "'done'",
+      "independent_outcome": "done",
+      "status": "verified",
+      "references": [
+        {
+          "type": "code",
+          "repo": "Queue Dispatch",
+          "path": "queueing/lease.py",
+          "start_line": 4,
+          "end_line": 11
+        },
+        {
+          "type": "code",
+          "repo": "Queue Dispatch",
+          "path": "queueing/lease.py",
+          "start_line": 1,
+          "end_line": 1
+        },
+        {
+          "type": "code",
+          "repo": "Queue Dispatch",
+          "path": "queueing/lease.py",
+          "start_line": 2,
+          "end_line": 2
+        },
+        {
+          "type": "answer",
+          "turn": 3,
+          "quote": "'done'"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "stage": "discussion",
+      "question": "What role does the code in `compat/Amount.java` near line 1 in Receipt Gateway play when the project runs?",
+      "answer": "I cannot substantiate that from the behavior I worked on.",
+      "independent_outcome": null,
+      "status": "unclear",
+      "references": [
+        {
+          "type": "code",
+          "repo": "Receipt Gateway",
+          "path": "compat/Amount.java",
+          "start_line": 1,
+          "end_line": 1
+        },
+        {
+          "type": "answer",
+          "turn": 4,
+          "quote": "I cannot substantiate that from the behavior I worked on."
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "stage": "contribution",
+      "question": "Which of your changes to Receipt Gateway can you point to in the Git history?",
+      "answer": "I cannot substantiate that from the behavior I worked on.",
+      "independent_outcome": null,
+      "status": "unclear",
+      "references": [
+        {
+          "type": "commit",
+          "repo": "Receipt Gateway",
+          "commit": "cc66368024356e42a4b78484d2f74398a12d9440"
+        },
+        {
+          "type": "answer",
+          "turn": 5,
+          "quote": "I cannot substantiate that from the behavior I worked on."
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "stage": "discussion",
+      "question": "How would you test a behavior around `compat/Amount.java` near line 1 in Receipt Gateway if an input doubled in size?",
+      "answer": "I cannot substantiate that from the behavior I worked on.",
+      "independent_outcome": null,
+      "status": "unclear",
+      "references": [
+        {
+          "type": "code",
+          "repo": "Receipt Gateway",
+          "path": "compat/Amount.java",
+          "start_line": 1,
+          "end_line": 1
+        },
+        {
+          "type": "answer",
+          "turn": 6,
+          "quote": "I cannot substantiate that from the behavior I worked on."
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "stage": "policy",
+      "question": "In Queue Dispatch, which state does `lease_state` in `queueing/lease.py` consult in a state-dependent guard after earlier events change the state?",
+      "answer": "I cannot substantiate that from the behavior I worked on.",
+      "independent_outcome": null,
+      "status": "unclear",
+      "references": [
+        {
+          "type": "code",
+          "repo": "Queue Dispatch",
+          "path": "queueing/lease.py",
+          "start_line": 4,
+          "end_line": 11
+        },
+        {
+          "type": "code",
+          "repo": "Queue Dispatch",
+          "path": "queueing/lease.py",
+          "start_line": 1,
+          "end_line": 1
+        },
+        {
+          "type": "code",
+          "repo": "Queue Dispatch",
+          "path": "queueing/lease.py",
+          "start_line": 2,
+          "end_line": 2
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "stage": "sequence",
+      "question": "In Queue Dispatch, replay the body of `lease_state` in `queueing/lease.py` from state `'ready'` and process the input sequence `'lease', 'ack'` in order. Pass each returned state into the next call. What is the final state?",
+      "answer": "'done'",
+      "independent_outcome": "done",
+      "status": "verified",
+      "references": [
+        {
+          "type": "code",
+          "repo": "Queue Dispatch",
+          "path": "queueing/lease.py",
+          "start_line": 4,
+          "end_line": 11
+        },
+        {
+          "type": "code",
+          "repo": "Queue Dispatch",
+          "path": "queueing/lease.py",
+          "start_line": 1,
+          "end_line": 1
+        },
+        {
+          "type": "code",
+          "repo": "Queue Dispatch",
+          "path": "queueing/lease.py",
+          "start_line": 2,
+          "end_line": 2
+        },
+        {
+          "type": "answer",
+          "turn": 8,
+          "quote": "'done'"
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "stage": "sequence",
+      "question": "In Queue Dispatch, replay the body of `lease_state` in `queueing/lease.py` from state `'ready'` and process the input sequence `'lease', 'lease'` in order. Pass each returned state into the next call. What is the final state?",
+      "answer": "'leased'",
+      "independent_outcome": "leased",
+      "status": "verified",
+      "references": [
+        {
+          "type": "code",
+          "repo": "Queue Dispatch",
+          "path": "queueing/lease.py",
+          "start_line": 4,
+          "end_line": 11
+        },
+        {
+          "type": "code",
+          "repo": "Queue Dispatch",
+          "path": "queueing/lease.py",
+          "start_line": 1,
+          "end_line": 1
+        },
+        {
+          "type": "code",
+          "repo": "Queue Dispatch",
+          "path": "queueing/lease.py",
+          "start_line": 2,
+          "end_line": 2
+        },
+        {
+          "type": "answer",
+          "turn": 9,
+          "quote": "'leased'"
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "stage": "counterfactual",
+      "question": "In Queue Dispatch, replay `lease_state` in `queueing/lease.py` from state `'ready'` with events `'ack'`, carrying each returned state forward. Start from `'leased'` instead. What final state would that change produce?",
+      "answer": "'done'",
+      "independent_outcome": "done",
+      "status": "verified",
+      "references": [
+        {
+          "type": "code",
+          "repo": "Queue Dispatch",
+          "path": "queueing/lease.py",
+          "start_line": 4,
+          "end_line": 11
+        },
+        {
+          "type": "code",
+          "repo": "Queue Dispatch",
+          "path": "queueing/lease.py",
+          "start_line": 1,
+          "end_line": 1
+        },
+        {
+          "type": "code",
+          "repo": "Queue Dispatch",
+          "path": "queueing/lease.py",
+          "start_line": 2,
+          "end_line": 2
+        },
+        {
+          "type": "answer",
+          "turn": 10,
+          "quote": "'done'"
+        }
+      ]
+    }
+  ],
+  "report": {
+    "verdict": "Inconclusive",
+    "summary": "The supported checks assess specific code behavior and bounded adaptations. Independent contribution attribution remains unresolved.",
+    "evidence": [
+      {
+        "type": "code",
+        "repo": "Queue Dispatch",
+        "path": "queueing/lease.py",
+        "start_line": 4,
+        "end_line": 11
+      },
+      {
+        "type": "code",
+        "repo": "Queue Dispatch",
+        "path": "queueing/lease.py",
+        "start_line": 1,
+        "end_line": 1
+      },
+      {
+        "type": "code",
+        "repo": "Queue Dispatch",
+        "path": "queueing/lease.py",
+        "start_line": 2,
+        "end_line": 2
+      },
+      {
+        "type": "answer",
+        "turn": 3,
+        "quote": "'done'"
+      },
+      {
+        "type": "answer",
+        "turn": 8,
+        "quote": "'done'"
+      },
+      {
+        "type": "answer",
+        "turn": 9,
+        "quote": "'leased'"
+      },
+      {
+        "type": "answer",
+        "turn": 10,
+        "quote": "'done'"
+      }
+    ],
+    "projects": [
+      {
+        "name": "Queue Dispatch",
+        "repo": "Queue Dispatch",
+        "verdict": "Inconclusive",
+        "evidence": [
+          {
+            "type": "code",
+            "repo": "Queue Dispatch",
+            "path": "queueing/lease.py",
+            "start_line": 4,
+            "end_line": 11
+          },
+          {
+            "type": "code",
+            "repo": "Queue Dispatch",
+            "path": "queueing/lease.py",
+            "start_line": 1,
+            "end_line": 1
+          },
+          {
+            "type": "code",
+            "repo": "Queue Dispatch",
+            "path": "queueing/lease.py",
+            "start_line": 2,
+            "end_line": 2
+          },
+          {
+            "type": "answer",
+            "turn": 3,
+            "quote": "'done'"
+          },
+          {
+            "type": "answer",
+            "turn": 8,
+            "quote": "'done'"
+          },
+          {
+            "type": "answer",
+            "turn": 9,
+            "quote": "'leased'"
+          },
+          {
+            "type": "answer",
+            "turn": 10,
+            "quote": "'done'"
+          }
+        ]
+      },
+      {
+        "name": "Receipt Gateway",
+        "repo": "Receipt Gateway",
+        "verdict": "Inconclusive",
+        "evidence": []
+      }
+    ],
+    "skills": {
+      "ownership": {
+        "level": null,
+        "evidence": []
+      },
+      "understanding": {
+        "level": null,
+        "evidence": []
+      },
+      "design_reasoning": {
+        "level": null,
+        "evidence": []
+      }
+    },
+    "job_fit": [
+      {
+        "requirement": "Trace state transitions, retries, and idempotent requests.",
+        "level": null,
+        "evidence": [
+          {
+            "type": "job_description",
+            "quote": "- Trace state transitions, retries, and idempotent requests."
+          }
+        ]
+      }
+    ],
+    "heuristics": [
+      {
+        "name": "Job relevance for Queue Dispatch",
+        "raw_value": 0,
+        "threshold": "No numeric cutoff",
+        "verdict": "More matched source signals move this project earlier.",
+        "source": "Preparation policy uses committed source patterns."
+      },
+      {
+        "name": "Job relevance for Receipt Gateway",
+        "raw_value": 0,
+        "threshold": "No numeric cutoff",
+        "verdict": "More matched source signals move this project earlier.",
+        "source": "Preparation policy uses committed source patterns."
+      }
+    ]
+  },
+  "limits": [
+    "Original small applications with two commits each. No candidate code executed.",
+    "Queue lease outcomes have an independent transition table.",
+    "Storage and gateway behavior need separate independent semantic verification.",
+    "No build records supplied. This does not assess failed-build handling."
+  ],
+  "engine_revision": "084db5be907808b009c3e5ac4123061c25f3ca5b"
+}

@@ -19,7 +19,7 @@ def read_recording(recording):
     return payload
 
 
-def export(recording, destination, *, demonstration=None, comparisons=(), budgets=()):
+def export(recording, destination, *, demonstration=None, comparisons=(), budgets=(), production=None):
     policies = {}
     revisions = {}
     metrics = {}
@@ -40,7 +40,7 @@ def export(recording, destination, *, demonstration=None, comparisons=(), budget
             metrics[name] = payload.get("summary", {}).get(f"{budget}:{policy}") or summary(policies[name])
     if not policies:
         raise ValueError("The selected recordings have no trials")
-    render({"policies": policies, "summary": metrics, "revisions": revisions}, destination)
+    render({"policies": policies, "summary": metrics, "revisions": revisions, "production": production}, destination)
 
 
 if __name__ == "__main__":
@@ -50,5 +50,7 @@ if __name__ == "__main__":
     parser.add_argument("--demonstration", type=Path)
     parser.add_argument("--comparison", type=Path, action="append", default=[])
     parser.add_argument("--budget", type=int, action="append", default=[])
+    parser.add_argument("--production", help="verified default policy name for this release")
     args = parser.parse_args()
-    export(args.recording, args.destination, demonstration=args.demonstration, comparisons=args.comparison, budgets=args.budget)
+    export(args.recording, args.destination, demonstration=args.demonstration, comparisons=args.comparison, budgets=args.budget,
+           production=args.production)

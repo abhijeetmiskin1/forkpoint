@@ -1,0 +1,20 @@
+{
+  "sessions": 5,
+  "additional_source_files": 180,
+  "answer_characters": 5000,
+  "questions_by_session": [
+    10,
+    10,
+    10,
+    10,
+    10
+  ],
+  "max_ms": {
+    "start": 650.726,
+    "suggest": 0.018,
+    "asked": 0.004,
+    "record": 0.026,
+    "notes": 0.004,
+    "report": 0.025
+  }
+}

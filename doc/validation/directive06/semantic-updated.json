@@ -1,0 +1,31 @@
+{
+  "families": {
+    "equivalent": {
+      "total": 7,
+      "correct": 7
+    },
+    "changed": {
+      "total": 7,
+      "correct": 7
+    },
+    "unsupported": {
+      "total": 11,
+      "correct": 11
+    },
+    "uncertain": {
+      "total": 2,
+      "correct": 2
+    },
+    "partial": {
+      "total": 1,
+      "correct": 1
+    },
+    "proposal": {
+      "total": 1,
+      "correct": 1
+    }
+  },
+  "mismatches": [],
+  "median_batch_us_per_case": 3.63648275862069,
+  "p95_batch_us_per_case": 4.070987931034482
+}

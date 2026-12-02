@@ -1,0 +1,112 @@
+{
+  "families": {
+    "equivalent": {
+      "total": 7,
+      "correct": 2
+    },
+    "changed": {
+      "total": 7,
+      "correct": 4
+    },
+    "unsupported": {
+      "total": 11,
+      "correct": 10
+    },
+    "uncertain": {
+      "total": 2,
+      "correct": 2
+    },
+    "partial": {
+      "total": 1,
+      "correct": 0
+    },
+    "proposal": {
+      "total": 1,
+      "correct": 1
+    }
+  },
+  "mismatches": [
+    [
+      "equivalent",
+      "The guard passes.",
+      [
+        true
+      ],
+      []
+    ],
+    [
+      "equivalent",
+      "False. Correction: The guard passes.",
+      [
+        true
+      ],
+      []
+    ],
+    [
+      "equivalent",
+      "Hangs onto its prior state.",
+      [
+        "retain"
+      ],
+      []
+    ],
+    [
+      "equivalent",
+      "`available` is at least zero.",
+      [
+        true
+      ],
+      []
+    ],
+    [
+      "equivalent",
+      "0 is at most `available`.",
+      [
+        true
+      ],
+      []
+    ],
+    [
+      "changed",
+      "The guard fails.",
+      [
+        false
+      ],
+      []
+    ],
+    [
+      "changed",
+      "True. I mean, false.",
+      [
+        false
+      ],
+      []
+    ],
+    [
+      "changed",
+      "`available` is not at least zero.",
+      [
+        false
+      ],
+      []
+    ],
+    [
+      "unsupported",
+      "The last event uses the initial state.",
+      [],
+      [
+        false
+      ]
+    ],
+    [
+      "partial",
+      "The guard passes because stock is never negative.",
+      [
+        true
+      ],
+      []
+    ]
+  ],
+  "median_batch_us_per_case": 3.3096206896551728,
+  "p95_batch_us_per_case": 3.5796189655172412
+}

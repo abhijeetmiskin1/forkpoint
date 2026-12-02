@@ -1,0 +1,1964 @@
+{
+  "family": "air_quality_sampling",
+  "partition": "sealed",
+  "fixture_revision": "b4718e92c6c420d7b6640e4e34021d4e0610eae9",
+  "profile": "specific initial-guard misconception",
+  "question_budget": 4,
+  "actual_questions": 4,
+  "turns": [
+    {
+      "number": 1,
+      "stage": "policy",
+      "question": "In air_quality_sampling, when `a_debounce` in `a_debounce.py` follows a path that returns an existing state, which state does it return?",
+      "answer": "It keeps the current state.",
+      "oracle_expected": null,
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "code",
+          "repo": "air_quality_sampling",
+          "path": "a_debounce.py",
+          "start_line": 4,
+          "end_line": 13
+        },
+        {
+          "type": "code",
+          "repo": "air_quality_sampling",
+          "path": "a_debounce.py",
+          "start_line": 1,
+          "end_line": 1
+        },
+        {
+          "type": "code",
+          "repo": "air_quality_sampling",
+          "path": "a_debounce.py",
+          "start_line": 2,
+          "end_line": 2
+        },
+        {
+          "type": "answer",
+          "turn": 1,
+          "quote": "It keeps the current state."
+        }
+      ],
+      "decision": {
+        "session_id": "ffcd23c87a187f7c93edd403b3c144938aa2f8243b9d1588b65335b834c60b02",
+        "turn_number": 1,
+        "remaining_budget": 10,
+        "available_question_ids": [
+          "3c88e2f8acb29b7255bee9f72dd112b1954cf33abc179845b1e57a7eee40c7b2",
+          "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+          "dd1c2142f79c3559ea3a70547575dc497c351b4b45e411685aa6a5fd0895a615",
+          "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+          "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+          "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+          "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+          "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+          "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+          "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+          "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+          "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272"
+        ],
+        "eligible_strategy_ids": [
+          "adaptive_discrimination",
+          "counterfactual_verification",
+          "structured_coverage"
+        ],
+        "unresolved_obligation_ids": [
+          "design_reasoning",
+          "job_fit",
+          "ownership",
+          "understanding"
+        ],
+        "independent_evidence_groups": [],
+        "estimated_coverage_gain": 1,
+        "known_pair_separations": 0,
+        "estimated_opportunity_cost": 0,
+        "selected_strategy": "structured_coverage",
+        "selected_question_id": "3c88e2f8acb29b7255bee9f72dd112b1954cf33abc179845b1e57a7eee40c7b2",
+        "rejected_alternatives": [
+          [
+            "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "dd1c2142f79c3559ea3a70547575dc497c351b4b45e411685aa6a5fd0895a615",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+            "lower bounded priority at the current interview state"
+          ]
+        ],
+        "decision_reason": "A source-grounded question broadens or corroborates coverage.",
+        "policy_version": "evidence-budget-1",
+        "evidence_budget": {
+          "actual_questions_asked": 0,
+          "remaining_questions": 10,
+          "unresolved_material_obligations": [
+            "design_reasoning",
+            "job_fit",
+            "ownership",
+            "understanding"
+          ],
+          "eligible_validated_questions": [
+            "3c88e2f8acb29b7255bee9f72dd112b1954cf33abc179845b1e57a7eee40c7b2",
+            "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+            "dd1c2142f79c3559ea3a70547575dc497c351b4b45e411685aa6a5fd0895a615",
+            "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+            "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+            "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+            "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+            "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+            "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+            "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+            "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+            "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272"
+          ],
+          "covered_concepts": [],
+          "independent_evidence_groups": [],
+          "recent_strategy_outcomes": [],
+          "consecutive_no_progress_turns": 0,
+          "unresolved_assumptions": [],
+          "reserved_coverage_opportunities": [
+            "design_reasoning",
+            "job_fit",
+            "ownership",
+            "understanding"
+          ],
+          "stopping_reason": null
+        }
+      },
+      "hypothetical_proposals": {
+        "coverage": {
+          "decision": {
+            "session_id": "ffcd23c87a187f7c93edd403b3c144938aa2f8243b9d1588b65335b834c60b02",
+            "turn_number": 1,
+            "remaining_budget": 10,
+            "available_question_ids": [
+              "3c88e2f8acb29b7255bee9f72dd112b1954cf33abc179845b1e57a7eee40c7b2",
+              "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+              "dd1c2142f79c3559ea3a70547575dc497c351b4b45e411685aa6a5fd0895a615",
+              "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+              "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+              "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+              "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+              "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+              "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+              "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+              "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+              "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272"
+            ],
+            "eligible_strategy_ids": [
+              "counterfactual_verification",
+              "structured_coverage"
+            ],
+            "unresolved_obligation_ids": [
+              "design_reasoning",
+              "job_fit",
+              "ownership",
+              "understanding"
+            ],
+            "independent_evidence_groups": [],
+            "estimated_coverage_gain": 1,
+            "known_pair_separations": 0,
+            "estimated_opportunity_cost": 0,
+            "selected_strategy": "structured_coverage",
+            "selected_question_id": "3c88e2f8acb29b7255bee9f72dd112b1954cf33abc179845b1e57a7eee40c7b2",
+            "rejected_alternatives": [
+              [
+                "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "dd1c2142f79c3559ea3a70547575dc497c351b4b45e411685aa6a5fd0895a615",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+                "lower bounded priority at the current interview state"
+              ]
+            ],
+            "decision_reason": "A source-grounded question broadens or corroborates coverage.",
+            "policy_version": "selective-1",
+            "evidence_budget": null
+          },
+          "question": "In air_quality_sampling, when `a_debounce` in `a_debounce.py` follows a path that returns an existing state, which state does it return?",
+          "outcome_status": "unmeasured hypothetical question"
+        },
+        "adaptive": {
+          "decision": {
+            "session_id": "ffcd23c87a187f7c93edd403b3c144938aa2f8243b9d1588b65335b834c60b02",
+            "turn_number": 1,
+            "remaining_budget": 10,
+            "available_question_ids": [
+              "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+              "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+              "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d"
+            ],
+            "eligible_strategy_ids": [
+              "adaptive_discrimination"
+            ],
+            "unresolved_obligation_ids": [
+              "design_reasoning",
+              "job_fit",
+              "ownership",
+              "understanding"
+            ],
+            "independent_evidence_groups": [],
+            "estimated_coverage_gain": 1,
+            "known_pair_separations": 2,
+            "estimated_opportunity_cost": 0,
+            "selected_strategy": "adaptive_discrimination",
+            "selected_question_id": "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+            "rejected_alternatives": [
+              [
+                "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+                "lower bounded priority at the current interview state"
+              ]
+            ],
+            "decision_reason": "A validated probe separates live interpretations on a new concept.",
+            "policy_version": "selective-1",
+            "evidence_budget": null
+          },
+          "question": "In air_quality_sampling, replay the body of `a_debounce` in `a_debounce.py` from state `'idle'` and process the input sequence `'sample', 'tick'` in order. Pass each returned state into the next call. What is the final state?",
+          "outcome_status": "unmeasured hypothetical question"
+        },
+        "hybrid": {
+          "decision": {
+            "session_id": "ffcd23c87a187f7c93edd403b3c144938aa2f8243b9d1588b65335b834c60b02",
+            "turn_number": 1,
+            "remaining_budget": 10,
+            "available_question_ids": [
+              "3c88e2f8acb29b7255bee9f72dd112b1954cf33abc179845b1e57a7eee40c7b2",
+              "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+              "dd1c2142f79c3559ea3a70547575dc497c351b4b45e411685aa6a5fd0895a615",
+              "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+              "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+              "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+              "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+              "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+              "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+              "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+              "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+              "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272"
+            ],
+            "eligible_strategy_ids": [
+              "adaptive_discrimination",
+              "counterfactual_verification",
+              "structured_coverage"
+            ],
+            "unresolved_obligation_ids": [
+              "design_reasoning",
+              "job_fit",
+              "ownership",
+              "understanding"
+            ],
+            "independent_evidence_groups": [],
+            "estimated_coverage_gain": 1,
+            "known_pair_separations": 0,
+            "estimated_opportunity_cost": 0,
+            "selected_strategy": "structured_coverage",
+            "selected_question_id": "3c88e2f8acb29b7255bee9f72dd112b1954cf33abc179845b1e57a7eee40c7b2",
+            "rejected_alternatives": [
+              [
+                "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "dd1c2142f79c3559ea3a70547575dc497c351b4b45e411685aa6a5fd0895a615",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+                "lower bounded priority at the current interview state"
+              ]
+            ],
+            "decision_reason": "A source-grounded question broadens or corroborates coverage.",
+            "policy_version": "selective-1",
+            "evidence_budget": null
+          },
+          "question": "In air_quality_sampling, when `a_debounce` in `a_debounce.py` follows a path that returns an existing state, which state does it return?",
+          "outcome_status": "unmeasured hypothetical question"
+        },
+        "counterfactual": {
+          "decision": {
+            "session_id": "ffcd23c87a187f7c93edd403b3c144938aa2f8243b9d1588b65335b834c60b02",
+            "turn_number": 1,
+            "remaining_budget": 10,
+            "available_question_ids": [
+              "dd1c2142f79c3559ea3a70547575dc497c351b4b45e411685aa6a5fd0895a615",
+              "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+              "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+              "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272"
+            ],
+            "eligible_strategy_ids": [
+              "counterfactual_verification"
+            ],
+            "unresolved_obligation_ids": [
+              "design_reasoning",
+              "job_fit",
+              "ownership",
+              "understanding"
+            ],
+            "independent_evidence_groups": [],
+            "estimated_coverage_gain": 1,
+            "known_pair_separations": 0,
+            "estimated_opportunity_cost": 0,
+            "selected_strategy": "counterfactual_verification",
+            "selected_question_id": "dd1c2142f79c3559ea3a70547575dc497c351b4b45e411685aa6a5fd0895a615",
+            "rejected_alternatives": [
+              [
+                "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+                "lower bounded priority at the current interview state"
+              ]
+            ],
+            "decision_reason": "A bounded requirement change adds design evidence.",
+            "policy_version": "selective-1",
+            "evidence_budget": null
+          },
+          "question": "In air_quality_sampling, replay `a_debounce` in `a_debounce.py` from state `'idle'` with events `'sample'`, carrying each returned state forward. Apply the same event a second time. What final state would that change produce?",
+          "outcome_status": "unmeasured hypothetical question"
+        }
+      },
+      "reasoning": null
+    },
+    {
+      "number": 2,
+      "stage": "counterfactual",
+      "question": "In air_quality_sampling, replay `a_debounce` in `a_debounce.py` from state `'idle'` with events `'sample'`, carrying each returned state forward. Apply the same event a second time. What final state would that change produce?",
+      "answer": "I do not have evidence for that question.",
+      "oracle_expected": null,
+      "status": "unclear",
+      "evidence": [
+        {
+          "type": "code",
+          "repo": "air_quality_sampling",
+          "path": "a_debounce.py",
+          "start_line": 4,
+          "end_line": 13
+        },
+        {
+          "type": "code",
+          "repo": "air_quality_sampling",
+          "path": "a_debounce.py",
+          "start_line": 1,
+          "end_line": 1
+        },
+        {
+          "type": "code",
+          "repo": "air_quality_sampling",
+          "path": "a_debounce.py",
+          "start_line": 2,
+          "end_line": 2
+        }
+      ],
+      "decision": {
+        "session_id": "ffcd23c87a187f7c93edd403b3c144938aa2f8243b9d1588b65335b834c60b02",
+        "turn_number": 2,
+        "remaining_budget": 9,
+        "available_question_ids": [
+          "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+          "dd1c2142f79c3559ea3a70547575dc497c351b4b45e411685aa6a5fd0895a615",
+          "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+          "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+          "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+          "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+          "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+          "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+          "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+          "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+          "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+          "884090240b9f12f82f7104bcd56177b28c25f3f442ea979802b39024c4ac5659"
+        ],
+        "eligible_strategy_ids": [
+          "adaptive_discrimination",
+          "counterfactual_verification",
+          "structured_coverage"
+        ],
+        "unresolved_obligation_ids": [
+          "design_reasoning",
+          "job_fit",
+          "ownership"
+        ],
+        "independent_evidence_groups": [],
+        "estimated_coverage_gain": 1,
+        "known_pair_separations": 0,
+        "estimated_opportunity_cost": 0,
+        "selected_strategy": "counterfactual_verification",
+        "selected_question_id": "dd1c2142f79c3559ea3a70547575dc497c351b4b45e411685aa6a5fd0895a615",
+        "rejected_alternatives": [
+          [
+            "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "884090240b9f12f82f7104bcd56177b28c25f3f442ea979802b39024c4ac5659",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+            "lower bounded priority at the current interview state"
+          ]
+        ],
+        "decision_reason": "A bounded requirement change adds design evidence.",
+        "policy_version": "evidence-budget-1",
+        "evidence_budget": {
+          "actual_questions_asked": 1,
+          "remaining_questions": 9,
+          "unresolved_material_obligations": [
+            "design_reasoning",
+            "job_fit",
+            "ownership"
+          ],
+          "eligible_validated_questions": [
+            "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+            "dd1c2142f79c3559ea3a70547575dc497c351b4b45e411685aa6a5fd0895a615",
+            "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+            "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+            "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+            "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+            "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+            "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+            "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+            "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+            "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+            "884090240b9f12f82f7104bcd56177b28c25f3f442ea979802b39024c4ac5659"
+          ],
+          "covered_concepts": [
+            "cca063568e679bc401a8945e1220a391ed07260c92fa27b90bb0b422cd965240"
+          ],
+          "independent_evidence_groups": [
+            "cca063568e679bc401a8945e1220a391ed07260c92fa27b90bb0b422cd965240"
+          ],
+          "recent_strategy_outcomes": [
+            [
+              "structured_coverage",
+              "new_evidence"
+            ]
+          ],
+          "consecutive_no_progress_turns": 0,
+          "unresolved_assumptions": [],
+          "reserved_coverage_opportunities": [
+            "design_reasoning",
+            "job_fit",
+            "ownership"
+          ],
+          "stopping_reason": null
+        }
+      },
+      "hypothetical_proposals": {
+        "coverage": {
+          "decision": {
+            "session_id": "ffcd23c87a187f7c93edd403b3c144938aa2f8243b9d1588b65335b834c60b02",
+            "turn_number": 2,
+            "remaining_budget": 9,
+            "available_question_ids": [
+              "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+              "dd1c2142f79c3559ea3a70547575dc497c351b4b45e411685aa6a5fd0895a615",
+              "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+              "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+              "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+              "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+              "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+              "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+              "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+              "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+              "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272"
+            ],
+            "eligible_strategy_ids": [
+              "counterfactual_verification",
+              "structured_coverage"
+            ],
+            "unresolved_obligation_ids": [
+              "design_reasoning",
+              "job_fit",
+              "ownership"
+            ],
+            "independent_evidence_groups": [],
+            "estimated_coverage_gain": 1,
+            "known_pair_separations": 2,
+            "estimated_opportunity_cost": 0,
+            "selected_strategy": "structured_coverage",
+            "selected_question_id": "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+            "rejected_alternatives": [
+              [
+                "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "dd1c2142f79c3559ea3a70547575dc497c351b4b45e411685aa6a5fd0895a615",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+                "lower bounded priority at the current interview state"
+              ]
+            ],
+            "decision_reason": "A source-grounded question broadens or corroborates coverage.",
+            "policy_version": "selective-1",
+            "evidence_budget": null
+          },
+          "question": "In air_quality_sampling, replay the body of `a_debounce` in `a_debounce.py` from state `'idle'` and process the input sequence `'sample', 'sample'` in order. Pass each returned state into the next call. What is the final state?",
+          "outcome_status": "unmeasured hypothetical question"
+        },
+        "adaptive": {
+          "decision": {
+            "session_id": "ffcd23c87a187f7c93edd403b3c144938aa2f8243b9d1588b65335b834c60b02",
+            "turn_number": 2,
+            "remaining_budget": 9,
+            "available_question_ids": [
+              "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+              "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d"
+            ],
+            "eligible_strategy_ids": [
+              "adaptive_discrimination"
+            ],
+            "unresolved_obligation_ids": [
+              "design_reasoning",
+              "job_fit",
+              "ownership"
+            ],
+            "independent_evidence_groups": [],
+            "estimated_coverage_gain": 1,
+            "known_pair_separations": 1,
+            "estimated_opportunity_cost": 0,
+            "selected_strategy": "adaptive_discrimination",
+            "selected_question_id": "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+            "rejected_alternatives": [
+              [
+                "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+                "lower bounded priority at the current interview state"
+              ]
+            ],
+            "decision_reason": "A validated probe separates live interpretations on a new concept.",
+            "policy_version": "selective-1",
+            "evidence_budget": null
+          },
+          "question": "In air_quality_sampling, replay the body of `z_dispatch` in `z_dispatch.py` from state `False` and process the input sequence `True, False` in order. Pass each returned state into the next call. What is the final state?",
+          "outcome_status": "unmeasured hypothetical question"
+        },
+        "hybrid": {
+          "decision": {
+            "session_id": "ffcd23c87a187f7c93edd403b3c144938aa2f8243b9d1588b65335b834c60b02",
+            "turn_number": 2,
+            "remaining_budget": 9,
+            "available_question_ids": [
+              "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+              "dd1c2142f79c3559ea3a70547575dc497c351b4b45e411685aa6a5fd0895a615",
+              "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+              "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+              "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+              "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+              "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+              "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+              "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+              "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+              "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+              "884090240b9f12f82f7104bcd56177b28c25f3f442ea979802b39024c4ac5659"
+            ],
+            "eligible_strategy_ids": [
+              "adaptive_discrimination",
+              "counterfactual_verification",
+              "structured_coverage"
+            ],
+            "unresolved_obligation_ids": [
+              "design_reasoning",
+              "job_fit",
+              "ownership"
+            ],
+            "independent_evidence_groups": [],
+            "estimated_coverage_gain": 1,
+            "known_pair_separations": 0,
+            "estimated_opportunity_cost": 0,
+            "selected_strategy": "counterfactual_verification",
+            "selected_question_id": "dd1c2142f79c3559ea3a70547575dc497c351b4b45e411685aa6a5fd0895a615",
+            "rejected_alternatives": [
+              [
+                "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "884090240b9f12f82f7104bcd56177b28c25f3f442ea979802b39024c4ac5659",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+                "lower bounded priority at the current interview state"
+              ]
+            ],
+            "decision_reason": "A bounded requirement change adds design evidence.",
+            "policy_version": "selective-1",
+            "evidence_budget": null
+          },
+          "question": "In air_quality_sampling, replay `a_debounce` in `a_debounce.py` from state `'idle'` with events `'sample'`, carrying each returned state forward. Apply the same event a second time. What final state would that change produce?",
+          "outcome_status": "unmeasured hypothetical question"
+        },
+        "counterfactual": {
+          "decision": {
+            "session_id": "ffcd23c87a187f7c93edd403b3c144938aa2f8243b9d1588b65335b834c60b02",
+            "turn_number": 2,
+            "remaining_budget": 9,
+            "available_question_ids": [
+              "dd1c2142f79c3559ea3a70547575dc497c351b4b45e411685aa6a5fd0895a615",
+              "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+              "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+              "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272"
+            ],
+            "eligible_strategy_ids": [
+              "counterfactual_verification"
+            ],
+            "unresolved_obligation_ids": [
+              "design_reasoning",
+              "job_fit",
+              "ownership"
+            ],
+            "independent_evidence_groups": [],
+            "estimated_coverage_gain": 1,
+            "known_pair_separations": 0,
+            "estimated_opportunity_cost": 0,
+            "selected_strategy": "counterfactual_verification",
+            "selected_question_id": "dd1c2142f79c3559ea3a70547575dc497c351b4b45e411685aa6a5fd0895a615",
+            "rejected_alternatives": [
+              [
+                "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+                "lower bounded priority at the current interview state"
+              ]
+            ],
+            "decision_reason": "A bounded requirement change adds design evidence.",
+            "policy_version": "selective-1",
+            "evidence_budget": null
+          },
+          "question": "In air_quality_sampling, replay `a_debounce` in `a_debounce.py` from state `'idle'` with events `'sample'`, carrying each returned state forward. Apply the same event a second time. What final state would that change produce?",
+          "outcome_status": "unmeasured hypothetical question"
+        }
+      },
+      "reasoning": null
+    },
+    {
+      "number": 3,
+      "stage": "counterfactual",
+      "question": "In air_quality_sampling, replay `a_debounce` in `a_debounce.py` from state `'idle'` with events `'clear', 'sample'`, carrying each returned state forward. Reverse the order of the two events. What final state would that change produce?",
+      "answer": "I do not have evidence for that question.",
+      "oracle_expected": null,
+      "status": "unclear",
+      "evidence": [
+        {
+          "type": "code",
+          "repo": "air_quality_sampling",
+          "path": "a_debounce.py",
+          "start_line": 4,
+          "end_line": 13
+        },
+        {
+          "type": "code",
+          "repo": "air_quality_sampling",
+          "path": "a_debounce.py",
+          "start_line": 1,
+          "end_line": 1
+        },
+        {
+          "type": "code",
+          "repo": "air_quality_sampling",
+          "path": "a_debounce.py",
+          "start_line": 2,
+          "end_line": 2
+        }
+      ],
+      "decision": {
+        "session_id": "ffcd23c87a187f7c93edd403b3c144938aa2f8243b9d1588b65335b834c60b02",
+        "turn_number": 3,
+        "remaining_budget": 8,
+        "available_question_ids": [
+          "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+          "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+          "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+          "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+          "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+          "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+          "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+          "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+          "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+          "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272"
+        ],
+        "eligible_strategy_ids": [
+          "adaptive_discrimination",
+          "counterfactual_verification",
+          "structured_coverage"
+        ],
+        "unresolved_obligation_ids": [
+          "job_fit",
+          "ownership"
+        ],
+        "independent_evidence_groups": [],
+        "estimated_coverage_gain": 1,
+        "known_pair_separations": 0,
+        "estimated_opportunity_cost": 0,
+        "selected_strategy": "counterfactual_verification",
+        "selected_question_id": "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+        "rejected_alternatives": [
+          [
+            "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+            "lower bounded priority at the current interview state"
+          ]
+        ],
+        "decision_reason": "A bounded requirement change adds design evidence.",
+        "policy_version": "evidence-budget-1",
+        "evidence_budget": {
+          "actual_questions_asked": 2,
+          "remaining_questions": 8,
+          "unresolved_material_obligations": [
+            "job_fit",
+            "ownership"
+          ],
+          "eligible_validated_questions": [
+            "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+            "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+            "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+            "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+            "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+            "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+            "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+            "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+            "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+            "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272"
+          ],
+          "covered_concepts": [
+            "cca063568e679bc401a8945e1220a391ed07260c92fa27b90bb0b422cd965240"
+          ],
+          "independent_evidence_groups": [
+            "cca063568e679bc401a8945e1220a391ed07260c92fa27b90bb0b422cd965240"
+          ],
+          "recent_strategy_outcomes": [
+            [
+              "structured_coverage",
+              "new_evidence"
+            ],
+            [
+              "counterfactual_verification",
+              "unresolved"
+            ]
+          ],
+          "consecutive_no_progress_turns": 1,
+          "unresolved_assumptions": [
+            "cca063568e679bc401a8945e1220a391ed07260c92fa27b90bb0b422cd965240"
+          ],
+          "reserved_coverage_opportunities": [
+            "job_fit",
+            "ownership"
+          ],
+          "stopping_reason": null
+        }
+      },
+      "hypothetical_proposals": {
+        "coverage": {
+          "decision": {
+            "session_id": "ffcd23c87a187f7c93edd403b3c144938aa2f8243b9d1588b65335b834c60b02",
+            "turn_number": 3,
+            "remaining_budget": 8,
+            "available_question_ids": [
+              "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+              "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+              "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+              "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+              "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+              "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+              "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+              "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+              "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+              "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272"
+            ],
+            "eligible_strategy_ids": [
+              "counterfactual_verification",
+              "structured_coverage"
+            ],
+            "unresolved_obligation_ids": [
+              "job_fit",
+              "ownership"
+            ],
+            "independent_evidence_groups": [
+              "cca063568e679bc401a8945e1220a391ed07260c92fa27b90bb0b422cd965240"
+            ],
+            "estimated_coverage_gain": 1,
+            "known_pair_separations": 1,
+            "estimated_opportunity_cost": 0,
+            "selected_strategy": "structured_coverage",
+            "selected_question_id": "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+            "rejected_alternatives": [
+              [
+                "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+                "another question adds coverage without repeating this concept"
+              ],
+              [
+                "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+                "another question adds coverage without repeating this concept"
+              ],
+              [
+                "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+                "another question adds coverage without repeating this concept"
+              ],
+              [
+                "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+                "another question adds coverage without repeating this concept"
+              ],
+              [
+                "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+                "another question adds coverage without repeating this concept"
+              ],
+              [
+                "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+                "lower bounded priority at the current interview state"
+              ]
+            ],
+            "decision_reason": "A source-grounded question broadens or corroborates coverage.",
+            "policy_version": "selective-1",
+            "evidence_budget": null
+          },
+          "question": "In air_quality_sampling, replay the body of `z_dispatch` in `z_dispatch.py` from state `False` and process the input sequence `True, False` in order. Pass each returned state into the next call. What is the final state?",
+          "outcome_status": "unmeasured hypothetical question"
+        },
+        "adaptive": {
+          "decision": {
+            "session_id": "ffcd23c87a187f7c93edd403b3c144938aa2f8243b9d1588b65335b834c60b02",
+            "turn_number": 3,
+            "remaining_budget": 8,
+            "available_question_ids": [
+              "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+              "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d"
+            ],
+            "eligible_strategy_ids": [
+              "adaptive_discrimination"
+            ],
+            "unresolved_obligation_ids": [
+              "job_fit",
+              "ownership"
+            ],
+            "independent_evidence_groups": [],
+            "estimated_coverage_gain": 1,
+            "known_pair_separations": 1,
+            "estimated_opportunity_cost": 0,
+            "selected_strategy": "adaptive_discrimination",
+            "selected_question_id": "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+            "rejected_alternatives": [
+              [
+                "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+                "lower bounded priority at the current interview state"
+              ]
+            ],
+            "decision_reason": "A validated probe separates live interpretations on a new concept.",
+            "policy_version": "selective-1",
+            "evidence_budget": null
+          },
+          "question": "In air_quality_sampling, replay the body of `z_dispatch` in `z_dispatch.py` from state `False` and process the input sequence `True, False` in order. Pass each returned state into the next call. What is the final state?",
+          "outcome_status": "unmeasured hypothetical question"
+        },
+        "hybrid": {
+          "decision": {
+            "session_id": "ffcd23c87a187f7c93edd403b3c144938aa2f8243b9d1588b65335b834c60b02",
+            "turn_number": 3,
+            "remaining_budget": 8,
+            "available_question_ids": [
+              "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+              "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+              "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+              "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+              "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+              "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+              "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+              "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+              "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+              "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272"
+            ],
+            "eligible_strategy_ids": [
+              "adaptive_discrimination",
+              "counterfactual_verification",
+              "structured_coverage"
+            ],
+            "unresolved_obligation_ids": [
+              "job_fit",
+              "ownership"
+            ],
+            "independent_evidence_groups": [],
+            "estimated_coverage_gain": 1,
+            "known_pair_separations": 0,
+            "estimated_opportunity_cost": 0,
+            "selected_strategy": "counterfactual_verification",
+            "selected_question_id": "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+            "rejected_alternatives": [
+              [
+                "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+                "lower bounded priority at the current interview state"
+              ]
+            ],
+            "decision_reason": "A bounded requirement change adds design evidence.",
+            "policy_version": "selective-1",
+            "evidence_budget": null
+          },
+          "question": "In air_quality_sampling, replay `a_debounce` in `a_debounce.py` from state `'idle'` with events `'clear', 'sample'`, carrying each returned state forward. Reverse the order of the two events. What final state would that change produce?",
+          "outcome_status": "unmeasured hypothetical question"
+        },
+        "counterfactual": {
+          "decision": {
+            "session_id": "ffcd23c87a187f7c93edd403b3c144938aa2f8243b9d1588b65335b834c60b02",
+            "turn_number": 3,
+            "remaining_budget": 8,
+            "available_question_ids": [
+              "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+              "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+              "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272"
+            ],
+            "eligible_strategy_ids": [
+              "counterfactual_verification"
+            ],
+            "unresolved_obligation_ids": [
+              "job_fit",
+              "ownership"
+            ],
+            "independent_evidence_groups": [],
+            "estimated_coverage_gain": 1,
+            "known_pair_separations": 0,
+            "estimated_opportunity_cost": 0,
+            "selected_strategy": "counterfactual_verification",
+            "selected_question_id": "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+            "rejected_alternatives": [
+              [
+                "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+                "lower bounded priority at the current interview state"
+              ]
+            ],
+            "decision_reason": "A bounded requirement change adds design evidence.",
+            "policy_version": "selective-1",
+            "evidence_budget": null
+          },
+          "question": "In air_quality_sampling, replay `a_debounce` in `a_debounce.py` from state `'idle'` with events `'clear', 'sample'`, carrying each returned state forward. Reverse the order of the two events. What final state would that change produce?",
+          "outcome_status": "unmeasured hypothetical question"
+        }
+      },
+      "reasoning": null
+    },
+    {
+      "number": 4,
+      "stage": "sequence",
+      "question": "In air_quality_sampling, replay the body of `a_debounce` in `a_debounce.py` from state `'idle'` and process the input sequence `'sample', 'sample'` in order. Pass each returned state into the next call. What is the final state?",
+      "answer": "'queued'",
+      "oracle_expected": "active",
+      "status": "contradicted",
+      "evidence": [
+        {
+          "type": "code",
+          "repo": "air_quality_sampling",
+          "path": "a_debounce.py",
+          "start_line": 4,
+          "end_line": 13
+        },
+        {
+          "type": "code",
+          "repo": "air_quality_sampling",
+          "path": "a_debounce.py",
+          "start_line": 1,
+          "end_line": 1
+        },
+        {
+          "type": "code",
+          "repo": "air_quality_sampling",
+          "path": "a_debounce.py",
+          "start_line": 2,
+          "end_line": 2
+        },
+        {
+          "type": "answer",
+          "turn": 4,
+          "quote": "'queued'"
+        }
+      ],
+      "decision": {
+        "session_id": "ffcd23c87a187f7c93edd403b3c144938aa2f8243b9d1588b65335b834c60b02",
+        "turn_number": 4,
+        "remaining_budget": 7,
+        "available_question_ids": [
+          "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+          "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+          "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+          "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+          "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+          "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+          "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+          "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+          "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272"
+        ],
+        "eligible_strategy_ids": [
+          "adaptive_discrimination",
+          "structured_coverage"
+        ],
+        "unresolved_obligation_ids": [
+          "job_fit",
+          "ownership"
+        ],
+        "independent_evidence_groups": [],
+        "estimated_coverage_gain": 1,
+        "known_pair_separations": 1,
+        "estimated_opportunity_cost": 0,
+        "selected_strategy": "adaptive_discrimination",
+        "selected_question_id": "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+        "rejected_alternatives": [
+          [
+            "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+            "validated transition takes priority after two counterfactual turns without new evidence"
+          ],
+          [
+            "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+            "lower bounded priority at the current interview state"
+          ],
+          [
+            "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+            "validated transition takes priority after two counterfactual turns without new evidence"
+          ],
+          [
+            "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+            "lower bounded priority at the current interview state"
+          ]
+        ],
+        "decision_reason": "A validated probe separates live interpretations on a new concept.",
+        "policy_version": "evidence-budget-1",
+        "evidence_budget": {
+          "actual_questions_asked": 3,
+          "remaining_questions": 7,
+          "unresolved_material_obligations": [
+            "job_fit",
+            "ownership"
+          ],
+          "eligible_validated_questions": [
+            "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+            "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+            "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+            "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+            "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+            "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+            "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d"
+          ],
+          "covered_concepts": [
+            "cca063568e679bc401a8945e1220a391ed07260c92fa27b90bb0b422cd965240"
+          ],
+          "independent_evidence_groups": [
+            "cca063568e679bc401a8945e1220a391ed07260c92fa27b90bb0b422cd965240"
+          ],
+          "recent_strategy_outcomes": [
+            [
+              "structured_coverage",
+              "new_evidence"
+            ],
+            [
+              "counterfactual_verification",
+              "unresolved"
+            ],
+            [
+              "counterfactual_verification",
+              "unresolved"
+            ]
+          ],
+          "consecutive_no_progress_turns": 2,
+          "unresolved_assumptions": [
+            "cca063568e679bc401a8945e1220a391ed07260c92fa27b90bb0b422cd965240"
+          ],
+          "reserved_coverage_opportunities": [
+            "job_fit",
+            "ownership"
+          ],
+          "stopping_reason": null
+        }
+      },
+      "hypothetical_proposals": {
+        "coverage": {
+          "decision": {
+            "session_id": "ffcd23c87a187f7c93edd403b3c144938aa2f8243b9d1588b65335b834c60b02",
+            "turn_number": 4,
+            "remaining_budget": 7,
+            "available_question_ids": [
+              "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+              "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+              "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+              "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+              "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+              "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+              "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+              "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+              "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272"
+            ],
+            "eligible_strategy_ids": [
+              "counterfactual_verification",
+              "structured_coverage"
+            ],
+            "unresolved_obligation_ids": [
+              "job_fit",
+              "ownership"
+            ],
+            "independent_evidence_groups": [
+              "cca063568e679bc401a8945e1220a391ed07260c92fa27b90bb0b422cd965240"
+            ],
+            "estimated_coverage_gain": 1,
+            "known_pair_separations": 1,
+            "estimated_opportunity_cost": 0,
+            "selected_strategy": "structured_coverage",
+            "selected_question_id": "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+            "rejected_alternatives": [
+              [
+                "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+                "another question adds coverage without repeating this concept"
+              ],
+              [
+                "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+                "another question adds coverage without repeating this concept"
+              ],
+              [
+                "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+                "another question adds coverage without repeating this concept"
+              ],
+              [
+                "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+                "another question adds coverage without repeating this concept"
+              ],
+              [
+                "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+                "lower bounded priority at the current interview state"
+              ]
+            ],
+            "decision_reason": "A source-grounded question broadens or corroborates coverage.",
+            "policy_version": "selective-1",
+            "evidence_budget": null
+          },
+          "question": "In air_quality_sampling, replay the body of `z_dispatch` in `z_dispatch.py` from state `False` and process the input sequence `True, False` in order. Pass each returned state into the next call. What is the final state?",
+          "outcome_status": "unmeasured hypothetical question"
+        },
+        "adaptive": {
+          "decision": {
+            "session_id": "ffcd23c87a187f7c93edd403b3c144938aa2f8243b9d1588b65335b834c60b02",
+            "turn_number": 4,
+            "remaining_budget": 7,
+            "available_question_ids": [
+              "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+              "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d"
+            ],
+            "eligible_strategy_ids": [
+              "adaptive_discrimination"
+            ],
+            "unresolved_obligation_ids": [
+              "job_fit",
+              "ownership"
+            ],
+            "independent_evidence_groups": [],
+            "estimated_coverage_gain": 1,
+            "known_pair_separations": 1,
+            "estimated_opportunity_cost": 0,
+            "selected_strategy": "adaptive_discrimination",
+            "selected_question_id": "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+            "rejected_alternatives": [
+              [
+                "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+                "lower bounded priority at the current interview state"
+              ]
+            ],
+            "decision_reason": "A validated probe separates live interpretations on a new concept.",
+            "policy_version": "selective-1",
+            "evidence_budget": null
+          },
+          "question": "In air_quality_sampling, replay the body of `z_dispatch` in `z_dispatch.py` from state `False` and process the input sequence `True, False` in order. Pass each returned state into the next call. What is the final state?",
+          "outcome_status": "unmeasured hypothetical question"
+        },
+        "hybrid": {
+          "decision": {
+            "session_id": "ffcd23c87a187f7c93edd403b3c144938aa2f8243b9d1588b65335b834c60b02",
+            "turn_number": 4,
+            "remaining_budget": 7,
+            "available_question_ids": [
+              "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+              "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+              "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+              "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+              "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+              "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+              "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+              "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+              "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272"
+            ],
+            "eligible_strategy_ids": [
+              "adaptive_discrimination",
+              "counterfactual_verification",
+              "structured_coverage"
+            ],
+            "unresolved_obligation_ids": [
+              "job_fit",
+              "ownership"
+            ],
+            "independent_evidence_groups": [],
+            "estimated_coverage_gain": 1,
+            "known_pair_separations": 0,
+            "estimated_opportunity_cost": 0,
+            "selected_strategy": "counterfactual_verification",
+            "selected_question_id": "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+            "rejected_alternatives": [
+              [
+                "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+                "lower bounded priority at the current interview state"
+              ],
+              [
+                "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+                "lower bounded priority at the current interview state"
+              ]
+            ],
+            "decision_reason": "A bounded requirement change adds design evidence.",
+            "policy_version": "selective-1",
+            "evidence_budget": null
+          },
+          "question": "In air_quality_sampling, replay `a_debounce` in `a_debounce.py` from state `'idle'` with events `'sample'`, carrying each returned state forward. Start from `'queued'` instead. What final state would that change produce?",
+          "outcome_status": "unmeasured hypothetical question"
+        },
+        "counterfactual": {
+          "decision": {
+            "session_id": "ffcd23c87a187f7c93edd403b3c144938aa2f8243b9d1588b65335b834c60b02",
+            "turn_number": 4,
+            "remaining_budget": 7,
+            "available_question_ids": [
+              "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+              "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272"
+            ],
+            "eligible_strategy_ids": [
+              "counterfactual_verification"
+            ],
+            "unresolved_obligation_ids": [
+              "job_fit",
+              "ownership"
+            ],
+            "independent_evidence_groups": [],
+            "estimated_coverage_gain": 1,
+            "known_pair_separations": 0,
+            "estimated_opportunity_cost": 0,
+            "selected_strategy": "counterfactual_verification",
+            "selected_question_id": "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+            "rejected_alternatives": [
+              [
+                "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+                "lower bounded priority at the current interview state"
+              ]
+            ],
+            "decision_reason": "A bounded requirement change adds design evidence.",
+            "policy_version": "selective-1",
+            "evidence_budget": null
+          },
+          "question": "In air_quality_sampling, replay `a_debounce` in `a_debounce.py` from state `'idle'` with events `'sample'`, carrying each returned state forward. Start from `'queued'` instead. What final state would that change produce?",
+          "outcome_status": "unmeasured hypothetical question"
+        }
+      },
+      "reasoning": null
+    }
+  ],
+  "independent_transition_concepts": 1,
+  "target_isolation_question": 4,
+  "understanding": null,
+  "ownership": "Inconclusive",
+  "frontier_after_first_policy": {
+    "remaining_question_budget": 9,
+    "atoms": [
+      {
+        "behavior_atom_id": "0128fc5f8ca42eeeb6a13ad0efb34b8c7bf610bf74b094f3e085e52bc4d4a924",
+        "reference_model_id": "RETAIN_STATE",
+        "source_revision": "b4718e92c6c420d7b6640e4e34021d4e0610eae9",
+        "source": {
+          "type": "code",
+          "repo": "air_quality_sampling",
+          "path": "z_dispatch.py",
+          "start_line": 4,
+          "end_line": 7
+        },
+        "active_hypotheses": [
+          "RETAIN_STATE",
+          "RESET_ON_FALLTHROUGH"
+        ],
+        "eliminated_hypotheses": [],
+        "ambiguous_hypotheses": [],
+        "candidate_supported_hypotheses": [],
+        "model_provenance": [
+          {
+            "model": "RETAIN_STATE",
+            "origin": "committed source",
+            "candidate_turns": []
+          },
+          {
+            "model": "RESET_ON_FALLTHROUGH",
+            "origin": "code-derived alternative",
+            "candidate_turns": []
+          }
+        ],
+        "verified_sequence_count": 0,
+        "observations": [],
+        "unresolved_assumptions": [
+          "The function body is replayed with Python scalar values.",
+          "Use the literal initial state and pass each return value as the next state.",
+          "Module initialization, aliases and callers are outside this replay.",
+          "The sequence is shortest over the declared finite event alphabet within the search bounds."
+        ],
+        "evidence_groups": [
+          "0128fc5f8ca42eeeb6a13ad0efb34b8c7bf610bf74b094f3e085e52bc4d4a924"
+        ],
+        "equivalent_on_known_bank_rows": [],
+        "matrix": [
+          {
+            "witness_id": "9ade596de6f88ac65f47da55340edcebf5bdb404d93eddb16dfb89f5841743a4",
+            "initial": false,
+            "events": [
+              true,
+              false
+            ],
+            "oracle_status": "validated",
+            "predictions": [
+              {
+                "model": "RETAIN_STATE",
+                "status": "known",
+                "value": true,
+                "value_type": "bool"
+              },
+              {
+                "model": "RESET_ON_FALLTHROUGH",
+                "status": "known",
+                "value": false,
+                "value_type": "bool"
+              }
+            ],
+            "separated_active_pairs": [
+              [
+                "RETAIN_STATE",
+                "RESET_ON_FALLTHROUGH"
+              ]
+            ],
+            "cost": {
+              "events": 2,
+              "search_steps": 3,
+              "visited_pairs": 2
+            }
+          }
+        ]
+      },
+      {
+        "behavior_atom_id": "cca063568e679bc401a8945e1220a391ed07260c92fa27b90bb0b422cd965240",
+        "reference_model_id": "RETAIN_STATE",
+        "source_revision": "b4718e92c6c420d7b6640e4e34021d4e0610eae9",
+        "source": {
+          "type": "code",
+          "repo": "air_quality_sampling",
+          "path": "a_debounce.py",
+          "start_line": 4,
+          "end_line": 13
+        },
+        "active_hypotheses": [
+          "RETAIN_STATE",
+          "INITIAL_STATE_GUARDS"
+        ],
+        "eliminated_hypotheses": [
+          "RESET_ON_FALLTHROUGH"
+        ],
+        "ambiguous_hypotheses": [],
+        "candidate_supported_hypotheses": [
+          "RETAIN_STATE"
+        ],
+        "model_provenance": [
+          {
+            "model": "RETAIN_STATE",
+            "origin": "committed source",
+            "candidate_turns": [
+              1
+            ]
+          },
+          {
+            "model": "INITIAL_STATE_GUARDS",
+            "origin": "code-derived alternative",
+            "candidate_turns": []
+          },
+          {
+            "model": "RESET_ON_FALLTHROUGH",
+            "origin": "code-derived alternative",
+            "candidate_turns": []
+          }
+        ],
+        "verified_sequence_count": 0,
+        "observations": [
+          {
+            "turn": 1,
+            "quote": "It keeps the current state.",
+            "kind": "policy",
+            "witness_id": "0e2feff973c610707623e2c800c0dbea7082cf648dedfd4c6606f71d6e0cd28f",
+            "interpretations": [
+              "retain"
+            ],
+            "candidate_model_support": [
+              "RETAIN_STATE"
+            ],
+            "candidate_model_exclusion": [
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "reference_status": "verified"
+          }
+        ],
+        "unresolved_assumptions": [
+          "The function body is replayed with Python scalar values.",
+          "Use the literal initial state and pass each return value as the next state.",
+          "Module initialization, aliases and callers are outside this replay.",
+          "The sequence is shortest over the declared finite event alphabet within the search bounds."
+        ],
+        "evidence_groups": [
+          "cca063568e679bc401a8945e1220a391ed07260c92fa27b90bb0b422cd965240"
+        ],
+        "equivalent_on_known_bank_rows": [],
+        "matrix": [
+          {
+            "witness_id": "0e2feff973c610707623e2c800c0dbea7082cf648dedfd4c6606f71d6e0cd28f",
+            "initial": "idle",
+            "events": [
+              "sample",
+              "tick"
+            ],
+            "oracle_status": "validated",
+            "predictions": [
+              {
+                "model": "RETAIN_STATE",
+                "status": "known",
+                "value": "queued",
+                "value_type": "str"
+              },
+              {
+                "model": "INITIAL_STATE_GUARDS",
+                "status": "known",
+                "value": "queued",
+                "value_type": "str"
+              },
+              {
+                "model": "RESET_ON_FALLTHROUGH",
+                "status": "known",
+                "value": "idle",
+                "value_type": "str"
+              }
+            ],
+            "separated_active_pairs": [],
+            "cost": {
+              "events": 2,
+              "search_steps": 6,
+              "visited_pairs": 3
+            }
+          },
+          {
+            "witness_id": "ad9929904473140de6a6413ac6f3d3cf7fce2dbd954203c5473d4ffb13105ad4",
+            "initial": "idle",
+            "events": [
+              "sample",
+              "sample"
+            ],
+            "oracle_status": "validated",
+            "predictions": [
+              {
+                "model": "RETAIN_STATE",
+                "status": "known",
+                "value": "active",
+                "value_type": "str"
+              },
+              {
+                "model": "INITIAL_STATE_GUARDS",
+                "status": "known",
+                "value": "queued",
+                "value_type": "str"
+              },
+              {
+                "model": "RESET_ON_FALLTHROUGH",
+                "status": "known",
+                "value": "active",
+                "value_type": "str"
+              }
+            ],
+            "separated_active_pairs": [
+              [
+                "RETAIN_STATE",
+                "INITIAL_STATE_GUARDS"
+              ]
+            ],
+            "cost": {
+              "events": 2,
+              "search_steps": 5,
+              "visited_pairs": 2
+            }
+          }
+        ]
+      }
+    ],
+    "rejected_witnesses": {},
+    "stop_reason": "A bounded requirement change adds design evidence.",
+    "unresolved_requirements": [
+      "Trace Python state transitions."
+    ],
+    "strategy_decision": {
+      "session_id": "ffcd23c87a187f7c93edd403b3c144938aa2f8243b9d1588b65335b834c60b02",
+      "turn_number": 2,
+      "remaining_budget": 9,
+      "available_question_ids": [
+        "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+        "dd1c2142f79c3559ea3a70547575dc497c351b4b45e411685aa6a5fd0895a615",
+        "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+        "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+        "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+        "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+        "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+        "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+        "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+        "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+        "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+        "884090240b9f12f82f7104bcd56177b28c25f3f442ea979802b39024c4ac5659"
+      ],
+      "eligible_strategy_ids": [
+        "adaptive_discrimination",
+        "counterfactual_verification",
+        "structured_coverage"
+      ],
+      "unresolved_obligation_ids": [
+        "design_reasoning",
+        "job_fit",
+        "ownership"
+      ],
+      "independent_evidence_groups": [],
+      "estimated_coverage_gain": 1,
+      "known_pair_separations": 0,
+      "estimated_opportunity_cost": 0,
+      "selected_strategy": "counterfactual_verification",
+      "selected_question_id": "dd1c2142f79c3559ea3a70547575dc497c351b4b45e411685aa6a5fd0895a615",
+      "rejected_alternatives": [
+        [
+          "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+          "lower bounded priority at the current interview state"
+        ],
+        [
+          "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+          "lower bounded priority at the current interview state"
+        ],
+        [
+          "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+          "lower bounded priority at the current interview state"
+        ],
+        [
+          "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+          "lower bounded priority at the current interview state"
+        ],
+        [
+          "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+          "lower bounded priority at the current interview state"
+        ],
+        [
+          "884090240b9f12f82f7104bcd56177b28c25f3f442ea979802b39024c4ac5659",
+          "lower bounded priority at the current interview state"
+        ],
+        [
+          "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+          "lower bounded priority at the current interview state"
+        ],
+        [
+          "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+          "lower bounded priority at the current interview state"
+        ],
+        [
+          "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+          "lower bounded priority at the current interview state"
+        ],
+        [
+          "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+          "lower bounded priority at the current interview state"
+        ],
+        [
+          "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+          "lower bounded priority at the current interview state"
+        ]
+      ],
+      "decision_reason": "A bounded requirement change adds design evidence.",
+      "policy_version": "evidence-budget-1",
+      "evidence_budget": {
+        "actual_questions_asked": 1,
+        "remaining_questions": 9,
+        "unresolved_material_obligations": [
+          "design_reasoning",
+          "job_fit",
+          "ownership"
+        ],
+        "eligible_validated_questions": [
+          "4f94f3763b6c9b6d86db8efb0b6ac272c910956dfb995473f0e50b4dd59c652b",
+          "dd1c2142f79c3559ea3a70547575dc497c351b4b45e411685aa6a5fd0895a615",
+          "eeac7659c288d8334c06128134acd379b7148cb49d28d477035715f1128bcc52",
+          "5b8108fedfec35ca9638e063ecf0889c42cb6008cdda17cb465bb4b242076ae2",
+          "6e2ad24048fa7c728e3f8b774daab8109db267e2884567f3c508870e161981c9",
+          "3c4159ee87b7b539efbcd7d3dfe1388c2c2adff29bbc73ff462e2e741947b54a",
+          "b8bddf81b4c7ab91168c3bfa15308a92272b74f359b1b61eeaac1765208046dc",
+          "d65471e7862c3ffa00292721a04c1f35756f27d63b410221107f0c7f472fdb5d",
+          "3be7ca2cbb6aa088fda9636c22e4615508b3224f6da2d053bd0def48e08b6811",
+          "e6573df0a060eab0d167dfcf551398467b2558c830226a8bdd4a621c3ffc057a",
+          "8d0402a469fb2c96594fd3d56847338cdaee610d251e0d570b5188071ecab272",
+          "884090240b9f12f82f7104bcd56177b28c25f3f442ea979802b39024c4ac5659"
+        ],
+        "covered_concepts": [
+          "cca063568e679bc401a8945e1220a391ed07260c92fa27b90bb0b422cd965240"
+        ],
+        "independent_evidence_groups": [
+          "cca063568e679bc401a8945e1220a391ed07260c92fa27b90bb0b422cd965240"
+        ],
+        "recent_strategy_outcomes": [
+          [
+            "structured_coverage",
+            "new_evidence"
+          ]
+        ],
+        "consecutive_no_progress_turns": 0,
+        "unresolved_assumptions": [],
+        "reserved_coverage_opportunities": [
+          "design_reasoning",
+          "job_fit",
+          "ownership"
+        ],
+        "stopping_reason": null
+      }
+    },
+    "contribution_scopes": [],
+    "counterfactuals": []
+  },
+  "start_seconds": 0.04384154197759926
+}

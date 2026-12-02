@@ -38,7 +38,7 @@ def diagnostics(row):
     return erroneous, abstentions
 
 
-def evaluate(Forkpoint, families, make_bank, configurations, budgets):
+def evaluate(Forkpoint, families, make_bank, configurations, budgets, *, trace_decisions=False):
     results = []
     audited = {}
     bank_costs = {}
@@ -71,7 +71,8 @@ def evaluate(Forkpoint, families, make_bank, configurations, budgets):
                         created.append(system)
                         return system
 
-                    row = _replay(capture, family, profile, budget)
+                    row = _replay(capture, family, profile, budget,
+                                  diagnostics=trace_decisions and name in {"H5", "C5", "H5-C"})
                     bad, abstentions = diagnostics(row)
                     row.update(policy=name, false_transition_contradictions=bad,
                                unresolved_transition_answers=abstentions)
@@ -99,6 +100,7 @@ def main():
     parser.add_argument("--policies", nargs="+", choices=("A4", "F0", "F1", "H5", "C5", "H5-C"), required=True)
     parser.add_argument("--budgets", nargs="+", type=int, choices=BUDGETS, default=BUDGETS)
     parser.add_argument("--sealed", action="store_true")
+    parser.add_argument("--trace-decisions", action="store_true", help="record per-turn engineering decisions")
     args = parser.parse_args()
     families = DEVELOPMENT + VALIDATION
     if args.sealed:
@@ -112,7 +114,7 @@ def main():
 
     rows, audit, bank_costs = evaluate(
         Forkpoint, families, lambda family: build_bank(family, Source, stateful_witnesses),
-        args.policies, args.budgets,
+        args.policies, args.budgets, trace_decisions=args.trace_decisions,
     )
     revision = subprocess.check_output(["git", "-C", engine, "rev-parse", "HEAD"], text=True).strip()
     stable = [{key: value for key, value in row.items() if key != "start_seconds"} for row in rows]

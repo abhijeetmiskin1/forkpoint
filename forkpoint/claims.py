@@ -239,6 +239,8 @@ def guard_reason(explanation, subject, witness):
         if strict and comparison.endswith("="):
             return None
         # Resolve the conventional zero literal only opposite the actual code identifier.
+        if left.casefold() == right.casefold() == witness.parameter.casefold() == "zero":
+            return None
         if left == witness.parameter and right.casefold() == "zero":
             right = "0"
         elif right == witness.parameter and left.casefold() == "zero":

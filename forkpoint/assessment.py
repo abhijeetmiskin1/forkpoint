@@ -13,20 +13,38 @@ class SkillAssessment:
         return {"level": self.level, "evidence": list(self.evidence)}
 
 
-def trace_requirement(requirement, stateful):
+_LANGUAGE = re.compile(r"(?<!\w)(c(?:\+\+|#)?|python|javascript|typescript|java|rust|golang|sql)(?!\w)",
+                       re.I)
+
+
+def _language_applies(requirement, language):
+    explicit = {match.casefold() for match in _LANGUAGE.findall(requirement)}
+    if re.search(r"\bGo\b", requirement):
+        explicit.add("golang")
+    return not explicit or explicit == {language.casefold()}
+
+
+def trace_requirement(requirement, stateful, language="Python"):
     """A narrow, auditable link between an assessed witness and a job criterion."""
     text = requirement.casefold()
     # A single trace cannot establish implementation, rationale or adaptation skills.
     if re.search(r"\b(?:write|implement|build|design|adapt|develop|why|concurren\w+)\b", text):
         return False
-    if re.search(r"(?<!\w)(?:c(?:\+\+|#)?|javascript|typescript|java|rust|golang|sql)(?!\w)",
-                 text) or re.search(r"\bGo\b", requirement):
+    if not _language_applies(requirement, language):
         return False
     if not re.search(r"\b(?:trace|explain|read|predict|understand|reason)\w*\b", text):
         return False
     if stateful:
         return re.search(r"\bstate transitions?\b|\bstate machines?\b", text) is not None
     return re.search(r"\bcontrol flow\b|\bguards?\b|\bboundary conditions?\b", text) is not None
+
+
+def adaptation_requirement(requirement):
+    text = requirement.casefold()
+    return (_language_applies(requirement, "Python")
+            and re.search(r"\b(?:adapt|adjust|modify|change)\b", text) is not None
+            and re.search(r"\b(?:threshold|boundary)\b", text) is not None
+            and re.search(r"\b(?:design|architect|concurren\w+|distributed)\b", text) is None)
 
 
 @dataclass(frozen=True)

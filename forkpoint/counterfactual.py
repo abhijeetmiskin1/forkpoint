@@ -84,6 +84,10 @@ class CounterfactualCase:
     def validation_status(self):
         return self.changed_oracle.status
 
+    @property
+    def proposal_max_depth(self):
+        return _LIMITS.max_depth
+
     def question(self, project):
         original = (f"`{self.atom.function}` in `{self.source.path}` from state "
                     f"`{self.original.initial!r}` with events `{self.original.render_events}`")

@@ -31,6 +31,11 @@ class EvidenceLedger:
         self._answers[turn] = answer
 
     def add(self, turn, group, status, proposition, refs):
+        record = self.resolve(turn, group, status, proposition, refs)
+        self.records[turn] = record
+        return record
+
+    def resolve(self, turn, group, status, proposition, refs):
         quote = proposition.quote if proposition else None
         if quote:
             refs = (*refs, {"type": "answer", "turn": turn, "quote": quote})
@@ -39,9 +44,7 @@ class EvidenceLedger:
         current_answer = any(ref["type"] == "answer" and ref["turn"] == turn for ref in valid)
         if status in {"verified", "contradicted"} and ("code" not in types or not current_answer):
             status = "unclear"
-        record = EvidenceRecord(group, status, proposition, valid)
-        self.records[turn] = record
-        return record
+        return EvidenceRecord(group, status, proposition, valid)
 
     def _resolves(self, ref):
         kind = ref.get("type")

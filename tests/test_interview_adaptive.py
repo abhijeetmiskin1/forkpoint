@@ -62,6 +62,33 @@ class AdaptiveInterviewTest(unittest.TestCase):
         self.assertEqual([fit["level"] for fit in report["job_fit"]], [2, None, None])
         self.assertEqual(report["verdict"], "Inconclusive")
 
+    def test_counterfactual_grades_an_equivalent_alternative_and_replays_wrong_proposal(self):
+        for proposal, verified in (("signal > 7", True), ("signal >= 7", False)):
+            with self.subTest(proposal=proposal):
+                system = self.open()
+                case = next(prompt for prompt in system.bank if prompt.stage == "counterfactual")
+                self.assertEqual((case.witness.expected, case.witness.alternative), ("wire", "relay"))
+                first = self.answer(system, "wire", case.question)
+                self.assertIn("different integer comparison", first["follow_up"])
+                outcome = self.answer(system, proposal)
+                if verified:
+                    self.assertEqual(system.report()["skills"]["design_reasoning"]["level"], 4)
+                    self.assertEqual(system.experimental_status()["counterfactuals"][-1]["adaptation_status"],
+                                     "agrees_in_bounds")
+                else:
+                    self.assertIsNone(system.report()["skills"]["design_reasoning"]["level"])
+                    self.assertIn("required comparison", outcome["follow_up"])
+                    self.assertEqual(system.experimental_status()["counterfactuals"][-1]["counterexample_events"], [7])
+
+    def test_contribution_scope_cites_code_and_does_not_assign_authorship(self):
+        system = self.open()
+        prompt = next(item for item in system.bank if item.stage == "contribution")
+        feedback = self.answer(system, "I wrote tests for next_route.", prompt.question)
+        self.assertIn("claimed testing contribution", feedback["assessment"])
+        self.assertIn("code", {ref["type"] for ref in feedback["evidence"]})
+        self.assertEqual(system.experimental_status()["contribution_scopes"][0]["entity"], "next_route")
+        self.assertEqual(system.report()["verdict"], "Inconclusive")
+
     def test_override_binds_unique_atom_even_with_two_matching_hypotheses(self):
         source = """INITIAL_STATE = 0
 EVENTS = ('arm', 'trigger')

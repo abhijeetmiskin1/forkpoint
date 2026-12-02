@@ -40,7 +40,7 @@ def diagnostics(row):
     return erroneous, abstentions
 
 
-def evaluate(Forkpoint, families, make_bank, configurations, budgets, *, trace_decisions=False, answerer=_answer):
+def evaluate(Forkpoint, families, make_bank, configurations, budgets, *, trace_decisions=False, answerer=_answer, native_limit=False):
     results = []
     audited = {}
     bank_costs = {}
@@ -58,7 +58,7 @@ def evaluate(Forkpoint, families, make_bank, configurations, budgets, *, trace_d
                     runnable[name] = fixed_engine(Forkpoint, family, budget, bank, target_first=name == "F0")
                 elif name in {"B6", "F6"}:
                     policy = "budget" if name == "B6" else "fixed"
-                    runnable[name] = lambda policy=policy: Forkpoint(question_policy=policy, question_limit=budget)
+                    runnable[name] = lambda policy=policy: Forkpoint(question_policy=policy, question_limit=budget if native_limit else 10)
                 elif name == "H5":
                     runnable[name] = lambda: Forkpoint(question_policy="hybrid")
                 elif name in {"C5", "H5-C"}:
@@ -109,6 +109,7 @@ def main():
     partitions.add_argument("--sealed", action="store_true")
     partitions.add_argument("--directive06-holdout", action="store_true")
     parser.add_argument("--trace-decisions", action="store_true", help="record per-turn engineering decisions")
+    parser.add_argument("--native-limit", action="store_true", help="also enforce the assessment cap in B6 and F6")
     args = parser.parse_args()
     families = DEVELOPMENT + VALIDATION
     if args.sealed:
@@ -127,6 +128,7 @@ def main():
     rows, audit, bank_costs = evaluate(
         Forkpoint, families, lambda family: build_bank(family, Source, stateful_witnesses),
         args.policies, args.budgets, trace_decisions=args.trace_decisions, answerer=answerer,
+        native_limit=args.native_limit,
     )
     revision = subprocess.check_output(["git", "-C", engine, "rev-parse", "HEAD"], text=True).strip()
     stable = [{key: value for key, value in row.items() if key != "start_seconds"} for row in rows]
@@ -134,6 +136,7 @@ def main():
         "revision": revision,
         "source_clean": not subprocess.check_output(["git", "-C", engine, "status", "--porcelain", "--", "forkpoint"]),
         "partition": "directive06-held-out" if args.directive06_holdout else "sealed" if args.sealed else "opened",
+        "native_limit": args.native_limit,
         "audit": audit,
         "shared_bank_setup_seconds": bank_costs,
         "summary": {f"{budget}:{policy}": aggregate([row for row in rows if row["policy"] == policy

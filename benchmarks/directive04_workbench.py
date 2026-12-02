@@ -22,13 +22,19 @@ def export(candidate, baseline, destination):
         "revision": current["revision"],
         "revisions": {"Directive 03": old["revision"]},
     }
+    render(payload, destination)
+
+
+def render(payload, destination):
     root = Path(__file__).resolve().parents[1] / "workbench"
-    script = (root / "replay.js").read_text()
+    recording = json.dumps(payload, ensure_ascii=True, separators=(",", ":")).replace("<", r"\u003c")
+    digest = sha256(recording.encode()).hexdigest()
+    script = (root / "replay.js").read_text().replace("__REPLAY_DIGEST__", digest)
     values = {
         "STYLES": (root / "style.css").read_text(),
         "SCRIPT": script,
         "SCRIPT_HASH": "'sha256-" + b64encode(sha256(script.encode()).digest()).decode() + "'",
-        "RECORDING": json.dumps(payload, ensure_ascii=True, separators=(",", ":")).replace("<", r"\u003c"),
+        "RECORDING": recording,
     }
     page = re.sub(r"__(STYLES|SCRIPT|SCRIPT_HASH|RECORDING)__",
                   lambda match: values[match[1]], (root / "index.html").read_text())

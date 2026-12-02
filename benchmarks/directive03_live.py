@@ -80,7 +80,7 @@ def _answer(profile, prompt, atoms, target):
     return repr(facts.get(chosen, expected)), chosen if chosen in facts else None, expected
 
 
-def _replay(system_type, family, profile, budget):
+def _replay(system_type, family, profile, budget, *, diagnostics=False):
     with tempfile.TemporaryDirectory(prefix="forkpoint-live-benchmark-") as temporary:
         revision, arguments = _candidate(Path(temporary), family)
         system = system_type()
@@ -104,6 +104,10 @@ def _replay(system_type, family, profile, budget):
             bound = system._next()
             if not bound or bound.question != question:
                 raise AssertionError("Live suggestion does not match its actual bound prompt")
+            decision = None
+            if diagnostics:
+                decision = system.experimental_status().get("strategy_decision")
+                alternatives = system.strategy_replay() if hasattr(system, "strategy_replay") else None
             answer, rival, expected = _answer(profile, bound, atoms, target)
             system.asked(question)
             result = system.record(answer)
@@ -119,6 +123,12 @@ def _replay(system_type, family, profile, budget):
             turns.append({"number": number, "stage": bound.stage, "question": question, "answer": answer,
                           "oracle_expected": expected, "status": status,
                           "evidence": [item for item in result["evidence"] if item["type"] != "job_description"]})
+            if diagnostics:
+                reasoning = system.state.turns[-1].reasoning
+                turns[-1].update({"decision": decision, "hypothetical_proposals": alternatives,
+                                  "reasoning": ({"status": reasoning.status,
+                                                 "evidence": list(reasoning.references)}
+                                                if reasoning else None)})
         report = system.report()
         return {"family": family.name, "partition": family.partition, "fixture_revision": revision,
                 "profile": profile.name, "question_budget": budget, "actual_questions": len(turns),

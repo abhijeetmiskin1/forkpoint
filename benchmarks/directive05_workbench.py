@@ -19,20 +19,23 @@ def read_recording(recording):
     return payload
 
 
-def export(recording, destination, *, demonstration=None):
-    payload = read_recording(recording)
-    trials = payload["trials"]
-    if demonstration:
-        trials = trials + read_recording(demonstration)["trials"]
-    rows = sorted(trials, key=lambda row: (row["question_budget"], row["policy"]))
-    policies = {
-        f"{policy} · {budget} question cap": list(trials)
-        for (budget, policy), trials in groupby(rows, key=lambda row: (row["question_budget"], row["policy"]))
-    }
+def export(recording, destination, *, demonstration=None, comparisons=()):
+    policies = {}
+    revisions = {}
+    metrics = {}
+    for source in (recording, *comparisons, *((demonstration,) if demonstration else ())):
+        payload = read_recording(source)
+        rows = sorted(payload["trials"], key=lambda row: (row["question_budget"], row["policy"]))
+        for (budget, policy), trials in groupby(rows, key=lambda row: (row["question_budget"], row["policy"])):
+            name = f"{policy} · {budget} question cap"
+            if name in policies:
+                raise ValueError(f"Multiple recordings contain {name}")
+            policies[name] = list(trials)
+            revisions[name] = payload.get("revision")
+            metrics[name] = payload.get("summary", {}).get(f"{budget}:{policy}") or summary(policies[name])
     if not policies:
-        raise ValueError("The selected recording has no trials")
-    render({"policies": policies, "summary": {name: summary(trials) for name, trials in policies.items()},
-            "revision": payload["revision"]}, destination)
+        raise ValueError("The selected recordings have no trials")
+    render({"policies": policies, "summary": metrics, "revisions": revisions}, destination)
 
 
 if __name__ == "__main__":
@@ -40,5 +43,6 @@ if __name__ == "__main__":
     parser.add_argument("recording", type=Path)
     parser.add_argument("destination", type=Path)
     parser.add_argument("--demonstration", type=Path)
+    parser.add_argument("--comparison", type=Path, action="append", default=[])
     args = parser.parse_args()
-    export(args.recording, args.destination, demonstration=args.demonstration)
+    export(args.recording, args.destination, demonstration=args.demonstration, comparisons=args.comparison)

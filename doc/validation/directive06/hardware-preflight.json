@@ -1,0 +1,18 @@
+{
+  "image": "linux/amd64 sha256:6fd2ba87285954b7111a3514c675068cdaef906ebc851e73a173f15052233d2e",
+  "docker_daemon": "linux/aarch64 29.9.2",
+  "hardware_execution": "cross-architecture emulation",
+  "gpu_probe": {
+    "exit_code": 125,
+    "stdout": "",
+    "stderr": "docker: Error response from daemon: failed to discover GPU vendor from CDI: no known GPU vendor found\n\nRun 'docker run --help' for more information",
+    "t4_detected": false
+  },
+  "execution_host": {
+    "os": "Darwin",
+    "architecture": "arm64",
+    "release": "25.3.0"
+  },
+  "native_amd64": false,
+  "blocked": "Native AMD64 requires a Linux x86_64 host and x86_64 Docker daemon"
+}

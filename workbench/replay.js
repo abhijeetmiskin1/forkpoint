@@ -7,6 +7,7 @@ async function boot() {
     if (digest !== "__REPLAY_DIGEST__") throw new Error("The recording failed its integrity check.");
     const bundle = JSON.parse(raw);
     const entries = Object.entries(bundle.policies);
+    if (!entries.length) throw new Error("This recording contains no policy trials.");
     const policy = byId("policy");
     const scenario = byId("scenario");
     const timeline = byId("timeline");
@@ -17,6 +18,20 @@ async function boot() {
         if (text !== undefined) node.textContent = text;
         parent.append(node);
         return node;
+    }
+    function showBudget(parent, budget) {
+        const panel = add(parent, "details");
+        panel.open = true;
+        add(panel, "summary", "Evidence budget");
+        add(panel, "p", budget.actual_questions_asked + " questions asked · " +
+            budget.remaining_questions + " remaining before this decision");
+        add(panel, "p", budget.consecutive_no_progress_turns + " consecutive turns without new evidence");
+        if (budget.stopping_reason) add(panel, "p", "Stopping reason: " + budget.stopping_reason);
+        add(panel, "p", "Reserved coverage: " + JSON.stringify(budget.reserved_coverage_opportunities));
+        const outcomes = add(panel, "ul");
+        for (const [strategy, outcome] of budget.recent_strategy_outcomes || []) {
+            add(outcomes, "li", strategy + " · " + outcome);
+        }
     }
     function showTurn(turn, selected) {
         for (const button of timeline.querySelectorAll("button")) {
@@ -46,6 +61,7 @@ async function boot() {
                 add(detail, "pre", item.quote);
             }
         }
+        if (turn.decision?.evidence_budget) showBudget(detail, turn.decision.evidence_budget);
         if (turn.decision) {
             const panel = add(detail, "details");
             add(panel, "summary", "Strategy decision");
@@ -94,8 +110,11 @@ async function boot() {
         const version = bundle.revisions?.[name] || bundle.revision;
         byId("summary").textContent = info.isolated + "/" + info.targets + " target misconceptions isolated · " +
             info.observations + " concept observations / " + info.questions + " actual questions across " +
-            info.profiles + " profiles · Runtime " + version.slice(0, 7) +
+            info.profiles + " profiles · Runtime " + (version ? version.slice(0, 7) : "unrecorded") +
             (trial.fixture_revision ? " · Source " + trial.fixture_revision.slice(0, 7) : "");
+        if (Number.isFinite(info.median_preparation_seconds)) {
+            byId("summary").append(" · Median preparation " + (info.median_preparation_seconds * 1000).toFixed(1) + " ms");
+        }
         timeline.replaceChildren();
         detail.replaceChildren();
         showFrontier(trial);

@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import platform
 from pathlib import Path
 import subprocess
 import sys
@@ -87,6 +88,8 @@ def main():
     parser.add_argument("--image", required=True, help="locally built image, no pulls during evaluation")
     parser.add_argument("--platform", choices=("linux/amd64", "linux/arm64"), default="linux/amd64")
     parser.add_argument("--out", type=Path, required=True, help="new output directory")
+    parser.add_argument("--require-native-amd64", action="store_true",
+                        help="require a Linux x86_64 execution host and x86_64 Docker daemon")
     parser.add_argument("--require-t4", action="store_true", help="run the matrix with a detected T4")
     args = parser.parse_args()
     output = args.out.resolve()
@@ -110,6 +113,16 @@ def main():
     }
     command = [sys.executable, "-m", "benchmarks.official_matrix", "--kit", str(args.kit.resolve()),
                "--docker-image", args.image, "--out", str(output / "matrix")]
+    evidence["execution_host"] = {"os": platform.system(), "architecture": platform.machine(),
+                                  "release": platform.release()}
+    native_amd64 = (args.platform == "linux/amd64" and platform.system() == "Linux"
+                    and platform.machine() == "x86_64"
+                    and host.stdout.startswith(("linux/x86_64 ", "linux/amd64 ")))
+    evidence["native_amd64"] = native_amd64
+    if args.require_native_amd64 and not native_amd64:
+        evidence["blocked"] = "Native AMD64 requires a Linux x86_64 host and x86_64 Docker daemon"
+        (output / "deployment.json").write_text(json.dumps(evidence, indent=2) + "\n")
+        return 1
     if args.require_t4 and not t4:
         (output / "deployment.json").write_text(json.dumps(evidence, indent=2) + "\n")
         return 1

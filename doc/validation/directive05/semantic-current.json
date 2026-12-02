@@ -1,0 +1,518 @@
+{
+  "legacy_extractor": {
+    "counts": {
+      "matches_correct": 18,
+      "matches_unresolved": 2,
+      "differs_correct": 9
+    },
+    "groups": [
+      {
+        "concept": "branch result",
+        "cases": [
+          {
+            "answer": "Yes.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              true
+            ]
+          },
+          {
+            "answer": "The branch runs!",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              true
+            ]
+          },
+          {
+            "answer": "It runs.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              true
+            ]
+          },
+          {
+            "answer": "Yeah.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              true
+            ]
+          },
+          {
+            "answer": "Yes, the condition is met.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              true
+            ]
+          },
+          {
+            "answer": "The branch is taken because the threshold has been reached.",
+            "expected": "matches",
+            "classification": "unresolved",
+            "interpretations": []
+          },
+          {
+            "answer": "It doesn't run.",
+            "expected": "differs",
+            "classification": "differs",
+            "interpretations": [
+              false
+            ]
+          },
+          {
+            "answer": "False.",
+            "expected": "differs",
+            "classification": "differs",
+            "interpretations": [
+              false
+            ]
+          },
+          {
+            "answer": "The branch isn't taken.",
+            "expected": "differs",
+            "classification": "differs",
+            "interpretations": [
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "concept": "fallthrough policy",
+        "cases": [
+          {
+            "answer": "It keeps the current state.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "retain"
+            ]
+          },
+          {
+            "answer": "The state stays the same.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "retain"
+            ]
+          },
+          {
+            "answer": "The previous state.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "retain"
+            ]
+          },
+          {
+            "answer": "It hangs onto the old state.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "retain"
+            ]
+          },
+          {
+            "answer": "It preserves its earlier result when nothing matches.",
+            "expected": "matches",
+            "classification": "unresolved",
+            "interpretations": []
+          },
+          {
+            "answer": "It returns the initial state.",
+            "expected": "differs",
+            "classification": "differs",
+            "interpretations": [
+              "reset"
+            ]
+          },
+          {
+            "answer": "It resets to the initial state.",
+            "expected": "differs",
+            "classification": "differs",
+            "interpretations": [
+              "reset"
+            ]
+          }
+        ]
+      },
+      {
+        "concept": "guard policy",
+        "cases": [
+          {
+            "answer": "Current state.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "retain"
+            ]
+          },
+          {
+            "answer": "It uses the current state in the guards.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "retain"
+            ]
+          },
+          {
+            "answer": "It reads the previous state in the checks.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "retain"
+            ]
+          },
+          {
+            "answer": "It bases the check on the latest carried value.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "retain"
+            ]
+          },
+          {
+            "answer": "The initial state.",
+            "expected": "differs",
+            "classification": "differs",
+            "interpretations": [
+              "initial_guards"
+            ]
+          },
+          {
+            "answer": "It uses the initial state in the checks.",
+            "expected": "differs",
+            "classification": "differs",
+            "interpretations": [
+              "initial_guards"
+            ]
+          }
+        ]
+      },
+      {
+        "concept": "final state",
+        "cases": [
+          {
+            "answer": "relay",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "relay"
+            ]
+          },
+          {
+            "answer": "'relay'",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "relay"
+            ]
+          },
+          {
+            "answer": "It ends in relay.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "relay"
+            ]
+          },
+          {
+            "answer": "The next state is relay.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "relay"
+            ]
+          },
+          {
+            "answer": "After the earlier event, relay is still active.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "relay"
+            ]
+          },
+          {
+            "answer": "wire",
+            "expected": "differs",
+            "classification": "differs",
+            "interpretations": [
+              "wire"
+            ]
+          },
+          {
+            "answer": "It ends in wire.",
+            "expected": "differs",
+            "classification": "differs",
+            "interpretations": [
+              "wire"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "production_entry": {
+    "counts": {
+      "matches_correct": 19,
+      "differs_correct": 9,
+      "matches_unresolved": 1
+    },
+    "groups": [
+      {
+        "concept": "branch result",
+        "cases": [
+          {
+            "answer": "Yes.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              true
+            ]
+          },
+          {
+            "answer": "The branch runs!",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              true
+            ]
+          },
+          {
+            "answer": "It runs.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              true
+            ]
+          },
+          {
+            "answer": "Yeah.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              true
+            ]
+          },
+          {
+            "answer": "Yes, the condition is met.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              true
+            ]
+          },
+          {
+            "answer": "The branch is taken because the threshold has been reached.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              true
+            ]
+          },
+          {
+            "answer": "It doesn't run.",
+            "expected": "differs",
+            "classification": "differs",
+            "interpretations": [
+              false
+            ]
+          },
+          {
+            "answer": "False.",
+            "expected": "differs",
+            "classification": "differs",
+            "interpretations": [
+              false
+            ]
+          },
+          {
+            "answer": "The branch isn't taken.",
+            "expected": "differs",
+            "classification": "differs",
+            "interpretations": [
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "concept": "fallthrough policy",
+        "cases": [
+          {
+            "answer": "It keeps the current state.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "retain"
+            ]
+          },
+          {
+            "answer": "The state stays the same.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "retain"
+            ]
+          },
+          {
+            "answer": "The previous state.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "retain"
+            ]
+          },
+          {
+            "answer": "It hangs onto the old state.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "retain"
+            ]
+          },
+          {
+            "answer": "It preserves its earlier result when nothing matches.",
+            "expected": "matches",
+            "classification": "unresolved",
+            "interpretations": []
+          },
+          {
+            "answer": "It returns the initial state.",
+            "expected": "differs",
+            "classification": "differs",
+            "interpretations": [
+              "reset"
+            ]
+          },
+          {
+            "answer": "It resets to the initial state.",
+            "expected": "differs",
+            "classification": "differs",
+            "interpretations": [
+              "reset"
+            ]
+          }
+        ]
+      },
+      {
+        "concept": "guard policy",
+        "cases": [
+          {
+            "answer": "Current state.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "retain"
+            ]
+          },
+          {
+            "answer": "It uses the current state in the guards.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "retain"
+            ]
+          },
+          {
+            "answer": "It reads the previous state in the checks.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "retain"
+            ]
+          },
+          {
+            "answer": "It bases the check on the latest carried value.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "retain"
+            ]
+          },
+          {
+            "answer": "The initial state.",
+            "expected": "differs",
+            "classification": "differs",
+            "interpretations": [
+              "initial_guards"
+            ]
+          },
+          {
+            "answer": "It uses the initial state in the checks.",
+            "expected": "differs",
+            "classification": "differs",
+            "interpretations": [
+              "initial_guards"
+            ]
+          }
+        ]
+      },
+      {
+        "concept": "final state",
+        "cases": [
+          {
+            "answer": "relay",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "relay"
+            ]
+          },
+          {
+            "answer": "'relay'",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "relay"
+            ]
+          },
+          {
+            "answer": "It ends in relay.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "relay"
+            ]
+          },
+          {
+            "answer": "The next state is relay.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "relay"
+            ]
+          },
+          {
+            "answer": "After the earlier event, relay is still active.",
+            "expected": "matches",
+            "classification": "matches",
+            "interpretations": [
+              "relay"
+            ]
+          },
+          {
+            "answer": "wire",
+            "expected": "differs",
+            "classification": "differs",
+            "interpretations": [
+              "wire"
+            ]
+          },
+          {
+            "answer": "It ends in wire.",
+            "expected": "differs",
+            "classification": "differs",
+            "interpretations": [
+              "wire"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

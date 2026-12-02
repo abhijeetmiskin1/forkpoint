@@ -1,0 +1,2213 @@
+{
+  "runtime": "3600b1800ffac70fa9dd11f7dfa7e7fa1b165393",
+  "profiles": 17,
+  "budget": 4,
+  "policies": {
+    "live": {
+      "same_profile_order": true,
+      "opener_equal": 17,
+      "reported": {
+        "profiles": 17,
+        "questions": 68,
+        "observations": 12,
+        "isolated": 5,
+        "targets": 5
+      },
+      "stages": {
+        "policy": 14,
+        "sequence": 19,
+        "contrast": 8,
+        "contribution": 12,
+        "counterfactual": 5,
+        "discussion": 10
+      },
+      "novelty": {
+        "outside transition metric": 41,
+        "new scoped transition evidence": 12,
+        "repeated transition evidence": 11,
+        "unresolved transition": 4
+      },
+      "turns": [
+        {
+          "family": "equipment_service",
+          "profile": "knowledgeable",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "knowledgeable",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "grant_access.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "knowledgeable",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "knowledgeable",
+          "turn": 4,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific reset misconception",
+          "turn": 1,
+          "stage": "policy",
+          "status": "contradicted",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific reset misconception",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "contradicted",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific reset misconception",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "grant_access.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific reset misconception",
+          "turn": 4,
+          "stage": "contrast",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "grant_access.py",
+            4,
+            9
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "grant_access.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "contradicted",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 4,
+          "stage": "contrast",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "ambiguous",
+          "turn": 1,
+          "stage": "policy",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "ambiguous",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "ambiguous",
+          "turn": 3,
+          "stage": "contribution",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "ambiguous",
+          "turn": 4,
+          "stage": "counterfactual",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "partial contribution",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "partial contribution",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "equipment_service",
+            "grant_access.py",
+            4,
+            9
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "partial contribution",
+          "turn": 3,
+          "stage": "contribution",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "partial contribution",
+          "turn": 4,
+          "stage": "counterfactual",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "knowledgeable",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "knowledgeable",
+          "turn": 2,
+          "stage": "contrast",
+          "status": "verified",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "knowledgeable",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "knowledgeable",
+          "turn": 4,
+          "stage": "contribution",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "specific reset misconception",
+          "turn": 1,
+          "stage": "policy",
+          "status": "contradicted",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "specific reset misconception",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "contradicted",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "specific reset misconception",
+          "turn": 3,
+          "stage": "contrast",
+          "status": "verified",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "specific reset misconception",
+          "turn": 4,
+          "stage": "contribution",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "ambiguous",
+          "turn": 1,
+          "stage": "policy",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "ambiguous",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "ambiguous",
+          "turn": 3,
+          "stage": "contribution",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "ambiguous",
+          "turn": 4,
+          "stage": "counterfactual",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "partial contribution",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "partial contribution",
+          "turn": 2,
+          "stage": "contrast",
+          "status": "verified",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "partial contribution",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "partial contribution",
+          "turn": 4,
+          "stage": "contribution",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "knowledgeable",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "knowledgeable",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "knowledgeable",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "knowledgeable",
+          "turn": 4,
+          "stage": "contrast",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific reset misconception",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific reset misconception",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "contradicted",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific reset misconception",
+          "turn": 3,
+          "stage": "contrast",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific reset misconception",
+          "turn": 4,
+          "stage": "contribution",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "contradicted",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 4,
+          "stage": "contrast",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "ambiguous",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "ambiguous",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "ambiguous",
+          "turn": 3,
+          "stage": "contribution",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "ambiguous",
+          "turn": 4,
+          "stage": "counterfactual",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "partial contribution",
+          "turn": 1,
+          "stage": "policy",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "partial contribution",
+          "turn": 2,
+          "stage": "contribution",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "partial contribution",
+          "turn": 3,
+          "stage": "counterfactual",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "partial contribution",
+          "turn": 4,
+          "stage": "discussion",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "retention_service",
+          "profile": "knowledgeable",
+          "turn": 1,
+          "stage": "discussion",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "retention_service",
+          "profile": "knowledgeable",
+          "turn": 2,
+          "stage": "contribution",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "retention_service",
+          "profile": "knowledgeable",
+          "turn": 3,
+          "stage": "discussion",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "retention_service",
+          "profile": "knowledgeable",
+          "turn": 4,
+          "stage": "discussion",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "retention_service",
+          "profile": "ambiguous",
+          "turn": 1,
+          "stage": "discussion",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "retention_service",
+          "profile": "ambiguous",
+          "turn": 2,
+          "stage": "contribution",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "retention_service",
+          "profile": "ambiguous",
+          "turn": 3,
+          "stage": "discussion",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "retention_service",
+          "profile": "ambiguous",
+          "turn": 4,
+          "stage": "discussion",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "retention_service",
+          "profile": "partial contribution",
+          "turn": 1,
+          "stage": "discussion",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "retention_service",
+          "profile": "partial contribution",
+          "turn": 2,
+          "stage": "contribution",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "retention_service",
+          "profile": "partial contribution",
+          "turn": 3,
+          "stage": "discussion",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "retention_service",
+          "profile": "partial contribution",
+          "turn": 4,
+          "stage": "discussion",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        }
+      ]
+    },
+    "fixed-coverage": {
+      "same_profile_order": true,
+      "opener_equal": 17,
+      "reported": {
+        "profiles": 17,
+        "questions": 55,
+        "observations": 17,
+        "isolated": 5,
+        "targets": 5
+      },
+      "stages": {
+        "policy": 14,
+        "sequence": 34,
+        "contrast": 4,
+        "discussion": 3
+      },
+      "novelty": {
+        "outside transition metric": 17,
+        "new scoped transition evidence": 17,
+        "repeated transition evidence": 11,
+        "unresolved transition": 10
+      },
+      "turns": [
+        {
+          "family": "equipment_service",
+          "profile": "knowledgeable",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "knowledgeable",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "knowledgeable",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "grant_access.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "knowledgeable",
+          "turn": 4,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific reset misconception",
+          "turn": 1,
+          "stage": "policy",
+          "status": "contradicted",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific reset misconception",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "contradicted",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific reset misconception",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "grant_access.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific reset misconception",
+          "turn": 4,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "grant_access.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 4,
+          "stage": "sequence",
+          "status": "contradicted",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "ambiguous",
+          "turn": 1,
+          "stage": "policy",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "ambiguous",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "ambiguous",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "equipment_service",
+            "grant_access.py",
+            4,
+            9
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "ambiguous",
+          "turn": 4,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "partial contribution",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "partial contribution",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "partial contribution",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "equipment_service",
+            "grant_access.py",
+            4,
+            9
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "partial contribution",
+          "turn": 4,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "knowledgeable",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "knowledgeable",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "knowledgeable",
+          "turn": 3,
+          "stage": "contrast",
+          "status": "verified",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "specific reset misconception",
+          "turn": 1,
+          "stage": "policy",
+          "status": "contradicted",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "specific reset misconception",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "contradicted",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "specific reset misconception",
+          "turn": 3,
+          "stage": "contrast",
+          "status": "verified",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "ambiguous",
+          "turn": 1,
+          "stage": "policy",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "ambiguous",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "ambiguous",
+          "turn": 3,
+          "stage": "contrast",
+          "status": "unclear",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "partial contribution",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "partial contribution",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "partial contribution",
+          "turn": 3,
+          "stage": "contrast",
+          "status": "verified",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "knowledgeable",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "knowledgeable",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "hold_window.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "knowledgeable",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "knowledgeable",
+          "turn": 4,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific reset misconception",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific reset misconception",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "hold_window.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific reset misconception",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "contradicted",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific reset misconception",
+          "turn": 4,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "hold_window.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 4,
+          "stage": "sequence",
+          "status": "contradicted",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "ambiguous",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "ambiguous",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "reservation_service",
+            "hold_window.py",
+            4,
+            9
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "ambiguous",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "ambiguous",
+          "turn": 4,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "partial contribution",
+          "turn": 1,
+          "stage": "policy",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "partial contribution",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "reservation_service",
+            "hold_window.py",
+            4,
+            9
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "partial contribution",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "partial contribution",
+          "turn": 4,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "retention_service",
+          "profile": "knowledgeable",
+          "turn": 1,
+          "stage": "discussion",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "retention_service",
+          "profile": "ambiguous",
+          "turn": 1,
+          "stage": "discussion",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "retention_service",
+          "profile": "partial contribution",
+          "turn": 1,
+          "stage": "discussion",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        }
+      ]
+    },
+    "fixed-opener": {
+      "same_profile_order": true,
+      "opener_equal": 17,
+      "reported": {
+        "profiles": 17,
+        "questions": 55,
+        "observations": 17,
+        "isolated": 5,
+        "targets": 5
+      },
+      "stages": {
+        "policy": 14,
+        "sequence": 34,
+        "contrast": 4,
+        "discussion": 3
+      },
+      "novelty": {
+        "outside transition metric": 17,
+        "new scoped transition evidence": 17,
+        "repeated transition evidence": 11,
+        "unresolved transition": 10
+      },
+      "turns": [
+        {
+          "family": "equipment_service",
+          "profile": "knowledgeable",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "knowledgeable",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "knowledgeable",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "grant_access.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "knowledgeable",
+          "turn": 4,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific reset misconception",
+          "turn": 1,
+          "stage": "policy",
+          "status": "contradicted",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific reset misconception",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "contradicted",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific reset misconception",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "grant_access.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific reset misconception",
+          "turn": 4,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "grant_access.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 4,
+          "stage": "sequence",
+          "status": "contradicted",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "ambiguous",
+          "turn": 1,
+          "stage": "policy",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "ambiguous",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "ambiguous",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "equipment_service",
+            "grant_access.py",
+            4,
+            9
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "ambiguous",
+          "turn": 4,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "partial contribution",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "partial contribution",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "partial contribution",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "equipment_service",
+            "grant_access.py",
+            4,
+            9
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "equipment_service",
+          "profile": "partial contribution",
+          "turn": 4,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "equipment_service",
+            "assign_equipment.py",
+            4,
+            11
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "knowledgeable",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "knowledgeable",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "knowledgeable",
+          "turn": 3,
+          "stage": "contrast",
+          "status": "verified",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "specific reset misconception",
+          "turn": 1,
+          "stage": "policy",
+          "status": "contradicted",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "specific reset misconception",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "contradicted",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "specific reset misconception",
+          "turn": 3,
+          "stage": "contrast",
+          "status": "verified",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "ambiguous",
+          "turn": 1,
+          "stage": "policy",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "ambiguous",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "ambiguous",
+          "turn": 3,
+          "stage": "contrast",
+          "status": "unclear",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "partial contribution",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "partial contribution",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "deployment_controller",
+          "profile": "partial contribution",
+          "turn": 3,
+          "stage": "contrast",
+          "status": "verified",
+          "source_group": [
+            "deployment_controller",
+            "rollout_phase.py",
+            4,
+            9
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "knowledgeable",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "knowledgeable",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "hold_window.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "knowledgeable",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "knowledgeable",
+          "turn": 4,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific reset misconception",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific reset misconception",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "hold_window.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific reset misconception",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "contradicted",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific reset misconception",
+          "turn": 4,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "hold_window.py",
+            4,
+            9
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "specific initial-guard misconception",
+          "turn": 4,
+          "stage": "sequence",
+          "status": "contradicted",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "ambiguous",
+          "turn": 1,
+          "stage": "policy",
+          "status": "verified",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "ambiguous",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "reservation_service",
+            "hold_window.py",
+            4,
+            9
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "ambiguous",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "ambiguous",
+          "turn": 4,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "partial contribution",
+          "turn": 1,
+          "stage": "policy",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "partial contribution",
+          "turn": 2,
+          "stage": "sequence",
+          "status": "unclear",
+          "source_group": [
+            "reservation_service",
+            "hold_window.py",
+            4,
+            9
+          ],
+          "category": "unresolved transition"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "partial contribution",
+          "turn": 3,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "new scoped transition evidence"
+        },
+        {
+          "family": "reservation_service",
+          "profile": "partial contribution",
+          "turn": 4,
+          "stage": "sequence",
+          "status": "verified",
+          "source_group": [
+            "reservation_service",
+            "reservation_fence.py",
+            4,
+            13
+          ],
+          "category": "repeated transition evidence"
+        },
+        {
+          "family": "retention_service",
+          "profile": "knowledgeable",
+          "turn": 1,
+          "stage": "discussion",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "retention_service",
+          "profile": "ambiguous",
+          "turn": 1,
+          "stage": "discussion",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        },
+        {
+          "family": "retention_service",
+          "profile": "partial contribution",
+          "turn": 1,
+          "stage": "discussion",
+          "status": "unclear",
+          "source_group": null,
+          "category": "outside transition metric"
+        }
+      ]
+    }
+  },
+  "question_delta": {
+    "new scoped transition evidence": -5,
+    "outside transition metric": 24,
+    "repeated transition evidence": 0,
+    "unresolved transition": -6
+  },
+  "limitations": [
+    "Reconstructed independence identity uses repo and primary source span in these fixtures.",
+    "Stages outside the transition metric are not inherently unproductive.",
+    "Counterfactual and contribution answers are absent from this synthetic respondent.",
+    "The artifact does not time experiment generation comparably across both policies."
+  ]
+}

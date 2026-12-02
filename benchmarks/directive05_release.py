@@ -50,7 +50,7 @@ def freeze(image, kit, policy_files, *, archive=None):
         "untrusted_source_execution": "disabled",
     }
     if archive:
-        with archive.open("xb") as target, gzip.GzipFile(fileobj=target, filename="", mtime=0) as compressed:
+        with archive.open("xb") as target, gzip.GzipFile(fileobj=target, filename="", mode="wb", mtime=0) as compressed:
             with subprocess.Popen(["docker", "image", "save", image], stdout=subprocess.PIPE) as process:
                 shutil.copyfileobj(process.stdout, compressed)
                 if process.wait():

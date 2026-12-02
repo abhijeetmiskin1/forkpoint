@@ -17,7 +17,7 @@ from time import perf_counter
 from .directive03_cases import DEVELOPMENT, GUARDS, REFERENCE, RESET, VALIDATION
 
 
-POLICIES = ("B0", "B2", "B3", "B4", "P1", "P2", "P2-no-updates")
+POLICIES = ("B0", "B2", "B3", "B4", "B4-target", "P1", "P2", "P2-no-updates")
 BUDGETS = (2, 4, 10)
 DEPTH = 6
 NO_VALUE = object()
@@ -191,7 +191,7 @@ def _unique_bank(bank):
     return tuple(unique.values())
 
 
-def optimize_static(bank, slots, opening):
+def optimize_static(bank, slots, opening, *, target_first=False):
     """Exact nonadaptive prefix optimization using common bank labels without seeing answers."""
     candidates = _unique_bank(bank)
     length = min(slots, len(candidates))
@@ -205,7 +205,7 @@ def optimize_static(bank, slots, opening):
     @lru_cache(maxsize=None)
     def best(mask, left):
         if left == 0:
-            return (0, 0, 0), (), ()
+            return 0, (0, 0, 0), (), ()
         covered_pairs = frozenset(pair for index, probe in enumerate(candidates) if mask & (1 << index)
                                   for pair in probe.pairs)
         covered_atoms = {probe.atom.function for index, probe in enumerate(candidates) if mask & (1 << index)}
@@ -216,15 +216,16 @@ def optimize_static(bank, slots, opening):
             new_pairs = probe.pairs - covered_pairs
             novel = int(probe.atom.function not in covered_atoms)
             local = (-len(new_pairs), -novel, len(probe.events))
-            aggregate, suffix, order = best(mask | (1 << index), left - 1)
+            _, aggregate, suffix, order = best(mask | (1 << index), left - 1)
             aggregate = tuple(a + b for a, b in zip(aggregate, local))
             prefix = (-int(opening_pair in new_pairs), *local, probe.cost)
-            choice = (aggregate, (prefix,) + suffix, (index,) + order)
+            first = prefix[0] if target_first and mask == 0 else 0
+            choice = (first, aggregate, (prefix,) + suffix, (index,) + order)
             if rank is None or choice < rank:
                 rank = choice
         return rank
 
-    return tuple(candidates[index] for index in best(0, length)[2])
+    return tuple(candidates[index] for index in best(0, length)[3])
 
 
 def pick(policy, remaining, opening, claim, bank, seen, observed_atoms, frontier, metadata, previous, static):
@@ -239,7 +240,7 @@ def pick(policy, remaining, opening, claim, bank, seen, observed_atoms, frontier
     if policy == "B3":
         best = min(available, key=lambda probe: (probe.kind != "sequence", *probe.cost))
         return best, "shortest fixed witness order"
-    if policy == "B4":
+    if policy in {"B4", "B4-target"}:
         return next((probe for probe in static if probe.identity not in seen), None), "optimized static prefix"
     if policy == "B2":
         best = min(available, key=lambda probe: (probe.atom.function in observed_atoms, not probe.pairs,
@@ -281,7 +282,8 @@ def run_trial(family, opening, profile, policy, budget, bank, Frontier, Metadata
     if claim and policy == "P2":
         frontier.observe_policy(opening.witness, claim.interpretations, answer=opinion,
                                 quote=claim.quote, turn=1)
-    static = optimize_static(bank, budget - 1, opening) if policy == "B4" else ()
+    static = (optimize_static(bank, budget - 1, opening, target_first=policy == "B4-target")
+              if policy in {"B4", "B4-target"} else ())
     observed_atoms = set()
     pairs = set()
     matching_concepts = set()
@@ -381,7 +383,7 @@ def paired(results):
         subset = {(row["family"], row["opener"], row["profile"], row["policy"]): row for row in results
                    if row["budget"] == budget and row["has_target_misconception"]}
         ids = sorted({(family, opener, profile) for family, opener, profile, _ in subset})
-        for control in ("B2", "B3", "B4", "P1", "P2-no-updates"):
+        for control in ("B2", "B3", "B4", "B4-target", "P1", "P2-no-updates"):
             count = Counter()
             cases = []
             for family, opener, profile in ids:
@@ -449,6 +451,7 @@ def evaluate(families, engine=None):
             "limitations": [
                 "The shared first policy question is counted. Cases are stratified by each source-derived opener before any answer is generated, so this does not evaluate opening-question selection.",
                 "B0 uses independently replayed source-order singleton probes. B3 fixes shortest available witnesses. B4 exactly optimizes static pair and concept coverage, prioritizing earlier opening-pair coverage among equally good static sets.",
+                "B4-target makes first-question discrimination of the shared opener the primary objective. It never reads answers and protects against a weak fixed ordering.",
                 "P1 replays the Directive 02 scoped follow-up rule in this reduced bank. This selector experiment is separate from live harness quality.",
                 "P2 calls the real Frontier. P2-no-updates disables candidate observation updates but uses the same selector and budget.",
                 "An isolated misconception means the exact response distinguishes the misconception from the reference. It does not show that the responder then corrected it.",

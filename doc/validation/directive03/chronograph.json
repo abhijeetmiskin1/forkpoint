@@ -1,0 +1,279 @@
+{
+  "retry": {
+    "status": "analyzed",
+    "reason": "Findings apply to the reported domains and revisions.",
+    "path": "transition.py",
+    "limits": {
+      "max_depth": 4,
+      "max_pairs": 64,
+      "max_steps": 1024
+    },
+    "previous_revision": "0a349c39a872be87f9883ea467dcce00353512b0",
+    "current_revision": "59db6bd1ef11873e26b987f51a759ca073aba8f1",
+    "findings": [
+      {
+        "function": "retry",
+        "status": "changed",
+        "reason": "This is the shortest validated difference within the reported alphabet and depth.",
+        "previous": {
+          "repo": "retry",
+          "revision": "0a349c39a872be87f9883ea467dcce00353512b0",
+          "path": "transition.py",
+          "spans": [
+            [
+              4,
+              7
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        "current": {
+          "repo": "retry",
+          "revision": "59db6bd1ef11873e26b987f51a759ca073aba8f1",
+          "path": "transition.py",
+          "spans": [
+            [
+              4,
+              7
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        "initial": "retrying",
+        "alphabet": [
+          0,
+          2,
+          3,
+          4,
+          8
+        ],
+        "domain": "Intersection of the two declared event alphabets",
+        "events": [
+          3
+        ],
+        "previous_trace": [
+          "retrying"
+        ],
+        "current_trace": [
+          "stopped"
+        ],
+        "visited_pairs": 1,
+        "evaluated_steps": 3,
+        "oracle_method": "restricted_python_source_replay"
+      }
+    ]
+  },
+  "lock": {
+    "status": "analyzed",
+    "reason": "Findings apply to the reported domains and revisions.",
+    "path": "transition.py",
+    "limits": {
+      "max_depth": 4,
+      "max_pairs": 64,
+      "max_steps": 1024
+    },
+    "previous_revision": "44bdd264081c357cbf5bd486b2a9108613964e49",
+    "current_revision": "149c0e93cb589ea3fb529bde0f2d73ce3eae3c03",
+    "findings": [
+      {
+        "function": "lock",
+        "status": "changed",
+        "reason": "This is the shortest validated difference within the reported alphabet and depth.",
+        "previous": {
+          "repo": "lock",
+          "revision": "44bdd264081c357cbf5bd486b2a9108613964e49",
+          "path": "transition.py",
+          "spans": [
+            [
+              4,
+              11
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        "current": {
+          "repo": "lock",
+          "revision": "149c0e93cb589ea3fb529bde0f2d73ce3eae3c03",
+          "path": "transition.py",
+          "spans": [
+            [
+              4,
+              11
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        "initial": "locked",
+        "alphabet": [
+          "authorize",
+          "close",
+          "open"
+        ],
+        "domain": "Intersection of the two declared event alphabets",
+        "events": [
+          "authorize",
+          "open"
+        ],
+        "previous_trace": [
+          "authorized",
+          "open"
+        ],
+        "current_trace": [
+          "authorized",
+          "locked"
+        ],
+        "visited_pairs": 2,
+        "evaluated_steps": 6,
+        "oracle_method": "restricted_python_source_replay"
+      }
+    ]
+  },
+  "equivalent": {
+    "status": "analyzed",
+    "reason": "Findings apply to the reported domains and revisions.",
+    "path": "transition.py",
+    "limits": {
+      "max_depth": 4,
+      "max_pairs": 64,
+      "max_steps": 1024
+    },
+    "previous_revision": "0a349c39a872be87f9883ea467dcce00353512b0",
+    "current_revision": "1921e6cd705431fecc202e213b59dc961997412b",
+    "findings": [
+      {
+        "function": "retry",
+        "status": "equivalent_in_bounds",
+        "reason": "All explored traces agreed inside the reported alphabet and depth.",
+        "previous": {
+          "repo": "equivalent",
+          "revision": "0a349c39a872be87f9883ea467dcce00353512b0",
+          "path": "transition.py",
+          "spans": [
+            [
+              4,
+              7
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        "current": {
+          "repo": "equivalent",
+          "revision": "1921e6cd705431fecc202e213b59dc961997412b",
+          "path": "transition.py",
+          "spans": [
+            [
+              4,
+              7
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        "initial": "retrying",
+        "alphabet": [
+          0,
+          2,
+          3,
+          4,
+          8
+        ],
+        "domain": "Intersection of the two declared event alphabets",
+        "events": [],
+        "previous_trace": [],
+        "current_trace": [],
+        "visited_pairs": 2,
+        "evaluated_steps": 10,
+        "oracle_method": "restricted_python_source_replay"
+      }
+    ]
+  },
+  "unsupported": {
+    "status": "analyzed",
+    "reason": "Findings apply to the reported domains and revisions.",
+    "path": "transition.py",
+    "limits": {
+      "max_depth": 4,
+      "max_pairs": 64,
+      "max_steps": 1024
+    },
+    "previous_revision": "0a349c39a872be87f9883ea467dcce00353512b0",
+    "current_revision": "f579c5ca607b152ce8a2dedfee440b4979aa894a",
+    "findings": [
+      {
+        "function": "retry",
+        "status": "unsupported",
+        "reason": "The named transition must be supported in both revisions.",
+        "previous": {
+          "repo": "unsupported",
+          "revision": "0a349c39a872be87f9883ea467dcce00353512b0",
+          "path": "transition.py",
+          "spans": [
+            [
+              4,
+              7
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        "current": null,
+        "initial": null,
+        "alphabet": [],
+        "domain": "",
+        "events": [],
+        "previous_trace": [],
+        "current_trace": [],
+        "visited_pairs": 0,
+        "evaluated_steps": 0,
+        "oracle_method": null
+      }
+    ]
+  }
+}

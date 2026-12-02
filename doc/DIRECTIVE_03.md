@@ -6,7 +6,7 @@ The new frontier maintains alternative explanations across actual answers, score
 
 ## Source and concurrent work
 
-The clean starting revision was `c8deb7a2602d4c1c029bc4f361f7c56934cd1756`. All 32 baseline tests passed. The candidate runtime, scoring policy and selector were frozen at `31c86cbb364144eed7a3d3d5c70e26c5a3ad5324` with tree `3bac0dc470cf254cf810418f8c53ad77c7df2fd6` at 08:40:52. The independent sealed fixture author committed the source and labels at 08:41:42, before executing the sealed run against that exact runtime. Changes after the freeze add benchmarks, a focused fairness test, and engineering evidence. The official harness, schemas and personal submission documents were untouched.
+The clean starting revision was `c8deb7a2602d4c1c029bc4f361f7c56934cd1756`. All 32 baseline tests passed. The candidate runtime, scoring policy and selector were frozen at `31c86cbb364144eed7a3d3d5c70e26c5a3ad5324` with tree `3bac0dc470cf254cf810418f8c53ad77c7df2fd6` at 08:40:52. The independent sealed fixture author committed the source and labels at 08:41:42, before executing the sealed run against that exact runtime. The final runtime revision `ae32740` adds a standalone history utility and extracts the existing committed-source lookup into a shared helper. Selection, answer extraction and scoring stayed frozen. Other changes add benchmarks, a focused fairness test, and engineering evidence. The official harness, schemas and personal submission documents were untouched.
 
 Three workers initially ran on independent worktrees under `/tmp/forkpoint-directive03.nKUu0Zx5/`. The original sessions ended before producing commits. The frontier worker reported a usage limit. The lead reviewed and retained its draft, whose last modification was 00:47:14. The resumed workers used their existing semantic and evaluation worktrees while the lead integrated the frontier in `main`.
 
@@ -16,6 +16,7 @@ Three workers initially ran on independent worktrees under `/tmp/forkpoint-direc
 | Semantic adapters and counterfactuals | `/root/semantics03` started 00:44:57. `/root/resume_semantics03` committed at 08:37:50 and 08:38:27. | `directive03/semantics`, language and counterfactual modules and tests. Worker commits `7bee7df`, `1a95c08` integrated as `ed07680`, `183a78c`. Worker tested the integrated adaptation path independently. |
 | Independent evaluation | `/root/evaluation03`, prior session. `/root/resume_eval03` had a surviving artifact at 08:36:13, sealed fixtures at 08:41:42 and final live results at 08:42:02. | `directive03/evaluation`, independently specified tables, policies and replay. Worker commits `2cc452a`, `76c3bfe`, `89b9230`, `1d4a254`, `bffbf83` integrated as `2b38553`, `643244e`, `f155005`, `a1a443f`, `8da2a1d`. |
 | Offline model | `/root/local_eval03`, 08:37:25–08:38:07 for the primary run | Isolated temporary directory and single inference lease. Verified the artifact, ran two sweeps, captured failure examples, and stopped its server. The production image gained no model. |
+| Chronograph | `/root/resume_semantics03`, separate follow-up committed at 08:50:44 | `directive03/history`. Worker commit `b14ddd5` integrated as `ae32740`. Lead reproduced the history traces and checked the shared loader against both frozen official matrices. |
 
 The resumed semantic, evaluation and model work overlapped during the 08:37–08:38 window. The independent evaluator checked the frozen runtime and confirmed the live comparison and qualification limits. The semantic reviewer independently checked live threshold grading, unrelated overrides and lexical rejections, then identified two issues. The final runtime requires resolved source and the current exact answer before updating a frontier. Its adaptation prompt states the initial state, event alphabet and replay depth.
 
@@ -28,6 +29,7 @@ The resumed semantic, evaluation and model work overlapped during the 08:37–08
 | Answer intelligence | The parser independently resolves a reported outcome and a supported guard explanation. It handles some paraphrases, mixed true and false reasoning, integer expressions, and bounded ambiguity. Conditional answers with unverified assumptions abstain. Free-form temporal and causal reasoning remain partial. |
 | Cross-language capabilities | Tier 2 local guards and comparison returns in JavaScript, TypeScript, Java and C under explicit primitive integer assumptions. JavaScript coercion, unsupported C integer behavior and ambiguous lexical fragments abstain. Only Python has Tier 3 finite-state witnesses. Of 158 safely indexed official source files, one additional local guard matched, in Java. |
 | Counterfactuals | Four independently checked families cover threshold shifts, duplicate events, event reordering and changed initial state. Pure Python source replay verifies alternatives over the declared finite domain and can expose a shortest counterexample. |
+| Chronograph | Standalone experimental comparison of `main` and its first parent. It checks same-path, same-function Python transitions with a shared typed initial state and finite event domain. Every observed difference has a separate source replay and revision-specific citations. |
 | Assessment and contribution | An exact named contribution can be linked to committed code while attribution stays unresolved. A correct changed behavior followed by a different valid comparator supports scoped level 4 adaptation. Broader level 3 rationale, multi-module contribution attribution and broader job-fit coverage remain open. |
 | Outside the release | More general language semantics, a validated local-model gateway, live lookahead, interface work and T4 certification remain pending. |
 
@@ -36,6 +38,8 @@ In the official Campus Eats case, Forkpoint asked whether the Java guard on `Wal
 The counterfactual relay fixture raised a threshold from `signal >= 7` to `signal >= 8`. The candidate predicted `wire` and proposed `signal > 7`. The independent oracle confirmed agreement from the declared start across bounded event sequences and the interview assigned scoped level 4. Retaining the original condition `signal >= 7` produced the one-event counterexample `[7]`, with `wire` under the requirement and `relay` under the proposal. The interviewer asked the candidate about that scenario. Both scripted interviews passed the official harness. [Counterfactual traces](validation/directive03/harness-counterfactual.json)
 
 In the live equipment-service fixture, a candidate claiming retention removed the reset rival from the active interpretations for that exact policy question. The frontier retained the unresolved initial-state-guard model. The interviewer then isolated `audit`. A candidate claiming a reset kept all three models active, added candidate provenance for the reset rival, and received the discriminating sequence `checkout, audit` next. [Live frontier and selection records](validation/directive03/live-directive03.json)
+
+Chronograph found a retry boundary change on the single event `3`, with `retrying` before and `stopped` after. A separate access-lock history required `authorize, open`, which yielded `authorized → open` before and `authorized → locked` after. A guard rewrite agreed on the explored domain, and an external-call revision abstained. The tool compares committed source even when the working copy differs. It records no inferred developer motivation or authorship. [Chronograph traces](validation/directive03/chronograph.json)
 
 ## Independent comparative evaluation
 
@@ -77,7 +81,7 @@ Startup to readiness took 1.872 s, and the first measured request took 0.918 s. 
 
 ## Official validation and resources
 
-All six official candidates passed both interview modes on macOS and offline Linux ARM64 Docker. Each platform matrix covered 36 actual questions and 644 evidence-reference occurrences with zero warnings, validation failures or timeouts. Replay was identical and reversing ranking inputs preserved the result on both platforms. Four additional controlled stateful interviews passed. Two Java and two counterfactual scripts passed on the unchanged harness. The test suite has 50 passing tests, including the post-freeze name and school substitution test. Independent acceptance of the original frozen archive covered its 49 tests. [Native results](validation/directive03/harness-native.json) · [Docker results](validation/directive03/harness-docker-arm64.json) · [Stateful harness results](validation/directive03/harness-synthetic.json)
+All six official candidates passed both interview modes on macOS and offline Linux ARM64 Docker. Each frozen platform matrix covered 36 actual questions and 644 evidence-reference occurrences with zero warnings, validation failures or timeouts. Replay was identical and reversing ranking inputs preserved the result on both platforms. Four additional controlled stateful interviews passed. Two Java and two counterfactual scripts passed on the unchanged harness. The final test suite has 55 passing tests, including the name and school substitution test and five history tests. Independent acceptance of the original frozen archive covered its 49 tests. The post-history matrices reproduced all 336 interview replies and both ranking orders exactly. [Native results](validation/directive03/harness-native.json) · [Docker results](validation/directive03/harness-docker-arm64.json) · [Stateful harness results](validation/directive03/harness-synthetic.json) · [Final release regression](validation/directive03/chronograph-harness-regression.json)
 
 | Metric | macOS ARM64 | Linux ARM64 Docker |
 | --- | ---: | ---: |
@@ -86,7 +90,7 @@ All six official candidates passed both interview modes on macOS and offline Lin
 | Six-report ranking | 46.4 ms | 228.5 ms |
 | Python process peak RSS on a 14-call replay | 23.1 MiB | 23.4 MiB |
 
-Docker disabled networking and used a read-only data mount. RSS measures the sampled Python process, with separate child observations where available. The runtime stayed within official limits on the two tested platforms. No authorized NVIDIA T4 was available and no T4 latency or VRAM result was recorded. [Memory observations](validation/directive03/memory.json)
+The table reports measurements at the frozen revision. Docker disabled networking and used a read-only data mount. RSS measures the sampled Python process, with separate child observations where available. The runtime stayed within official limits on the two tested platforms. No authorized NVIDIA T4 was available and no T4 latency or VRAM result was recorded. [Memory observations](validation/directive03/memory.json)
 
 ## Reproduce
 
@@ -109,6 +113,9 @@ python3.11 -m benchmarks.directive03 --engine runs/directive03-frozen --sealed -
 python3.11 -m benchmarks.directive03_live --engine runs/directive03-frozen --budget 4 --out runs/directive03-live.json
 python3.11 -m benchmarks.directive03_live --engine runs/directive02-runtime --budget 4 --out runs/directive02-live.json
 python3.11 -m benchmarks.directive03_lookahead --out runs/directive03-lookahead.json
+python3.11 -m unittest discover -s tests -p test_chronograph.py -v
+python3.11 -m forkpoint.chronograph /absolute/path/to/repo src/transition.py \
+  --authorized-root /absolute/path/to/authorized-root
 ```
 
 On an authorized NVIDIA machine the official matrix runner accepts `--docker-image forkpoint:directive03 --gpus-all`. The model diagnostic uses `python3.11 -m benchmarks.local_model_probe --port PORT` with the checksum-verified artifact already loaded by an offline local server. The next competitive comparison would need a newly sealed family and a test of whether shifting verified-behavior follow-ups toward uncovered atoms improves live breadth while preserving assessment quality.

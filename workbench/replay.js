@@ -27,7 +27,13 @@ async function boot() {
             budget.remaining_questions + " remaining before this decision");
         add(panel, "p", budget.consecutive_no_progress_turns + " consecutive turns without new evidence");
         if (budget.stopping_reason) add(panel, "p", "Stopping reason: " + budget.stopping_reason);
-        add(panel, "p", "Reserved coverage: " + JSON.stringify(budget.reserved_coverage_opportunities));
+        for (const [label, entries] of [
+            ["Covered concepts", budget.covered_concepts],
+            ["Unresolved obligations", budget.unresolved_material_obligations],
+            ["Reserved coverage", budget.reserved_coverage_opportunities],
+        ]) {
+            add(panel, "p", label + ": " + (entries?.length ? entries.join(", ") : "none recorded"));
+        }
         const outcomes = add(panel, "ul");
         for (const [strategy, outcome] of budget.recent_strategy_outcomes || []) {
             add(outcomes, "li", strategy + " · " + outcome);

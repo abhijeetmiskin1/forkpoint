@@ -19,14 +19,19 @@ def read_recording(recording):
     return payload
 
 
-def export(recording, destination, *, demonstration=None, comparisons=()):
+def export(recording, destination, *, demonstration=None, comparisons=(), budgets=()):
     policies = {}
     revisions = {}
     metrics = {}
-    for source in (recording, *comparisons, *((demonstration,) if demonstration else ())):
+    sources = [recording, *comparisons]
+    if demonstration:
+        sources.append(demonstration)
+    for source in sources:
         payload = read_recording(source)
         rows = sorted(payload["trials"], key=lambda row: (row["question_budget"], row["policy"]))
         for (budget, policy), trials in groupby(rows, key=lambda row: (row["question_budget"], row["policy"])):
+            if budgets and source != demonstration and budget not in budgets:
+                continue
             name = f"{policy} · {budget} question cap"
             if name in policies:
                 raise ValueError(f"Multiple recordings contain {name}")
@@ -44,5 +49,6 @@ if __name__ == "__main__":
     parser.add_argument("destination", type=Path)
     parser.add_argument("--demonstration", type=Path)
     parser.add_argument("--comparison", type=Path, action="append", default=[])
+    parser.add_argument("--budget", type=int, action="append", default=[])
     args = parser.parse_args()
-    export(args.recording, args.destination, demonstration=args.demonstration, comparisons=args.comparison)
+    export(args.recording, args.destination, demonstration=args.demonstration, comparisons=args.comparison, budgets=args.budget)

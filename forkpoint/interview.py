@@ -374,7 +374,7 @@ class Forkpoint:
             return None
         covered_concepts = {
             turn.prompt.witness.atom_id for turn in self.state.turns
-            if turn.status == "verified" and turn.prompt and turn.prompt.stage == "sequence"
+            if turn.status in {"verified", "contradicted"} and turn.prompt and turn.prompt.stage == "sequence"
         }
         scoped = list(_scored_skill(self.state.turns))
         covered_requirements = {
@@ -390,7 +390,7 @@ class Forkpoint:
         )
         return self._experiments[decision.witness.identifier] if decision.witness else None
 
-    def _sufficient(self, uncovered):
+    def _sufficient(self, uncovered, remaining, eligible):
         if self.state.mode != "ai_only" or uncovered or not self.job:
             return False
         verified = {turn.prompt.project for turn in self.state.turns
@@ -401,7 +401,30 @@ class Forkpoint:
             atom = self.frontier.status(atom_id)
             if atom.ambiguous or ((set(atom.candidate_supported) & set(atom.active)) - {REFERENCE}):
                 return False
-        return all(requirement["level"] is not None for requirement in self.report()["job_fit"])
+        if not all(requirement["level"] is not None for requirement in self.report()["job_fit"]):
+            return False
+        identifiers = [item.witness.identifier for item in eligible if item.stage == "sequence"]
+        return self.frontier.choose(remaining=remaining, eligible_ids=identifiers).witness is None
+
+    def _coverage_sequence(self, eligible, remaining, uncovered, follow_up):
+        """Prefer a live separation after a grounded stateful answer."""
+        if not self.state.turns or remaining <= len(uncovered):
+            return None
+        last = self.state.turns[-1]
+        if not last.prompt or last.status not in {"verified", "contradicted"}:
+            return None
+        if last.prompt.stage not in {"policy", "sequence", "contrast"}:
+            return None
+        if follow_up and (follow_up.stage not in {"contrast", "sequence"}
+                          or (last.prompt.stage == "policy" and last.status == "contradicted")):
+            return None
+        # A singleton contrast can corroborate a resolved pair. An eligible frontier
+        # row can instead resolve a still-active pair within the available budget.
+        selected = self._selected_sequence([item for item in eligible if item.stage == "sequence"],
+                                           remaining, uncovered)
+        if selected is not None:
+            return replace(selected, reason=self.state.selection.reason.capitalize() + ".")
+        return None
 
     def _next(self):
         remaining, asked, eligible, uncovered = self._remaining()
@@ -409,10 +432,12 @@ class Forkpoint:
         if remaining <= 0:
             self.state.stop_reason = "The 10-question budget is exhausted."
             return None
-        if self._sufficient(uncovered):
+        if self._sufficient(uncovered, remaining, eligible):
             self.state.stop_reason = "The scoped job criteria are evidenced and no stated model needs clarification."
             return None
         follow_up = self.state.follow_up
+        if coverage := self._coverage_sequence(eligible, remaining, uncovered, follow_up):
+            return coverage
         if follow_up and follow_up.question not in asked and remaining > len(uncovered):
             return follow_up
         if not eligible:

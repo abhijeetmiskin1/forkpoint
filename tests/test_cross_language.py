@@ -52,7 +52,7 @@ class CrossLanguageTests(unittest.TestCase):
             ("guard.js", "function check(a) { const s = 'if (a < 2) { return 1; }'; }"),
             ("guard.js", "function check(a) { /* if (a < 2) { return 1; } */ }"),
             ("guard.js", "function check(a) { const r = /if (a < 2) {}/; }"),
-            ("guard.js", "function check(a) { const s = `\${a}`; if (a < 2) { return 1; } }".replace("\\$", "$")),
+            ("guard.js", "function check(a) { const s = `${a}`; if (a < 2) { return 1; } }"),
             ("guard.js", "function check(a) {\n<!-- if (a < 2) { return 1; }\n}"),
             ("guard.js", "function check(a) { if (a <= 9007199254740992) { return 1; } }"),
             ("guard.js", "function check(a) { if (a <= 4n) { return 1; } }"),

@@ -38,9 +38,11 @@ class LanguageWitness(Witness):
 
     @property
     def assumptions(self):
-        return (f"The variable is {self.domain}.",
-                "The cited guard is reached and its local variable has the stated value.",
-                "This validates a guard outcome without claiming reachability or surrounding behavior.")
+        scope = ("The cited guard is reached and its local variable has the stated value."
+                 if self.branch_only else
+                 "Evaluate the cited function body with the stated parameter value.")
+        return (f"The variable is {self.domain}.", scope,
+                "This local result does not establish caller behavior or reachability.")
 
     def question(self, project):
         if not self.branch_only:

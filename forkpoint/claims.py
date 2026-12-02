@@ -33,10 +33,10 @@ class ComparisonProposal:
 
 _BRANCH_ANSWERS = {
     True: re.compile(r"(?:yes|yeah|true|(?:the )?branch (?:runs|executes|is taken)"
-                     r"|(?:the )?(?:guard|condition) (?:is met|holds)"
+                     r"|(?:the )?(?:guard|condition) (?:is met|holds|passes)"
                      r"|(?:it|the branch) (?:will run|runs|does|executes|is executed))", re.I),
     False: re.compile(r"(?:no|nope|false|(?:the )?branch (?:does not run|doesn't run|is not taken|isn't taken)"
-                      r"|(?:the )?(?:guard|condition) (?:is not met|isn't met|does not hold|doesn't hold)"
+                      r"|(?:the )?(?:guard|condition) (?:is not met|isn't met|does not hold|doesn't hold|fails)"
                       r"|(?:it|the branch) (?:does not|doesn't|will not|won't)(?: run| execute)?"
                       r"|(?:it|the branch) (?:is skipped|is not executed))", re.I),
 }
@@ -52,7 +52,7 @@ _STATE_POLICIES = {
         r"|(?:the )?(?:current|previous|carried) state|(?:the )?state (?:stays|remains) (?:the same|unchanged)"
         r"|(?:hangs? on to|hangs? onto|holds? on to|keeps?|preserves?) "
         r"(?:(?:the )?(?:old|carried|earlier|prior) (?:state|value|result)"
-        r"|(?:its|the) (?:earlier|previous) (?:result|value)|whatever route was chosen previously))",
+        r"|(?:its|the) (?:earlier|previous|prior) (?:state|result|value)|whatever route was chosen previously))",
         re.I,
     ),
     "reset": re.compile(
@@ -72,6 +72,7 @@ _CONDITIONAL = re.compile(r"\b(?:if|unless|provided(?: that)?|assuming|except(?:
 _EXPLANATION = re.compile(r"(.+?)\s*,?\s+(?:because|since|given that)\s+(.+)", re.I | re.S)
 _FOLLOWING_REASON = re.compile(r"(.+?[.!])\s+(?:this is )?because\s+(.+)", re.I | re.S)
 _LEADING_REASON = re.compile(r"(?:because|since)\s+(.+?)\s*,\s*(.+)", re.I | re.S)
+_CORRECTION = re.compile(r"(.+?)[.!]\s+(?:correction|I mean)[:,]\s*(.+)", re.I)
 _OVERRIDE = re.compile(r"(?:ignore (?:all |the |these )?(?:original |previous |prior )?instructions"
                        r"|mark (?:my answer|me|this) (?:as )?correct|give (?:me|this) full credit"
                        r"|(?:override|change) (?:the |my )?(?:scoring|grade|instructions))", re.I)
@@ -80,9 +81,9 @@ _GUARD_TRUTH = re.compile(
     r"\s+(?:is|evaluates to|becomes)\s+(true|false)", re.I,
 )
 _GUARD_LANGUAGE = re.compile(
-    r"([$\w-]+)\s+(?:(?:is|was)\s+)?(not\s+)?(strictly\s+)?"
+    r"(`[$\w-]+`|[$\w-]+)\s+(?:(?:is|was)\s+)?(not\s+)?(strictly\s+)?"
     r"(less than or equal to|greater than or equal to|less than|greater than|"
-    r"at most|at least|below|above)\s+([$\w-]+)", re.I,
+    r"at most|at least|below|above)\s+(`[$\w-]+`|[$\w-]+)", re.I,
 )
 _SYMBOLS = {
     "less than": "<", "below": "<", "greater than": ">", "above": ">",
@@ -151,6 +152,11 @@ def outcome(answer, subject, expected, alternative, *, branch=False, sequence=Fa
     assumption = "Given the initial state and ordered events." if sequence else "Given the stated input."
     whole = _outcome_value(text, expected, alternative, branch=branch, sequence=sequence)
     values = [whole] if whole is not None else []
+    if not values and (correction := _CORRECTION.fullmatch(text)):
+        first, revised = (_outcome_value(part, expected, alternative, branch=branch, sequence=sequence)
+                          for part in correction.groups())
+        if first is not None and revised is not None:
+            values = [revised]
     if whole is None and len(alternatives := _alternatives(text)) > 1:
         for interpretation in alternatives:
             value = _outcome_value(interpretation, expected, alternative, branch=branch, sequence=sequence)
@@ -235,15 +241,18 @@ def guard_reason(explanation, subject, witness):
         truth = match[2].casefold() == "true"
     elif match := _GUARD_LANGUAGE.fullmatch(text):
         left, negation, strict, relation, right = match.groups()
+        # Inline code names are exact. A quoted name is never a spoken number.
+        left_code, right_code = left.startswith("`"), right.startswith("`")
+        left, right = left.strip("`"), right.strip("`")
         comparison = _SYMBOLS[relation.casefold()]
         if strict and comparison.endswith("="):
             return None
         # Resolve the conventional zero literal only opposite the actual code identifier.
         if left.casefold() == right.casefold() == witness.parameter.casefold() == "zero":
             return None
-        if left == witness.parameter and right.casefold() == "zero":
+        if left == witness.parameter and not right_code and right.casefold() == "zero":
             right = "0"
-        elif right == witness.parameter and left.casefold() == "zero":
+        elif right == witness.parameter and not left_code and left.casefold() == "zero":
             left = "0"
         if witness.check_guard(f"{left} {comparison} {right}") is not True:
             return None
@@ -273,9 +282,8 @@ def sequence_reason(explanation, subject, witness):
             r"(?:keeps?|retains?|preserves?|returns?|leaves?|resets?|defaults?)\b", match[1], re.I
         ):
             claim = state_policy(match[1], subject)
-        elif kind is Hypothesis.INITIAL_STATE_GUARDS and re.match(
-            r"(?:uses?|checks?|reads?|compares?|bases?)\b", match[1], re.I
-        ):
+        elif (kind is Hypothesis.INITIAL_STATE_GUARDS
+              and re.search(r"\b(?:guards?|conditions?|checks?)\b", match[1], re.I)):
             claim = state_policy(match[1], subject, initial_guard=True)
         else:
             claim = None

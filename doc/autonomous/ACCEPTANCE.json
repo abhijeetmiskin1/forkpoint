@@ -1,0 +1,83 @@
+{
+  "G01": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G02": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G03": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G04": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G05": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G06": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G07": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G08": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G09": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G10": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G11": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G12": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G13": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G14": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G15": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G16": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G17": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G18": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G19": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G20": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G21": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G22": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G23": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G24": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G25": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G26": {
+    "status": "PENDING_CANDIDATE"
+  },
+  "G27": {
+    "status": "PENDING_CANDIDATE"
+  }
+}

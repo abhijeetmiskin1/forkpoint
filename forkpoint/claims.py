@@ -33,10 +33,10 @@ class ComparisonProposal:
 
 _BRANCH_ANSWERS = {
     True: re.compile(r"(?:yes|yeah|true|(?:the )?branch (?:runs|executes|is taken)"
-                     r"|(?:the )?(?:guard|condition) (?:is met|holds|passes)"
+                     r"|(?:the )?(?:guard|condition) (?:is met|holds|passes|evaluates to true)"
                      r"|(?:it|the branch) (?:will run|runs|does|executes|is executed))", re.I),
     False: re.compile(r"(?:no|nope|false|(?:the )?branch (?:does not run|doesn't run|is not taken|isn't taken)"
-                      r"|(?:the )?(?:guard|condition) (?:is not met|isn't met|does not hold|doesn't hold|fails)"
+                      r"|(?:the )?(?:guard|condition) (?:is not met|isn't met|does not hold|doesn't hold|does not pass|doesn't pass|fails|evaluates to false)"
                       r"|(?:it|the branch) (?:does not|doesn't|will not|won't)(?: run| execute)?"
                       r"|(?:it|the branch) (?:is skipped|is not executed))", re.I),
 }
@@ -47,7 +47,7 @@ _VALUE_PREFIX = re.compile(
 _STATE_POLICIES = {
     "retain": re.compile(
         r"(?:it |the function )?(?:(?:keeps?|retains?|returns?|preserves?) "
-        r"(?:(?:the |its )?(?:current|previous) state|state unchanged)"
+        r"(?:(?:the |its )?(?:current|previous) state|state unchanged|(?:the |its )?state as it was)"
         r"|(?:leaves?|leaving) (?:the |its )?state unchanged|(?:stays?|remains?) in the (?:current|same) state"
         r"|(?:the )?(?:current|previous|carried) state|(?:the )?state (?:stays|remains) (?:the same|unchanged)"
         r"|(?:hangs? on to|hangs? onto|holds? on to|keeps?|preserves?) "

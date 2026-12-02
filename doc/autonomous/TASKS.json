@@ -1,0 +1,122 @@
+[
+  {
+    "id": "A",
+    "priority": "P0",
+    "objective": "Mixed-language bounded behavior",
+    "dependencies": [],
+    "owner": "languages_campaign",
+    "owned_files": [
+      "forkpoint/language_semantics.py"
+    ],
+    "status": "RUNNING",
+    "acceptance_criteria": "Independent verification and preservation of official compatibility",
+    "baseline_commit": "9db526d",
+    "implementation_commit": null,
+    "verification_commands": [],
+    "evidence_paths": [],
+    "reviewer": null,
+    "review_result": null,
+    "attempt_count": 1,
+    "last_failure": null,
+    "blocker": null,
+    "next_action": "Complete dependency-ready engineering"
+  },
+  {
+    "id": "B",
+    "priority": "P0",
+    "objective": "Scoped semantic answer regression",
+    "dependencies": [],
+    "owner": "root",
+    "owned_files": [
+      "forkpoint/claims.py",
+      "tests/test_campaign_semantics.py"
+    ],
+    "status": "RUNNING",
+    "acceptance_criteria": "Independent verification and preservation of official compatibility",
+    "baseline_commit": "9db526d",
+    "implementation_commit": null,
+    "verification_commands": [],
+    "evidence_paths": [],
+    "reviewer": null,
+    "review_result": null,
+    "attempt_count": 1,
+    "last_failure": null,
+    "blocker": null,
+    "next_action": "Complete dependency-ready engineering"
+  },
+  {
+    "id": "C",
+    "priority": "P0",
+    "objective": "Preparation and assessment evidence",
+    "dependencies": [],
+    "owner": "assessment_campaign",
+    "owned_files": [
+      "forkpoint/preparation.py",
+      "forkpoint/assessment.py"
+    ],
+    "status": "RUNNING",
+    "acceptance_criteria": "Independent verification and preservation of official compatibility",
+    "baseline_commit": "9db526d",
+    "implementation_commit": null,
+    "verification_commands": [],
+    "evidence_paths": [],
+    "reviewer": null,
+    "review_result": null,
+    "attempt_count": 1,
+    "last_failure": null,
+    "blocker": null,
+    "next_action": "Complete dependency-ready engineering"
+  },
+  {
+    "id": "E",
+    "priority": "P0",
+    "objective": "Independent unfamiliar repository evaluation",
+    "dependencies": [
+      "A"
+    ],
+    "owner": "evaluation_campaign",
+    "owned_files": [
+      "benchmarks"
+    ],
+    "status": "RUNNING",
+    "acceptance_criteria": "Independent verification and preservation of official compatibility",
+    "baseline_commit": "9db526d",
+    "implementation_commit": null,
+    "verification_commands": [],
+    "evidence_paths": [],
+    "reviewer": null,
+    "review_result": null,
+    "attempt_count": 1,
+    "last_failure": null,
+    "blocker": null,
+    "next_action": "Complete dependency-ready engineering"
+  },
+  {
+    "id": "F",
+    "priority": "P0",
+    "objective": "Frozen release packaging and acceptance",
+    "dependencies": [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    "owner": "root",
+    "owned_files": [
+      "doc/autonomous",
+      "runs"
+    ],
+    "status": "DISCOVERED",
+    "acceptance_criteria": "Independent verification and preservation of official compatibility",
+    "baseline_commit": "9db526d",
+    "implementation_commit": null,
+    "verification_commands": [],
+    "evidence_paths": [],
+    "reviewer": null,
+    "review_result": null,
+    "attempt_count": 0,
+    "last_failure": null,
+    "blocker": null,
+    "next_action": "Complete dependency-ready engineering"
+  }
+]

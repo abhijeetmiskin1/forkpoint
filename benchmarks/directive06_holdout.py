@@ -39,8 +39,10 @@ INITIAL_STATE = 2
 EVENTS = (-3, 0, 3)
 
 def counterweight(current, signal):
-    if signal == -3 or signal == 3:
-        return signal
+    if signal == -3:
+        return -3
+    if signal == 3:
+        return 3
     if signal == 0 and current < 0:
         return 0
     return current

@@ -52,8 +52,11 @@ def evaluate(Forkpoint, families, make_bank, configurations, budgets, *, trace_d
         for budget in budgets:
             runnable = {}
             for name in configurations:
-                if name.startswith("F"):
+                if name in {"F0", "F1"}:
                     runnable[name] = fixed_engine(Forkpoint, family, budget, bank, target_first=name == "F0")
+                elif name in {"B6", "F6"}:
+                    policy = "budget" if name == "B6" else "fixed"
+                    runnable[name] = lambda policy=policy: Forkpoint(question_policy=policy, question_limit=budget)
                 elif name == "H5":
                     runnable[name] = lambda: Forkpoint(question_policy="hybrid")
                 elif name in {"C5", "H5-C"}:
@@ -72,11 +75,11 @@ def evaluate(Forkpoint, families, make_bank, configurations, budgets, *, trace_d
                         return system
 
                     row = _replay(capture, family, profile, budget,
-                                  diagnostics=trace_decisions and name in {"H5", "C5", "H5-C"})
+                                  diagnostics=trace_decisions and name in {"H5", "C5", "H5-C", "B6", "F6"})
                     bad, abstentions = diagnostics(row)
                     row.update(policy=name, false_transition_contradictions=bad,
                                unresolved_transition_answers=abstentions)
-                    if name.startswith("H5") or name == "C5":
+                    if name in {"H5", "C5", "H5-C", "B6", "F6"}:
                         row["strategy_records"] = created[0].strategy_replay()
                     results.append(row)
     return results, audited, bank_costs
@@ -97,14 +100,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--engine", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--policies", nargs="+", choices=("A4", "F0", "F1", "H5", "C5", "H5-C"), required=True)
+    parser.add_argument("--policies", nargs="+", choices=("A4", "F0", "F1", "H5", "C5", "H5-C", "B6", "F6"), required=True)
     parser.add_argument("--budgets", nargs="+", type=int, choices=BUDGETS, default=BUDGETS)
-    parser.add_argument("--sealed", action="store_true")
+    partitions = parser.add_mutually_exclusive_group()
+    partitions.add_argument("--sealed", action="store_true")
+    partitions.add_argument("--directive06-holdout", action="store_true")
     parser.add_argument("--trace-decisions", action="store_true", help="record per-turn engineering decisions")
     args = parser.parse_args()
     families = DEVELOPMENT + VALIDATION
     if args.sealed:
         from .directive05_sealed_cases import SEALED
+        families = SEALED
+    if args.directive06_holdout:
+        from .directive06_holdout import SEALED
         families = SEALED
     engine = args.engine.resolve()
     sys.path.insert(0, str(engine))
@@ -121,7 +129,7 @@ def main():
     report = {
         "revision": revision,
         "source_clean": not subprocess.check_output(["git", "-C", engine, "status", "--porcelain", "--", "forkpoint"]),
-        "partition": "sealed" if args.sealed else "opened",
+        "partition": "directive06-held-out" if args.directive06_holdout else "sealed" if args.sealed else "opened",
         "audit": audit,
         "shared_bank_setup_seconds": bank_costs,
         "summary": {f"{budget}:{policy}": aggregate([row for row in rows if row["policy"] == policy

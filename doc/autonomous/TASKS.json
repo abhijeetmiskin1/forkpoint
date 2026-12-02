@@ -130,10 +130,11 @@
       "python3.11 -m unittest discover -s tests -q"
     ],
     "evidence_paths": [
-      "doc/validation/campaign/release-manifest.json"
+      "doc/validation/campaign/release-manifest.json",
+      "doc/validation/campaign/closure.json"
     ],
     "reviewer": "assessment_campaign",
-    "review_result": "Checked exact archive, Chromium and matrix provenance",
+    "review_result": "Checked exact archive, Chromium and matrix provenance; closure independently rechecked source archive, image and organizer requirements",
     "attempt_count": 1,
     "last_failure": null,
     "blocker": null,

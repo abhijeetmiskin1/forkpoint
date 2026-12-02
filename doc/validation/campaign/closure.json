@@ -1,0 +1,44 @@
+{
+  "verified_artifacts": {
+    "campaign_baseline": "9db526d",
+    "verified_release_commit": "5c4ee8b1b045d0d3e70c37fb02ba6129e6e1d602",
+    "default_policy": "A4 (legacy)",
+    "source_archive": {
+      "path": "runs/campaign/forkpoint-source.tar.gz",
+      "sha256": "cccd98bed3dff786303ffe93957b70a274f260dc4a1ca503b33166089b36d3bf"
+    },
+    "amd64_archive": {
+      "path": "runs/campaign/forkpoint-amd64.tar.gz",
+      "sha256": "ccf0929457453e527a64f2b1b11fd42134cf693290c3a260f434f04fa5d3dc44"
+    },
+    "workbench": {
+      "path": "doc/validation/campaign/workbench.html",
+      "sha256": "d8869a51c0ffcaa3c7617b637c1a1fb99aca28ba4c4c2d1cec56a4d0f2df9be5"
+    }
+  },
+  "image_id": "sha256:55b8d9ccf4e2d00ae680c88dda3666ba47c66f64e936366397cae8e93760b18c",
+  "entrypoint": [
+    "python",
+    "-m",
+    "forkpoint"
+  ],
+  "image_reloaded": true,
+  "runtime_source_files_matched": 19,
+  "source_archive_files_matched": 159,
+  "dependency_inventory_matched": true,
+  "read_only_root": true,
+  "network": "none",
+  "mounted_data": "rank fixture only, read-only",
+  "standalone_order_invariant_rank": true,
+  "host_hardware": "Darwin ARM64, Linux AArch64 Docker daemon, Linux AMD64 emulation",
+  "native_amd64": "authorized native host unavailable",
+  "t4": "authorized T4 host unavailable, campaign CDI GPU probe exit 125",
+  "official_acceptance_reused": [
+    "native.json",
+    "arm64.json",
+    "amd64.json"
+  ],
+  "starter_zip_sha256": "cf4e20bbc3a808cb73950d107860712b80f5c8405b8f40cf3e350f4415142337",
+  "organizer_docker_git_version_exception": "starter-kit/examples/docker/Dockerfile lines 13\u201316 and docs/REFERENCE.md line 243",
+  "official_submission_published": false
+}

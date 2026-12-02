@@ -1,7 +1,8 @@
 {
   "G01": {
     "status": "VERIFIED",
-    "evidence": "doc/validation/campaign/release-manifest.json"
+    "evidence": "doc/validation/campaign/release-manifest.json",
+    "closure_evidence": "doc/validation/campaign/closure.json"
   },
   "G02": {
     "status": "VERIFIED",
@@ -45,7 +46,8 @@
   },
   "G12": {
     "status": "VERIFIED",
-    "evidence": "doc/validation/campaign/native.json"
+    "evidence": "doc/validation/campaign/native.json",
+    "closure_evidence": "doc/validation/campaign/closure.json"
   },
   "G13": {
     "status": "VERIFIED",
@@ -61,7 +63,8 @@
   },
   "G16": {
     "status": "VERIFIED",
-    "evidence": "doc/validation/campaign/amd64-deployment.json"
+    "evidence": "doc/validation/campaign/amd64-deployment.json",
+    "closure_evidence": "doc/validation/campaign/closure.json"
   },
   "G17": {
     "status": "VERIFIED",
@@ -89,11 +92,13 @@
   },
   "G23": {
     "status": "VERIFIED",
-    "evidence": "doc/validation/campaign/release-manifest.json"
+    "evidence": "doc/validation/campaign/release-manifest.json",
+    "closure_evidence": "doc/validation/campaign/closure.json"
   },
   "G24": {
     "status": "VERIFIED",
-    "evidence": "doc/validation/campaign/release-manifest.json"
+    "evidence": "doc/validation/campaign/release-manifest.json",
+    "closure_evidence": "doc/validation/campaign/closure.json"
   },
   "G25": {
     "status": "VERIFIED",
@@ -101,7 +106,8 @@
   },
   "G26": {
     "status": "VERIFIED",
-    "evidence": "doc/validation/campaign/release-manifest.json"
+    "evidence": "doc/validation/campaign/release-manifest.json",
+    "closure_evidence": "doc/validation/campaign/closure.json"
   },
   "G27": {
     "status": "PARTICIPANT_ACTION",

@@ -308,6 +308,53 @@ def _branch(tokens, index):
     return None
 
 
+def _literal_return(tokens, start, language):
+    if start >= len(tokens) or tokens[start].text != "return":
+        return None
+    for end in (start + 2, start + 3):
+        if end >= len(tokens) or tokens[end].text != ";":
+            continue
+        if language in _JS and tokens[start].line != tokens[start + 1].line:
+            return None
+        expression = [token.text for token in tokens[start + 1:end]]
+        value = _integer(expression)
+        if len(expression) == 1 and expression[0] in {"true", "false"}:
+            value = expression[0] == "true"
+        if value is not None:
+            return value, end + 1
+    return None
+
+
+def _literal_branch_function(tokens, index, language, scope, close, maximum):
+    if index != scope.opening + 1 or tokens[index + 1].text != "(":
+        return None
+    condition = _comparison([token.text for token in tokens[index + 2:close]])
+    if not condition:
+        return None
+    block = tokens[close + 1].text == "{"
+    positive = _literal_return(tokens, close + 1 + block, language)
+    if not positive:
+        return None
+    on_true, end = positive
+    if block and (end >= len(tokens) or tokens[end].text != "}"):
+        return None
+    negative = _literal_return(tokens, end + block, language)
+    if not negative or negative[1] >= len(tokens) or tokens[negative[1]].text != "}":
+        return None
+    on_false, end = negative
+    if type(on_true) is not type(on_false) or on_true == on_false:
+        return None
+    required = {"Java": "int", "C": "int", "TypeScript": "number"}.get(language)
+    if type(on_true) is bool:
+        if language == "C":
+            return None
+        required = "boolean"
+    if (scope.return_type and scope.return_type != required
+            or max(abs(on_true), abs(on_false)) > maximum):
+        return None
+    return condition, tokens[end - 1].line, on_true, on_false
+
+
 def _safe_integer_member(tokens):
     if len(tokens) not in {15, 16}:
         return None
@@ -341,6 +388,7 @@ def language_witnesses(source: Source) -> list[LanguageWitness]:
               else "a signed 32-bit int")
     maximum = (2**53 - 1) if language in _JS else (2**31 - 1)
     found, scopes = [], []
+    closes = {opening: close for close, opening in pairs.items()}
     guards_by_line = Counter(token.line for token in tokens if token.text == "if")
     for index, token in enumerate(tokens):
         if token.text == "{":
@@ -372,6 +420,21 @@ def language_witnesses(source: Source) -> list[LanguageWitness]:
         branch_only = token.text == "if"
         found_condition = None
         if branch_only and guards_by_line[token.line] == 1 and tokens[index - 1].text not in {".", "?.", "#", ")"}:
+            close = closes.get(index + 1)
+            literal = (_literal_branch_function(tokens, index, language, scope, close, maximum)
+                       if close is not None and close + 1 < len(tokens) else None)
+            if literal:
+                (parameter, comparison, boundary), last_line, on_true, on_false = literal
+                if parameter in scope.parameters and abs(boundary) <= maximum:
+                    expected, alternative = ((on_true, on_false) if comparison in {"<=", ">="}
+                                             else (on_false, on_true))
+                    found.append(LanguageWitness(
+                        source, scope.name, parameter, token.line, last_line, boundary,
+                        comparison, expected, alternative, False, language, domain,
+                    ))
+                    if len(found) == _MAX_WITNESSES:
+                        break
+                    continue
             found_condition = _branch(tokens, index)
         elif token.text == "return":
             found_condition = _pure_return(tokens, index, scope, language)

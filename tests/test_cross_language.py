@@ -22,8 +22,8 @@ class CrossLanguageTests(unittest.TestCase):
             with self.subTest(path=path):
                 entry = source(path, body)
                 match, = witnesses(entry) if path.endswith(".py") else language_witnesses(entry)
-                self.assertIs(match.expected, True)
-                self.assertIs(match.alternative, False)
+                expected, alternative = (1, 0) if path.endswith(".c") else (True, False)
+                self.assertEqual((match.expected, match.alternative), (expected, alternative))
                 self.assertEqual((match.parameter, match.comparison, match.argument), ("amount", "<=", -3))
                 self.assertEqual(match.evidence["start_line"], 2)
                 self.assertIs(match.check_guard("-3 >= amount"), True)
@@ -46,6 +46,22 @@ class CrossLanguageTests(unittest.TestCase):
                 self.assertIs(type(match.alternative), type(alternative))
                 self.assertEqual((match.expected, match.alternative), (expected, alternative))
                 self.assertEqual(match.function, "gate")
+
+    def test_exact_return_for_single_guard_and_literal_fallback(self):
+        cases = {
+            "gate.js": "function gate(k) { if (k < 7) return 202; return 429; }",
+            "gate.ts": "function gate(k: number): number { if (k < 7) { return 202; } return 429; }",
+            "gate.java": "class A { int gate(int k) { if (k < 7) return 202; return 429; } }",
+            "gate.c": "int gate(int k) { if (k < 7) { return 202; } return 429; }",
+        }
+        for path, body in cases.items():
+            with self.subTest(path=path):
+                match, = language_witnesses(source(path, body))
+                self.assertFalse(match.branch_only)
+                self.assertEqual((match.expected, match.alternative), (429, 202))
+        self.assertEqual(language_witnesses(
+            source("gate.js", "function gate(k) { if (k < 7) return\n202; return 429; }")
+        ), [])
 
     def test_guard_for_stable_safe_integer_object_member(self):
         condition = "!Number.isSafeInteger(entry.cents) || entry.cents <= 0"

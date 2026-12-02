@@ -1,0 +1,96 @@
+{
+  "scope": "Exploratory, opened fixtures only. Both methods use the same independently validated finite witness bank and hypothetical known outcomes.",
+  "lookahead_improvements": 0,
+  "cases": [
+    {
+      "family": "equipment_service",
+      "atom": "grant_access",
+      "active_models": 2,
+      "eligible_scenarios": 1,
+      "greedy_first": [
+        "grant",
+        "inspect"
+      ],
+      "lookahead_first": [
+        "grant",
+        "inspect"
+      ],
+      "greedy_two_step_worst_remaining": 1,
+      "lookahead_two_step_worst_remaining": 1,
+      "greedy_partition_evaluations": 1,
+      "lookahead_partition_evaluations": 1
+    },
+    {
+      "family": "equipment_service",
+      "atom": "assign_equipment",
+      "active_models": 3,
+      "eligible_scenarios": 2,
+      "greedy_first": [
+        "checkout",
+        "audit"
+      ],
+      "lookahead_first": [
+        "checkout",
+        "audit"
+      ],
+      "greedy_two_step_worst_remaining": 1,
+      "lookahead_two_step_worst_remaining": 1,
+      "greedy_partition_evaluations": 2,
+      "lookahead_partition_evaluations": 4
+    },
+    {
+      "family": "deployment_controller",
+      "atom": "rollout_phase",
+      "active_models": 2,
+      "eligible_scenarios": 1,
+      "greedy_first": [
+        "deploy",
+        "heartbeat"
+      ],
+      "lookahead_first": [
+        "deploy",
+        "heartbeat"
+      ],
+      "greedy_two_step_worst_remaining": 1,
+      "lookahead_two_step_worst_remaining": 1,
+      "greedy_partition_evaluations": 1,
+      "lookahead_partition_evaluations": 1
+    },
+    {
+      "family": "reservation_service",
+      "atom": "hold_window",
+      "active_models": 2,
+      "eligible_scenarios": 1,
+      "greedy_first": [
+        "hold",
+        "tick"
+      ],
+      "lookahead_first": [
+        "hold",
+        "tick"
+      ],
+      "greedy_two_step_worst_remaining": 1,
+      "lookahead_two_step_worst_remaining": 1,
+      "greedy_partition_evaluations": 1,
+      "lookahead_partition_evaluations": 1
+    },
+    {
+      "family": "reservation_service",
+      "atom": "reservation_fence",
+      "active_models": 3,
+      "eligible_scenarios": 2,
+      "greedy_first": [
+        1,
+        0
+      ],
+      "lookahead_first": [
+        1,
+        0
+      ],
+      "greedy_two_step_worst_remaining": 1,
+      "lookahead_two_step_worst_remaining": 1,
+      "greedy_partition_evaluations": 2,
+      "lookahead_partition_evaluations": 4
+    }
+  ]
+}

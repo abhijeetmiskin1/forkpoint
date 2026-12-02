@@ -32,6 +32,13 @@ async function main() {
                 assert.ok(await page.locator("#detail details[open] pre").isVisible());
             }
         }
+        const demo = hybrid.find(value => value.startsWith("H5 causal replay"));
+        if (demo) {
+            await page.getByLabel("Policy").selectOption({ label: demo });
+            await page.locator("#timeline button").nth(1).click();
+            assert.match(await page.locator("#detail").innerText(), /Assessment: verified/);
+            assert.match(await page.locator("#detail").innerText(), /Causal explanation\s+contradicted/);
+        }
         const selectors = page.locator("#frontier details summary");
         if (await selectors.count()) {
             await selectors.first().click();

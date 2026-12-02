@@ -94,7 +94,8 @@ async function boot() {
         const version = bundle.revisions?.[name] || bundle.revision;
         byId("summary").textContent = info.isolated + "/" + info.targets + " target misconceptions isolated · " +
             info.observations + " concept observations / " + info.questions + " actual questions across " +
-            info.profiles + " profiles · " + version.slice(0, 7);
+            info.profiles + " profiles · Runtime " + version.slice(0, 7) +
+            (trial.fixture_revision ? " · Source " + trial.fixture_revision.slice(0, 7) : "");
         timeline.replaceChildren();
         detail.replaceChildren();
         showFrontier(trial);

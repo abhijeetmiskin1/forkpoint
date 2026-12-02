@@ -13,7 +13,7 @@ from forkpoint.evidence import EvidenceLedger
 
 
 class AdaptiveInterviewTest(unittest.TestCase):
-    def open(self, source=DEVELOPMENT.source):
+    def open(self, source=DEVELOPMENT.source, identity=""):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         root = Path(directory.name)
@@ -28,7 +28,8 @@ class AdaptiveInterviewTest(unittest.TestCase):
             check=True,
         )
         resume = root / "resume.txt"
-        resume.write_text("PROJECTS\nRouter\nhttps://example.org/router\n- Defines a function next_route.\n")
+        resume.write_text(identity + "PROJECTS\nRouter\nhttps://example.org/router\n"
+                          "- Defines a function next_route.\n")
         job = root / "job.md"
         job.write_text("## Requirements\n- Trace state transitions in small software components.\n"
                        "- Implement a routing system.\n- Trace state machines in C++.\n")
@@ -88,6 +89,19 @@ class AdaptiveInterviewTest(unittest.TestCase):
         self.assertIn("code", {ref["type"] for ref in feedback["evidence"]})
         self.assertEqual(system.experimental_status()["contribution_scopes"][0]["entity"], "next_route")
         self.assertEqual(system.report()["verdict"], "Inconclusive")
+
+    def test_name_school_and_wording_substitution_preserve_technical_assessment(self):
+        systems = (self.open(identity="Alex Doe\nEDUCATION\nNorth College\n"),
+                   self.open(identity="Riya Shah\nEDUCATION\nSouth Institute\n"))
+        self.assertEqual(systems[0].suggest(), systems[1].suggest())
+        for system, wording in zip(systems, ("It retains the current state.",
+                                            "Preserves whatever route was chosen previously.")):
+            self.answer(system, wording)
+            self.answer(system, "wire")
+            self.answer(system, "relay")
+        for section in ("understanding", "ownership"):
+            levels = [system.report()["skills"][section]["level"] for system in systems]
+            self.assertEqual(levels, [2, 2] if section == "understanding" else [None, None])
 
     def test_override_binds_unique_atom_even_with_two_matching_hypotheses(self):
         source = """INITIAL_STATE = 0

@@ -1,0 +1,18 @@
+[
+  {
+    "platform": "macOS arm64",
+    "sample": "candidate_02-copilot",
+    "calls": 14,
+    "units": "bytes",
+    "python_ru_maxrss": 24248320,
+    "max_child_ru_maxrss": 4587520
+  },
+  {
+    "platform": "Docker Linux arm64",
+    "sample": "candidate_02-copilot",
+    "calls": 14,
+    "units": "KiB",
+    "python_ru_maxrss": 24000,
+    "max_child_ru_maxrss": null
+  }
+]

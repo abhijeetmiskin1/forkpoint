@@ -1,0 +1,5346 @@
+{
+  "limitation": "Direct API replay with a source-table synthetic respondent. The engine's private stage tags route the test respondent and do not supply its expected outcome.",
+  "revision": "31c86cbb364144eed7a3d3d5c70e26c5a3ad5324",
+  "stable_trial_sha256": "bba163bd928c655a29990120150f1ad1ec5af65ad009560fb437c5adcf806fb5",
+  "trials": [
+    {
+      "actual_questions": 4,
+      "family": "equipment_service",
+      "fixture_revision": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+      "frontier_after_first_policy": {
+        "atoms": [
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE",
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "09e8d2562563e2ca295fb0faab278723639ed3a538f8ecdcce9be1b960b97595",
+            "candidate_supported_hypotheses": [],
+            "eliminated_hypotheses": [],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "09e8d2562563e2ca295fb0faab278723639ed3a538f8ecdcce9be1b960b97595"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 5,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "grant",
+                  "inspect"
+                ],
+                "initial": "public",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "privileged",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "public",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "c38237cb0dd27b196ad09d6ac5edee830adcc20f2a9d52ff00ce6fdb29def6c5"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 9,
+              "path": "grant_access.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          },
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE",
+              "INITIAL_STATE_GUARDS"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "0b4083a2f55e35520288196f1cc60dfa7928d4677a8f3d3bf92ef2a0da930747",
+            "candidate_supported_hypotheses": [
+              "RETAIN_STATE"
+            ],
+            "eliminated_hypotheses": [
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "0b4083a2f55e35520288196f1cc60dfa7928d4677a8f3d3bf92ef2a0da930747"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 6,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "checkout",
+                  "return"
+                ],
+                "initial": "stock",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "quarantine",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": "stock",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "quarantine",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "INITIAL_STATE_GUARDS"
+                  ]
+                ],
+                "witness_id": "7db9ea933fee24152ed5eb4826a17dcde35d6d9aace16c66457cbf35830379a9"
+              },
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 4,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "checkout",
+                  "audit"
+                ],
+                "initial": "stock",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "loaned",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": "loaned",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "stock",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [],
+                "witness_id": "bc350a45eeeb7fe61af0c84b4305be9d28a74665082828a2e094aec6b5a634f5"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [
+                  1
+                ],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "INITIAL_STATE_GUARDS",
+                "origin": "code-derived alternative"
+              },
+              {
+                "candidate_turns": [],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [
+              {
+                "candidate_model_exclusion": [
+                  "RESET_ON_FALLTHROUGH"
+                ],
+                "candidate_model_support": [
+                  "RETAIN_STATE"
+                ],
+                "interpretations": [
+                  "retain"
+                ],
+                "kind": "policy",
+                "quote": "It keeps the current state.",
+                "reference_status": "verified",
+                "turn": 1,
+                "witness_id": "bc350a45eeeb7fe61af0c84b4305be9d28a74665082828a2e094aec6b5a634f5"
+              }
+            ],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          }
+        ],
+        "contribution_scopes": [],
+        "counterfactuals": [],
+        "rejected_witnesses": {},
+        "remaining_question_budget": 9,
+        "stop_reason": null,
+        "unresolved_requirements": [
+          "Trace Python state transitions."
+        ]
+      },
+      "independent_transition_concepts": 1,
+      "ownership": "Inconclusive",
+      "partition": "development",
+      "profile": "knowledgeable",
+      "question_budget": 4,
+      "start_seconds": 0.04998204094590619,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "It keeps the current state.",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In equipment_service, when `assign_equipment` in `assign_equipment.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "verified"
+        },
+        {
+          "answer": "'stock'",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stock'",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "stock",
+          "question": "In equipment_service, starting from 'stock', what state does `assign_equipment` in `assign_equipment.py` return for just the single event 'audit'?",
+          "stage": "contrast",
+          "status": "verified"
+        },
+        {
+          "answer": "'loaned'",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stock'",
+              "turn": 2,
+              "type": "answer"
+            },
+            {
+              "quote": "'loaned'",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": "loaned",
+          "question": "In equipment_service, replay the body of `assign_equipment` in `assign_equipment.py` from state `'stock'` and process the input sequence `'checkout', 'audit'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "verified"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+              "repo": "equipment_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "Which of your changes to equipment_service can you point to in the Git history?",
+          "stage": "contribution",
+          "status": "unclear"
+        }
+      ],
+      "understanding": 2
+    },
+    {
+      "actual_questions": 4,
+      "family": "equipment_service",
+      "fixture_revision": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+      "frontier_after_first_policy": {
+        "atoms": [
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE",
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "09e8d2562563e2ca295fb0faab278723639ed3a538f8ecdcce9be1b960b97595",
+            "candidate_supported_hypotheses": [],
+            "eliminated_hypotheses": [],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "09e8d2562563e2ca295fb0faab278723639ed3a538f8ecdcce9be1b960b97595"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 5,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "grant",
+                  "inspect"
+                ],
+                "initial": "public",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "privileged",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "public",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "c38237cb0dd27b196ad09d6ac5edee830adcc20f2a9d52ff00ce6fdb29def6c5"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 9,
+              "path": "grant_access.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          },
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE",
+              "INITIAL_STATE_GUARDS",
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "0b4083a2f55e35520288196f1cc60dfa7928d4677a8f3d3bf92ef2a0da930747",
+            "candidate_supported_hypotheses": [
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "eliminated_hypotheses": [],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "0b4083a2f55e35520288196f1cc60dfa7928d4677a8f3d3bf92ef2a0da930747"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 6,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "checkout",
+                  "return"
+                ],
+                "initial": "stock",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "quarantine",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": "stock",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "quarantine",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "INITIAL_STATE_GUARDS"
+                  ],
+                  [
+                    "INITIAL_STATE_GUARDS",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "7db9ea933fee24152ed5eb4826a17dcde35d6d9aace16c66457cbf35830379a9"
+              },
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 4,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "checkout",
+                  "audit"
+                ],
+                "initial": "stock",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "loaned",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": "loaned",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "stock",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "RESET_ON_FALLTHROUGH"
+                  ],
+                  [
+                    "INITIAL_STATE_GUARDS",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "bc350a45eeeb7fe61af0c84b4305be9d28a74665082828a2e094aec6b5a634f5"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "INITIAL_STATE_GUARDS",
+                "origin": "code-derived alternative"
+              },
+              {
+                "candidate_turns": [
+                  1
+                ],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [
+              {
+                "candidate_model_exclusion": [],
+                "candidate_model_support": [
+                  "RESET_ON_FALLTHROUGH"
+                ],
+                "interpretations": [
+                  "reset"
+                ],
+                "kind": "policy",
+                "quote": "It resets to the initial state.",
+                "reference_status": "contradicted",
+                "turn": 1,
+                "witness_id": "bc350a45eeeb7fe61af0c84b4305be9d28a74665082828a2e094aec6b5a634f5"
+              }
+            ],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          }
+        ],
+        "contribution_scopes": [],
+        "counterfactuals": [],
+        "rejected_witnesses": {},
+        "remaining_question_budget": 9,
+        "selection": {
+          "reason": "validated sequence targets a candidate-supported alternative",
+          "rejections": {},
+          "witness_id": "bc350a45eeeb7fe61af0c84b4305be9d28a74665082828a2e094aec6b5a634f5"
+        },
+        "stop_reason": null,
+        "unresolved_requirements": [
+          "Trace Python state transitions."
+        ]
+      },
+      "independent_transition_concepts": 1,
+      "ownership": "Inconclusive",
+      "partition": "development",
+      "profile": "specific reset misconception",
+      "question_budget": 4,
+      "start_seconds": 0.04315345798386261,
+      "target_isolation_question": 2,
+      "turns": [
+        {
+          "answer": "It resets to the initial state.",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It resets to the initial state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In equipment_service, when `assign_equipment` in `assign_equipment.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "contradicted"
+        },
+        {
+          "answer": "'stock'",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It resets to the initial state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stock'",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "loaned",
+          "question": "In equipment_service, replay the body of `assign_equipment` in `assign_equipment.py` from state `'stock'` and process the input sequence `'checkout', 'audit'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "contradicted"
+        },
+        {
+          "answer": "'stock'",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It resets to the initial state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stock'",
+              "turn": 2,
+              "type": "answer"
+            },
+            {
+              "quote": "'stock'",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": "stock",
+          "question": "In equipment_service, starting from 'stock', what state does `assign_equipment` in `assign_equipment.py` return for just the single event 'audit'?",
+          "stage": "contrast",
+          "status": "verified"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+              "repo": "equipment_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "Which of your changes to equipment_service can you point to in the Git history?",
+          "stage": "contribution",
+          "status": "unclear"
+        }
+      ],
+      "understanding": null
+    },
+    {
+      "actual_questions": 4,
+      "family": "equipment_service",
+      "fixture_revision": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+      "frontier_after_first_policy": {
+        "atoms": [
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE",
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "09e8d2562563e2ca295fb0faab278723639ed3a538f8ecdcce9be1b960b97595",
+            "candidate_supported_hypotheses": [],
+            "eliminated_hypotheses": [],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "09e8d2562563e2ca295fb0faab278723639ed3a538f8ecdcce9be1b960b97595"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 5,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "grant",
+                  "inspect"
+                ],
+                "initial": "public",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "privileged",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "public",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "c38237cb0dd27b196ad09d6ac5edee830adcc20f2a9d52ff00ce6fdb29def6c5"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 9,
+              "path": "grant_access.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          },
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE",
+              "INITIAL_STATE_GUARDS"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "0b4083a2f55e35520288196f1cc60dfa7928d4677a8f3d3bf92ef2a0da930747",
+            "candidate_supported_hypotheses": [
+              "RETAIN_STATE"
+            ],
+            "eliminated_hypotheses": [
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "0b4083a2f55e35520288196f1cc60dfa7928d4677a8f3d3bf92ef2a0da930747"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 6,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "checkout",
+                  "return"
+                ],
+                "initial": "stock",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "quarantine",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": "stock",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "quarantine",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "INITIAL_STATE_GUARDS"
+                  ]
+                ],
+                "witness_id": "7db9ea933fee24152ed5eb4826a17dcde35d6d9aace16c66457cbf35830379a9"
+              },
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 4,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "checkout",
+                  "audit"
+                ],
+                "initial": "stock",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "loaned",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": "loaned",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "stock",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [],
+                "witness_id": "bc350a45eeeb7fe61af0c84b4305be9d28a74665082828a2e094aec6b5a634f5"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [
+                  1
+                ],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "INITIAL_STATE_GUARDS",
+                "origin": "code-derived alternative"
+              },
+              {
+                "candidate_turns": [],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [
+              {
+                "candidate_model_exclusion": [
+                  "RESET_ON_FALLTHROUGH"
+                ],
+                "candidate_model_support": [
+                  "RETAIN_STATE"
+                ],
+                "interpretations": [
+                  "retain"
+                ],
+                "kind": "policy",
+                "quote": "It keeps the current state.",
+                "reference_status": "verified",
+                "turn": 1,
+                "witness_id": "bc350a45eeeb7fe61af0c84b4305be9d28a74665082828a2e094aec6b5a634f5"
+              }
+            ],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          }
+        ],
+        "contribution_scopes": [],
+        "counterfactuals": [],
+        "rejected_witnesses": {},
+        "remaining_question_budget": 9,
+        "stop_reason": null,
+        "unresolved_requirements": [
+          "Trace Python state transitions."
+        ]
+      },
+      "independent_transition_concepts": 1,
+      "ownership": "Inconclusive",
+      "partition": "development",
+      "profile": "specific initial-guard misconception",
+      "question_budget": 4,
+      "start_seconds": 0.04732187499757856,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "It keeps the current state.",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In equipment_service, when `assign_equipment` in `assign_equipment.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "verified"
+        },
+        {
+          "answer": "'stock'",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stock'",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "stock",
+          "question": "In equipment_service, starting from 'stock', what state does `assign_equipment` in `assign_equipment.py` return for just the single event 'audit'?",
+          "stage": "contrast",
+          "status": "verified"
+        },
+        {
+          "answer": "'loaned'",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stock'",
+              "turn": 2,
+              "type": "answer"
+            },
+            {
+              "quote": "'loaned'",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": "loaned",
+          "question": "In equipment_service, replay the body of `assign_equipment` in `assign_equipment.py` from state `'stock'` and process the input sequence `'checkout', 'audit'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "verified"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+              "repo": "equipment_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "Which of your changes to equipment_service can you point to in the Git history?",
+          "stage": "contribution",
+          "status": "unclear"
+        }
+      ],
+      "understanding": 2
+    },
+    {
+      "actual_questions": 4,
+      "family": "equipment_service",
+      "fixture_revision": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+      "frontier_after_first_policy": {
+        "atoms": [
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE",
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "09e8d2562563e2ca295fb0faab278723639ed3a538f8ecdcce9be1b960b97595",
+            "candidate_supported_hypotheses": [],
+            "eliminated_hypotheses": [],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "09e8d2562563e2ca295fb0faab278723639ed3a538f8ecdcce9be1b960b97595"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 5,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "grant",
+                  "inspect"
+                ],
+                "initial": "public",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "privileged",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "public",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "c38237cb0dd27b196ad09d6ac5edee830adcc20f2a9d52ff00ce6fdb29def6c5"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 9,
+              "path": "grant_access.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          },
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE",
+              "INITIAL_STATE_GUARDS",
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "ambiguous_hypotheses": [
+              "RETAIN_STATE",
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "behavior_atom_id": "0b4083a2f55e35520288196f1cc60dfa7928d4677a8f3d3bf92ef2a0da930747",
+            "candidate_supported_hypotheses": [
+              "RETAIN_STATE",
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "eliminated_hypotheses": [],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "0b4083a2f55e35520288196f1cc60dfa7928d4677a8f3d3bf92ef2a0da930747"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 6,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "checkout",
+                  "return"
+                ],
+                "initial": "stock",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "quarantine",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": "stock",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "quarantine",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "INITIAL_STATE_GUARDS"
+                  ],
+                  [
+                    "INITIAL_STATE_GUARDS",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "7db9ea933fee24152ed5eb4826a17dcde35d6d9aace16c66457cbf35830379a9"
+              },
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 4,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "checkout",
+                  "audit"
+                ],
+                "initial": "stock",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "loaned",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": "loaned",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "stock",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "RESET_ON_FALLTHROUGH"
+                  ],
+                  [
+                    "INITIAL_STATE_GUARDS",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "bc350a45eeeb7fe61af0c84b4305be9d28a74665082828a2e094aec6b5a634f5"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [
+                  1
+                ],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "INITIAL_STATE_GUARDS",
+                "origin": "code-derived alternative"
+              },
+              {
+                "candidate_turns": [
+                  1
+                ],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [
+              {
+                "candidate_model_exclusion": [],
+                "candidate_model_support": [
+                  "RETAIN_STATE",
+                  "RESET_ON_FALLTHROUGH"
+                ],
+                "interpretations": [
+                  "retain",
+                  "reset"
+                ],
+                "kind": "policy",
+                "quote": "Either it keeps the current state or it resets to the initial state.",
+                "reference_status": "ambiguous",
+                "turn": 1,
+                "witness_id": "bc350a45eeeb7fe61af0c84b4305be9d28a74665082828a2e094aec6b5a634f5"
+              }
+            ],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          }
+        ],
+        "contribution_scopes": [],
+        "counterfactuals": [],
+        "rejected_witnesses": {},
+        "remaining_question_budget": 9,
+        "selection": {
+          "reason": "validated sequence targets a candidate-supported alternative",
+          "rejections": {},
+          "witness_id": "bc350a45eeeb7fe61af0c84b4305be9d28a74665082828a2e094aec6b5a634f5"
+        },
+        "stop_reason": null,
+        "unresolved_requirements": [
+          "Trace Python state transitions."
+        ]
+      },
+      "independent_transition_concepts": 0,
+      "ownership": "Inconclusive",
+      "partition": "development",
+      "profile": "ambiguous",
+      "question_budget": 4,
+      "start_seconds": 0.044742042024154216,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "Either it keeps the current state or it resets to the initial state.",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "Either it keeps the current state or it resets to the initial state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In equipment_service, when `assign_equipment` in `assign_equipment.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "unclear"
+        },
+        {
+          "answer": "Either 'loaned' or 'stock'.",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "Either it keeps the current state or it resets to the initial state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "Either 'loaned' or 'stock'.",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "loaned",
+          "question": "In equipment_service, replay the body of `assign_equipment` in `assign_equipment.py` from state `'stock'` and process the input sequence `'checkout', 'audit'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+              "repo": "equipment_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": null,
+          "question": "Which of your changes to equipment_service can you point to in the Git history?",
+          "stage": "contribution",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "In equipment_service, replay `assign_equipment` in `assign_equipment.py` from state `'stock'` with events `'checkout', 'return'`, carrying each returned state forward. Reverse the order of the two events. What final state would that change produce?",
+          "stage": "counterfactual",
+          "status": "unclear"
+        }
+      ],
+      "understanding": null
+    },
+    {
+      "actual_questions": 4,
+      "family": "equipment_service",
+      "fixture_revision": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+      "frontier_after_first_policy": {
+        "atoms": [
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE",
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "09e8d2562563e2ca295fb0faab278723639ed3a538f8ecdcce9be1b960b97595",
+            "candidate_supported_hypotheses": [],
+            "eliminated_hypotheses": [],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "09e8d2562563e2ca295fb0faab278723639ed3a538f8ecdcce9be1b960b97595"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 5,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "grant",
+                  "inspect"
+                ],
+                "initial": "public",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "privileged",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "public",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "c38237cb0dd27b196ad09d6ac5edee830adcc20f2a9d52ff00ce6fdb29def6c5"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 9,
+              "path": "grant_access.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          },
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE",
+              "INITIAL_STATE_GUARDS"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "0b4083a2f55e35520288196f1cc60dfa7928d4677a8f3d3bf92ef2a0da930747",
+            "candidate_supported_hypotheses": [
+              "RETAIN_STATE"
+            ],
+            "eliminated_hypotheses": [
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "0b4083a2f55e35520288196f1cc60dfa7928d4677a8f3d3bf92ef2a0da930747"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 6,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "checkout",
+                  "return"
+                ],
+                "initial": "stock",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "quarantine",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": "stock",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "quarantine",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "INITIAL_STATE_GUARDS"
+                  ]
+                ],
+                "witness_id": "7db9ea933fee24152ed5eb4826a17dcde35d6d9aace16c66457cbf35830379a9"
+              },
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 4,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "checkout",
+                  "audit"
+                ],
+                "initial": "stock",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "loaned",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": "loaned",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "stock",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [],
+                "witness_id": "bc350a45eeeb7fe61af0c84b4305be9d28a74665082828a2e094aec6b5a634f5"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [
+                  1
+                ],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "INITIAL_STATE_GUARDS",
+                "origin": "code-derived alternative"
+              },
+              {
+                "candidate_turns": [],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [
+              {
+                "candidate_model_exclusion": [
+                  "RESET_ON_FALLTHROUGH"
+                ],
+                "candidate_model_support": [
+                  "RETAIN_STATE"
+                ],
+                "interpretations": [
+                  "retain"
+                ],
+                "kind": "policy",
+                "quote": "It keeps the current state.",
+                "reference_status": "verified",
+                "turn": 1,
+                "witness_id": "bc350a45eeeb7fe61af0c84b4305be9d28a74665082828a2e094aec6b5a634f5"
+              }
+            ],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          }
+        ],
+        "contribution_scopes": [],
+        "counterfactuals": [],
+        "rejected_witnesses": {},
+        "remaining_question_budget": 9,
+        "stop_reason": null,
+        "unresolved_requirements": [
+          "Trace Python state transitions."
+        ]
+      },
+      "independent_transition_concepts": 1,
+      "ownership": "Inconclusive",
+      "partition": "development",
+      "profile": "partial contribution",
+      "question_budget": 4,
+      "start_seconds": 0.040920875035226345,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "It keeps the current state.",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In equipment_service, when `assign_equipment` in `assign_equipment.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "verified"
+        },
+        {
+          "answer": "'stock'",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stock'",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "stock",
+          "question": "In equipment_service, starting from 'stock', what state does `assign_equipment` in `assign_equipment.py` return for just the single event 'audit'?",
+          "stage": "contrast",
+          "status": "verified"
+        },
+        {
+          "answer": "'loaned'",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stock'",
+              "turn": 2,
+              "type": "answer"
+            },
+            {
+              "quote": "'loaned'",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": "loaned",
+          "question": "In equipment_service, replay the body of `assign_equipment` in `assign_equipment.py` from state `'stock'` and process the input sequence `'checkout', 'audit'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "verified"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+              "repo": "equipment_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "Which of your changes to equipment_service can you point to in the Git history?",
+          "stage": "contribution",
+          "status": "unclear"
+        }
+      ],
+      "understanding": 2
+    },
+    {
+      "actual_questions": 4,
+      "family": "deployment_controller",
+      "fixture_revision": "952ceb8020fb1ba9565c49a3446ef2e3f52a0f86",
+      "frontier_after_first_policy": {
+        "atoms": [
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "f00ff406f09bc7669143eb0d59976c757594a691c54da90f0b94b887fe875438",
+            "candidate_supported_hypotheses": [
+              "RETAIN_STATE"
+            ],
+            "eliminated_hypotheses": [
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "f00ff406f09bc7669143eb0d59976c757594a691c54da90f0b94b887fe875438"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 6,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "deploy",
+                  "heartbeat"
+                ],
+                "initial": "stable",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "canary",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "stable",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [],
+                "witness_id": "652adfd8ce32e3bf31bfa3d3b30d90a856df31d8a1c43e28820e01e24ca8f988"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [
+                  1
+                ],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [
+              {
+                "candidate_model_exclusion": [
+                  "RESET_ON_FALLTHROUGH"
+                ],
+                "candidate_model_support": [
+                  "RETAIN_STATE"
+                ],
+                "interpretations": [
+                  "retain"
+                ],
+                "kind": "policy",
+                "quote": "It keeps the current state.",
+                "reference_status": "verified",
+                "turn": 1,
+                "witness_id": "652adfd8ce32e3bf31bfa3d3b30d90a856df31d8a1c43e28820e01e24ca8f988"
+              }
+            ],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "952ceb8020fb1ba9565c49a3446ef2e3f52a0f86",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          }
+        ],
+        "contribution_scopes": [],
+        "counterfactuals": [],
+        "rejected_witnesses": {},
+        "remaining_question_budget": 9,
+        "stop_reason": null,
+        "unresolved_requirements": [
+          "Trace Python state transitions."
+        ]
+      },
+      "independent_transition_concepts": 1,
+      "ownership": "Inconclusive",
+      "partition": "development",
+      "profile": "knowledgeable",
+      "question_budget": 4,
+      "start_seconds": 0.03116266697179526,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "It keeps the current state.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In deployment_controller, when `rollout_phase` in `rollout_phase.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "verified"
+        },
+        {
+          "answer": "'stable'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stable'",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "stable",
+          "question": "In deployment_controller, starting from 'stable', what state does `rollout_phase` in `rollout_phase.py` return for just the single event 'heartbeat'?",
+          "stage": "contrast",
+          "status": "verified"
+        },
+        {
+          "answer": "'canary'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stable'",
+              "turn": 2,
+              "type": "answer"
+            },
+            {
+              "quote": "'canary'",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": "canary",
+          "question": "In deployment_controller, replay the body of `rollout_phase` in `rollout_phase.py` from state `'stable'` and process the input sequence `'deploy', 'heartbeat'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "verified"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "952ceb8020fb1ba9565c49a3446ef2e3f52a0f86",
+              "repo": "deployment_controller",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "Which of your changes to deployment_controller can you point to in the Git history?",
+          "stage": "contribution",
+          "status": "unclear"
+        }
+      ],
+      "understanding": 2
+    },
+    {
+      "actual_questions": 4,
+      "family": "deployment_controller",
+      "fixture_revision": "952ceb8020fb1ba9565c49a3446ef2e3f52a0f86",
+      "frontier_after_first_policy": {
+        "atoms": [
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE",
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "f00ff406f09bc7669143eb0d59976c757594a691c54da90f0b94b887fe875438",
+            "candidate_supported_hypotheses": [
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "eliminated_hypotheses": [],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "f00ff406f09bc7669143eb0d59976c757594a691c54da90f0b94b887fe875438"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 6,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "deploy",
+                  "heartbeat"
+                ],
+                "initial": "stable",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "canary",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "stable",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "652adfd8ce32e3bf31bfa3d3b30d90a856df31d8a1c43e28820e01e24ca8f988"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [
+                  1
+                ],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [
+              {
+                "candidate_model_exclusion": [],
+                "candidate_model_support": [
+                  "RESET_ON_FALLTHROUGH"
+                ],
+                "interpretations": [
+                  "reset"
+                ],
+                "kind": "policy",
+                "quote": "It resets to the initial state.",
+                "reference_status": "contradicted",
+                "turn": 1,
+                "witness_id": "652adfd8ce32e3bf31bfa3d3b30d90a856df31d8a1c43e28820e01e24ca8f988"
+              }
+            ],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "952ceb8020fb1ba9565c49a3446ef2e3f52a0f86",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          }
+        ],
+        "contribution_scopes": [],
+        "counterfactuals": [],
+        "rejected_witnesses": {},
+        "remaining_question_budget": 9,
+        "selection": {
+          "reason": "validated sequence targets a candidate-supported alternative",
+          "rejections": {},
+          "witness_id": "652adfd8ce32e3bf31bfa3d3b30d90a856df31d8a1c43e28820e01e24ca8f988"
+        },
+        "stop_reason": null,
+        "unresolved_requirements": [
+          "Trace Python state transitions."
+        ]
+      },
+      "independent_transition_concepts": 1,
+      "ownership": "Inconclusive",
+      "partition": "development",
+      "profile": "specific reset misconception",
+      "question_budget": 4,
+      "start_seconds": 0.030178709013853222,
+      "target_isolation_question": 2,
+      "turns": [
+        {
+          "answer": "It resets to the initial state.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It resets to the initial state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In deployment_controller, when `rollout_phase` in `rollout_phase.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "contradicted"
+        },
+        {
+          "answer": "'stable'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It resets to the initial state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stable'",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "canary",
+          "question": "In deployment_controller, replay the body of `rollout_phase` in `rollout_phase.py` from state `'stable'` and process the input sequence `'deploy', 'heartbeat'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "contradicted"
+        },
+        {
+          "answer": "'stable'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It resets to the initial state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stable'",
+              "turn": 2,
+              "type": "answer"
+            },
+            {
+              "quote": "'stable'",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": "stable",
+          "question": "In deployment_controller, starting from 'stable', what state does `rollout_phase` in `rollout_phase.py` return for just the single event 'heartbeat'?",
+          "stage": "contrast",
+          "status": "verified"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "952ceb8020fb1ba9565c49a3446ef2e3f52a0f86",
+              "repo": "deployment_controller",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "Which of your changes to deployment_controller can you point to in the Git history?",
+          "stage": "contribution",
+          "status": "unclear"
+        }
+      ],
+      "understanding": null
+    },
+    {
+      "actual_questions": 4,
+      "family": "deployment_controller",
+      "fixture_revision": "952ceb8020fb1ba9565c49a3446ef2e3f52a0f86",
+      "frontier_after_first_policy": {
+        "atoms": [
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE",
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "ambiguous_hypotheses": [
+              "RETAIN_STATE",
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "behavior_atom_id": "f00ff406f09bc7669143eb0d59976c757594a691c54da90f0b94b887fe875438",
+            "candidate_supported_hypotheses": [
+              "RETAIN_STATE",
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "eliminated_hypotheses": [],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "f00ff406f09bc7669143eb0d59976c757594a691c54da90f0b94b887fe875438"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 6,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "deploy",
+                  "heartbeat"
+                ],
+                "initial": "stable",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "canary",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "stable",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "652adfd8ce32e3bf31bfa3d3b30d90a856df31d8a1c43e28820e01e24ca8f988"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [
+                  1
+                ],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [
+                  1
+                ],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [
+              {
+                "candidate_model_exclusion": [],
+                "candidate_model_support": [
+                  "RETAIN_STATE",
+                  "RESET_ON_FALLTHROUGH"
+                ],
+                "interpretations": [
+                  "retain",
+                  "reset"
+                ],
+                "kind": "policy",
+                "quote": "Either it keeps the current state or it resets to the initial state.",
+                "reference_status": "ambiguous",
+                "turn": 1,
+                "witness_id": "652adfd8ce32e3bf31bfa3d3b30d90a856df31d8a1c43e28820e01e24ca8f988"
+              }
+            ],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "952ceb8020fb1ba9565c49a3446ef2e3f52a0f86",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          }
+        ],
+        "contribution_scopes": [],
+        "counterfactuals": [],
+        "rejected_witnesses": {},
+        "remaining_question_budget": 9,
+        "selection": {
+          "reason": "validated sequence targets a candidate-supported alternative",
+          "rejections": {},
+          "witness_id": "652adfd8ce32e3bf31bfa3d3b30d90a856df31d8a1c43e28820e01e24ca8f988"
+        },
+        "stop_reason": null,
+        "unresolved_requirements": [
+          "Trace Python state transitions."
+        ]
+      },
+      "independent_transition_concepts": 0,
+      "ownership": "Inconclusive",
+      "partition": "development",
+      "profile": "ambiguous",
+      "question_budget": 4,
+      "start_seconds": 0.029926000046543777,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "Either it keeps the current state or it resets to the initial state.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "Either it keeps the current state or it resets to the initial state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In deployment_controller, when `rollout_phase` in `rollout_phase.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "unclear"
+        },
+        {
+          "answer": "Either 'canary' or 'stable'.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "Either it keeps the current state or it resets to the initial state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "Either 'canary' or 'stable'.",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "canary",
+          "question": "In deployment_controller, replay the body of `rollout_phase` in `rollout_phase.py` from state `'stable'` and process the input sequence `'deploy', 'heartbeat'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "952ceb8020fb1ba9565c49a3446ef2e3f52a0f86",
+              "repo": "deployment_controller",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": null,
+          "question": "Which of your changes to deployment_controller can you point to in the Git history?",
+          "stage": "contribution",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "In deployment_controller, replay `rollout_phase` in `rollout_phase.py` from state `'stable'` with events `'cancel', 'deploy'`, carrying each returned state forward. Reverse the order of the two events. What final state would that change produce?",
+          "stage": "counterfactual",
+          "status": "unclear"
+        }
+      ],
+      "understanding": null
+    },
+    {
+      "actual_questions": 4,
+      "family": "deployment_controller",
+      "fixture_revision": "952ceb8020fb1ba9565c49a3446ef2e3f52a0f86",
+      "frontier_after_first_policy": {
+        "atoms": [
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "f00ff406f09bc7669143eb0d59976c757594a691c54da90f0b94b887fe875438",
+            "candidate_supported_hypotheses": [
+              "RETAIN_STATE"
+            ],
+            "eliminated_hypotheses": [
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "f00ff406f09bc7669143eb0d59976c757594a691c54da90f0b94b887fe875438"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 6,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "deploy",
+                  "heartbeat"
+                ],
+                "initial": "stable",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "canary",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "stable",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [],
+                "witness_id": "652adfd8ce32e3bf31bfa3d3b30d90a856df31d8a1c43e28820e01e24ca8f988"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [
+                  1
+                ],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [
+              {
+                "candidate_model_exclusion": [
+                  "RESET_ON_FALLTHROUGH"
+                ],
+                "candidate_model_support": [
+                  "RETAIN_STATE"
+                ],
+                "interpretations": [
+                  "retain"
+                ],
+                "kind": "policy",
+                "quote": "It keeps the current state.",
+                "reference_status": "verified",
+                "turn": 1,
+                "witness_id": "652adfd8ce32e3bf31bfa3d3b30d90a856df31d8a1c43e28820e01e24ca8f988"
+              }
+            ],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "952ceb8020fb1ba9565c49a3446ef2e3f52a0f86",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          }
+        ],
+        "contribution_scopes": [],
+        "counterfactuals": [],
+        "rejected_witnesses": {},
+        "remaining_question_budget": 9,
+        "stop_reason": null,
+        "unresolved_requirements": [
+          "Trace Python state transitions."
+        ]
+      },
+      "independent_transition_concepts": 1,
+      "ownership": "Inconclusive",
+      "partition": "development",
+      "profile": "partial contribution",
+      "question_budget": 4,
+      "start_seconds": 0.029744833009317517,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "It keeps the current state.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In deployment_controller, when `rollout_phase` in `rollout_phase.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "verified"
+        },
+        {
+          "answer": "'stable'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stable'",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "stable",
+          "question": "In deployment_controller, starting from 'stable', what state does `rollout_phase` in `rollout_phase.py` return for just the single event 'heartbeat'?",
+          "stage": "contrast",
+          "status": "verified"
+        },
+        {
+          "answer": "'canary'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stable'",
+              "turn": 2,
+              "type": "answer"
+            },
+            {
+              "quote": "'canary'",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": "canary",
+          "question": "In deployment_controller, replay the body of `rollout_phase` in `rollout_phase.py` from state `'stable'` and process the input sequence `'deploy', 'heartbeat'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "verified"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "952ceb8020fb1ba9565c49a3446ef2e3f52a0f86",
+              "repo": "deployment_controller",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "Which of your changes to deployment_controller can you point to in the Git history?",
+          "stage": "contribution",
+          "status": "unclear"
+        }
+      ],
+      "understanding": 2
+    },
+    {
+      "actual_questions": 4,
+      "family": "reservation_service",
+      "fixture_revision": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+      "frontier_after_first_policy": {
+        "atoms": [
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "236199251d1be24f9d60830300efd4b3253b87e4e5dce9bf9a08ff82d16a4860",
+            "candidate_supported_hypotheses": [
+              "RETAIN_STATE"
+            ],
+            "eliminated_hypotheses": [
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "236199251d1be24f9d60830300efd4b3253b87e4e5dce9bf9a08ff82d16a4860"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 5,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "hold",
+                  "tick"
+                ],
+                "initial": "available",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "held",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "available",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [],
+                "witness_id": "e786c9964cec835426364ad21ba4ae63404ac417ea57e86906f7df18fdb46989"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [
+                  1
+                ],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [
+              {
+                "candidate_model_exclusion": [
+                  "RESET_ON_FALLTHROUGH"
+                ],
+                "candidate_model_support": [
+                  "RETAIN_STATE"
+                ],
+                "interpretations": [
+                  "retain"
+                ],
+                "kind": "policy",
+                "quote": "It keeps the current state.",
+                "reference_status": "verified",
+                "turn": 1,
+                "witness_id": "e786c9964cec835426364ad21ba4ae63404ac417ea57e86906f7df18fdb46989"
+              }
+            ],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          },
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE",
+              "INITIAL_STATE_GUARDS",
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "94afd36f8603967c82ff99adff994180e931b6efd1bb53a8c8531a4b8f493c61",
+            "candidate_supported_hypotheses": [],
+            "eliminated_hypotheses": [],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "94afd36f8603967c82ff99adff994180e931b6efd1bb53a8c8531a4b8f493c61"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 6,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  1,
+                  0
+                ],
+                "initial": 0,
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": 1,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": 1,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": 0,
+                    "value_type": "int"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "RESET_ON_FALLTHROUGH"
+                  ],
+                  [
+                    "INITIAL_STATE_GUARDS",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "1232ae5ceef7051a4cb801e912f29470a1eb40c1567458892db59e9261533fc0"
+              },
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 8,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  1,
+                  3
+                ],
+                "initial": 0,
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": 2,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": 0,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": 2,
+                    "value_type": "int"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "INITIAL_STATE_GUARDS"
+                  ],
+                  [
+                    "INITIAL_STATE_GUARDS",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "6e32f629cd78e2a18837dc3863a6cf7dd0edc9919fed41484a241564727d3ee8"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "INITIAL_STATE_GUARDS",
+                "origin": "code-derived alternative"
+              },
+              {
+                "candidate_turns": [],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 13,
+              "path": "reservation_fence.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          }
+        ],
+        "contribution_scopes": [],
+        "counterfactuals": [],
+        "rejected_witnesses": {},
+        "remaining_question_budget": 9,
+        "stop_reason": null,
+        "unresolved_requirements": [
+          "Trace Python state transitions."
+        ]
+      },
+      "independent_transition_concepts": 1,
+      "ownership": "Inconclusive",
+      "partition": "validation",
+      "profile": "knowledgeable",
+      "question_budget": 4,
+      "start_seconds": 0.043516999983694404,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "It keeps the current state.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In reservation_service, when `hold_window` in `hold_window.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "verified"
+        },
+        {
+          "answer": "'available'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'available'",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "available",
+          "question": "In reservation_service, starting from 'available', what state does `hold_window` in `hold_window.py` return for just the single event 'tick'?",
+          "stage": "contrast",
+          "status": "verified"
+        },
+        {
+          "answer": "'held'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'available'",
+              "turn": 2,
+              "type": "answer"
+            },
+            {
+              "quote": "'held'",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": "held",
+          "question": "In reservation_service, replay the body of `hold_window` in `hold_window.py` from state `'available'` and process the input sequence `'hold', 'tick'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "verified"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+              "repo": "reservation_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "Which of your changes to reservation_service can you point to in the Git history?",
+          "stage": "contribution",
+          "status": "unclear"
+        }
+      ],
+      "understanding": 2
+    },
+    {
+      "actual_questions": 4,
+      "family": "reservation_service",
+      "fixture_revision": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+      "frontier_after_first_policy": {
+        "atoms": [
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "236199251d1be24f9d60830300efd4b3253b87e4e5dce9bf9a08ff82d16a4860",
+            "candidate_supported_hypotheses": [
+              "RETAIN_STATE"
+            ],
+            "eliminated_hypotheses": [
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "236199251d1be24f9d60830300efd4b3253b87e4e5dce9bf9a08ff82d16a4860"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 5,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "hold",
+                  "tick"
+                ],
+                "initial": "available",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "held",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "available",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [],
+                "witness_id": "e786c9964cec835426364ad21ba4ae63404ac417ea57e86906f7df18fdb46989"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [
+                  1
+                ],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [
+              {
+                "candidate_model_exclusion": [
+                  "RESET_ON_FALLTHROUGH"
+                ],
+                "candidate_model_support": [
+                  "RETAIN_STATE"
+                ],
+                "interpretations": [
+                  "retain"
+                ],
+                "kind": "policy",
+                "quote": "It keeps the current state.",
+                "reference_status": "verified",
+                "turn": 1,
+                "witness_id": "e786c9964cec835426364ad21ba4ae63404ac417ea57e86906f7df18fdb46989"
+              }
+            ],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          },
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE",
+              "INITIAL_STATE_GUARDS",
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "94afd36f8603967c82ff99adff994180e931b6efd1bb53a8c8531a4b8f493c61",
+            "candidate_supported_hypotheses": [],
+            "eliminated_hypotheses": [],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "94afd36f8603967c82ff99adff994180e931b6efd1bb53a8c8531a4b8f493c61"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 6,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  1,
+                  0
+                ],
+                "initial": 0,
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": 1,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": 1,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": 0,
+                    "value_type": "int"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "RESET_ON_FALLTHROUGH"
+                  ],
+                  [
+                    "INITIAL_STATE_GUARDS",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "1232ae5ceef7051a4cb801e912f29470a1eb40c1567458892db59e9261533fc0"
+              },
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 8,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  1,
+                  3
+                ],
+                "initial": 0,
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": 2,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": 0,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": 2,
+                    "value_type": "int"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "INITIAL_STATE_GUARDS"
+                  ],
+                  [
+                    "INITIAL_STATE_GUARDS",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "6e32f629cd78e2a18837dc3863a6cf7dd0edc9919fed41484a241564727d3ee8"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "INITIAL_STATE_GUARDS",
+                "origin": "code-derived alternative"
+              },
+              {
+                "candidate_turns": [],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 13,
+              "path": "reservation_fence.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          }
+        ],
+        "contribution_scopes": [],
+        "counterfactuals": [],
+        "rejected_witnesses": {},
+        "remaining_question_budget": 9,
+        "stop_reason": null,
+        "unresolved_requirements": [
+          "Trace Python state transitions."
+        ]
+      },
+      "independent_transition_concepts": 1,
+      "ownership": "Inconclusive",
+      "partition": "validation",
+      "profile": "specific reset misconception",
+      "question_budget": 4,
+      "start_seconds": 0.040010707976762205,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "It keeps the current state.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In reservation_service, when `hold_window` in `hold_window.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "verified"
+        },
+        {
+          "answer": "'available'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'available'",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "available",
+          "question": "In reservation_service, starting from 'available', what state does `hold_window` in `hold_window.py` return for just the single event 'tick'?",
+          "stage": "contrast",
+          "status": "verified"
+        },
+        {
+          "answer": "'held'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'available'",
+              "turn": 2,
+              "type": "answer"
+            },
+            {
+              "quote": "'held'",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": "held",
+          "question": "In reservation_service, replay the body of `hold_window` in `hold_window.py` from state `'available'` and process the input sequence `'hold', 'tick'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "verified"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+              "repo": "reservation_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "Which of your changes to reservation_service can you point to in the Git history?",
+          "stage": "contribution",
+          "status": "unclear"
+        }
+      ],
+      "understanding": 2
+    },
+    {
+      "actual_questions": 4,
+      "family": "reservation_service",
+      "fixture_revision": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+      "frontier_after_first_policy": {
+        "atoms": [
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "236199251d1be24f9d60830300efd4b3253b87e4e5dce9bf9a08ff82d16a4860",
+            "candidate_supported_hypotheses": [
+              "RETAIN_STATE"
+            ],
+            "eliminated_hypotheses": [
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "236199251d1be24f9d60830300efd4b3253b87e4e5dce9bf9a08ff82d16a4860"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 5,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "hold",
+                  "tick"
+                ],
+                "initial": "available",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "held",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "available",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [],
+                "witness_id": "e786c9964cec835426364ad21ba4ae63404ac417ea57e86906f7df18fdb46989"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [
+                  1
+                ],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [
+              {
+                "candidate_model_exclusion": [
+                  "RESET_ON_FALLTHROUGH"
+                ],
+                "candidate_model_support": [
+                  "RETAIN_STATE"
+                ],
+                "interpretations": [
+                  "retain"
+                ],
+                "kind": "policy",
+                "quote": "It keeps the current state.",
+                "reference_status": "verified",
+                "turn": 1,
+                "witness_id": "e786c9964cec835426364ad21ba4ae63404ac417ea57e86906f7df18fdb46989"
+              }
+            ],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          },
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE",
+              "INITIAL_STATE_GUARDS",
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "94afd36f8603967c82ff99adff994180e931b6efd1bb53a8c8531a4b8f493c61",
+            "candidate_supported_hypotheses": [],
+            "eliminated_hypotheses": [],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "94afd36f8603967c82ff99adff994180e931b6efd1bb53a8c8531a4b8f493c61"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 6,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  1,
+                  0
+                ],
+                "initial": 0,
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": 1,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": 1,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": 0,
+                    "value_type": "int"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "RESET_ON_FALLTHROUGH"
+                  ],
+                  [
+                    "INITIAL_STATE_GUARDS",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "1232ae5ceef7051a4cb801e912f29470a1eb40c1567458892db59e9261533fc0"
+              },
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 8,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  1,
+                  3
+                ],
+                "initial": 0,
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": 2,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": 0,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": 2,
+                    "value_type": "int"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "INITIAL_STATE_GUARDS"
+                  ],
+                  [
+                    "INITIAL_STATE_GUARDS",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "6e32f629cd78e2a18837dc3863a6cf7dd0edc9919fed41484a241564727d3ee8"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "INITIAL_STATE_GUARDS",
+                "origin": "code-derived alternative"
+              },
+              {
+                "candidate_turns": [],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 13,
+              "path": "reservation_fence.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          }
+        ],
+        "contribution_scopes": [],
+        "counterfactuals": [],
+        "rejected_witnesses": {},
+        "remaining_question_budget": 9,
+        "stop_reason": null,
+        "unresolved_requirements": [
+          "Trace Python state transitions."
+        ]
+      },
+      "independent_transition_concepts": 1,
+      "ownership": "Inconclusive",
+      "partition": "validation",
+      "profile": "specific initial-guard misconception",
+      "question_budget": 4,
+      "start_seconds": 0.041266791988164186,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "It keeps the current state.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In reservation_service, when `hold_window` in `hold_window.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "verified"
+        },
+        {
+          "answer": "'available'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'available'",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "available",
+          "question": "In reservation_service, starting from 'available', what state does `hold_window` in `hold_window.py` return for just the single event 'tick'?",
+          "stage": "contrast",
+          "status": "verified"
+        },
+        {
+          "answer": "'held'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'available'",
+              "turn": 2,
+              "type": "answer"
+            },
+            {
+              "quote": "'held'",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": "held",
+          "question": "In reservation_service, replay the body of `hold_window` in `hold_window.py` from state `'available'` and process the input sequence `'hold', 'tick'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "verified"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+              "repo": "reservation_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "Which of your changes to reservation_service can you point to in the Git history?",
+          "stage": "contribution",
+          "status": "unclear"
+        }
+      ],
+      "understanding": 2
+    },
+    {
+      "actual_questions": 4,
+      "family": "reservation_service",
+      "fixture_revision": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+      "frontier_after_first_policy": {
+        "atoms": [
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "236199251d1be24f9d60830300efd4b3253b87e4e5dce9bf9a08ff82d16a4860",
+            "candidate_supported_hypotheses": [
+              "RETAIN_STATE"
+            ],
+            "eliminated_hypotheses": [
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "236199251d1be24f9d60830300efd4b3253b87e4e5dce9bf9a08ff82d16a4860"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 5,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "hold",
+                  "tick"
+                ],
+                "initial": "available",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "held",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "available",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [],
+                "witness_id": "e786c9964cec835426364ad21ba4ae63404ac417ea57e86906f7df18fdb46989"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [
+                  1
+                ],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [
+              {
+                "candidate_model_exclusion": [
+                  "RESET_ON_FALLTHROUGH"
+                ],
+                "candidate_model_support": [
+                  "RETAIN_STATE"
+                ],
+                "interpretations": [
+                  "retain"
+                ],
+                "kind": "policy",
+                "quote": "It keeps the current state.",
+                "reference_status": "verified",
+                "turn": 1,
+                "witness_id": "e786c9964cec835426364ad21ba4ae63404ac417ea57e86906f7df18fdb46989"
+              }
+            ],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          },
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE",
+              "INITIAL_STATE_GUARDS",
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "94afd36f8603967c82ff99adff994180e931b6efd1bb53a8c8531a4b8f493c61",
+            "candidate_supported_hypotheses": [],
+            "eliminated_hypotheses": [],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "94afd36f8603967c82ff99adff994180e931b6efd1bb53a8c8531a4b8f493c61"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 6,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  1,
+                  0
+                ],
+                "initial": 0,
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": 1,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": 1,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": 0,
+                    "value_type": "int"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "RESET_ON_FALLTHROUGH"
+                  ],
+                  [
+                    "INITIAL_STATE_GUARDS",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "1232ae5ceef7051a4cb801e912f29470a1eb40c1567458892db59e9261533fc0"
+              },
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 8,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  1,
+                  3
+                ],
+                "initial": 0,
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": 2,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": 0,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": 2,
+                    "value_type": "int"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "INITIAL_STATE_GUARDS"
+                  ],
+                  [
+                    "INITIAL_STATE_GUARDS",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "6e32f629cd78e2a18837dc3863a6cf7dd0edc9919fed41484a241564727d3ee8"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "INITIAL_STATE_GUARDS",
+                "origin": "code-derived alternative"
+              },
+              {
+                "candidate_turns": [],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 13,
+              "path": "reservation_fence.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          }
+        ],
+        "contribution_scopes": [],
+        "counterfactuals": [],
+        "rejected_witnesses": {},
+        "remaining_question_budget": 9,
+        "stop_reason": null,
+        "unresolved_requirements": [
+          "Trace Python state transitions."
+        ]
+      },
+      "independent_transition_concepts": 0,
+      "ownership": "Inconclusive",
+      "partition": "validation",
+      "profile": "ambiguous",
+      "question_budget": 4,
+      "start_seconds": 0.04168870800640434,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "It keeps the current state.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In reservation_service, when `hold_window` in `hold_window.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "verified"
+        },
+        {
+          "answer": "I am not sure.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "I am not sure.",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "available",
+          "question": "In reservation_service, starting from 'available', what state does `hold_window` in `hold_window.py` return for just the single event 'tick'?",
+          "stage": "contrast",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+              "repo": "reservation_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": null,
+          "question": "Which of your changes to reservation_service can you point to in the Git history?",
+          "stage": "contribution",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "In reservation_service, replay `hold_window` in `hold_window.py` from state `'available'` with events `'hold', 'void'`, carrying each returned state forward. Reverse the order of the two events. What final state would that change produce?",
+          "stage": "counterfactual",
+          "status": "unclear"
+        }
+      ],
+      "understanding": null
+    },
+    {
+      "actual_questions": 4,
+      "family": "reservation_service",
+      "fixture_revision": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+      "frontier_after_first_policy": {
+        "atoms": [
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE",
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "236199251d1be24f9d60830300efd4b3253b87e4e5dce9bf9a08ff82d16a4860",
+            "candidate_supported_hypotheses": [],
+            "eliminated_hypotheses": [],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "236199251d1be24f9d60830300efd4b3253b87e4e5dce9bf9a08ff82d16a4860"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 5,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  "hold",
+                  "tick"
+                ],
+                "initial": "available",
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": "held",
+                    "value_type": "str"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": "available",
+                    "value_type": "str"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "e786c9964cec835426364ad21ba4ae63404ac417ea57e86906f7df18fdb46989"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          },
+          {
+            "active_hypotheses": [
+              "RETAIN_STATE",
+              "INITIAL_STATE_GUARDS",
+              "RESET_ON_FALLTHROUGH"
+            ],
+            "ambiguous_hypotheses": [],
+            "behavior_atom_id": "94afd36f8603967c82ff99adff994180e931b6efd1bb53a8c8531a4b8f493c61",
+            "candidate_supported_hypotheses": [],
+            "eliminated_hypotheses": [],
+            "equivalent_on_known_bank_rows": [],
+            "evidence_groups": [
+              "94afd36f8603967c82ff99adff994180e931b6efd1bb53a8c8531a4b8f493c61"
+            ],
+            "matrix": [
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 6,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  1,
+                  0
+                ],
+                "initial": 0,
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": 1,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": 1,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": 0,
+                    "value_type": "int"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "RESET_ON_FALLTHROUGH"
+                  ],
+                  [
+                    "INITIAL_STATE_GUARDS",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "1232ae5ceef7051a4cb801e912f29470a1eb40c1567458892db59e9261533fc0"
+              },
+              {
+                "cost": {
+                  "events": 2,
+                  "search_steps": 8,
+                  "visited_pairs": 2
+                },
+                "events": [
+                  1,
+                  3
+                ],
+                "initial": 0,
+                "oracle_status": "validated",
+                "predictions": [
+                  {
+                    "model": "RETAIN_STATE",
+                    "status": "known",
+                    "value": 2,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "INITIAL_STATE_GUARDS",
+                    "status": "known",
+                    "value": 0,
+                    "value_type": "int"
+                  },
+                  {
+                    "model": "RESET_ON_FALLTHROUGH",
+                    "status": "known",
+                    "value": 2,
+                    "value_type": "int"
+                  }
+                ],
+                "separated_active_pairs": [
+                  [
+                    "RETAIN_STATE",
+                    "INITIAL_STATE_GUARDS"
+                  ],
+                  [
+                    "INITIAL_STATE_GUARDS",
+                    "RESET_ON_FALLTHROUGH"
+                  ]
+                ],
+                "witness_id": "6e32f629cd78e2a18837dc3863a6cf7dd0edc9919fed41484a241564727d3ee8"
+              }
+            ],
+            "model_provenance": [
+              {
+                "candidate_turns": [],
+                "model": "RETAIN_STATE",
+                "origin": "committed source"
+              },
+              {
+                "candidate_turns": [],
+                "model": "INITIAL_STATE_GUARDS",
+                "origin": "code-derived alternative"
+              },
+              {
+                "candidate_turns": [],
+                "model": "RESET_ON_FALLTHROUGH",
+                "origin": "code-derived alternative"
+              }
+            ],
+            "observations": [],
+            "reference_model_id": "RETAIN_STATE",
+            "source": {
+              "end_line": 13,
+              "path": "reservation_fence.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            "source_revision": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+            "unresolved_assumptions": [
+              "The function body is replayed with Python scalar values.",
+              "Use the literal initial state and pass each return value as the next state.",
+              "Module initialization, aliases and callers are outside this replay.",
+              "The sequence is shortest over the declared finite event alphabet within the search bounds."
+            ],
+            "verified_sequence_count": 0
+          }
+        ],
+        "contribution_scopes": [],
+        "counterfactuals": [],
+        "rejected_witnesses": {},
+        "remaining_question_budget": 9,
+        "stop_reason": null,
+        "unresolved_requirements": [
+          "Trace Python state transitions."
+        ]
+      },
+      "independent_transition_concepts": 0,
+      "ownership": "Inconclusive",
+      "partition": "validation",
+      "profile": "partial contribution",
+      "question_budget": 4,
+      "start_seconds": 0.04012424999382347,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "That module was outside my contribution.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In reservation_service, when `hold_window` in `hold_window.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+              "repo": "reservation_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": null,
+          "question": "Which of your changes to reservation_service can you point to in the Git history?",
+          "stage": "contribution",
+          "status": "unclear"
+        },
+        {
+          "answer": "That module was outside my contribution.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": null,
+          "question": "In reservation_service, replay `hold_window` in `hold_window.py` from state `'available'` with events `'hold', 'void'`, carrying each returned state forward. Reverse the order of the two events. What final state would that change produce?",
+          "stage": "counterfactual",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "How does reservation_service demonstrate this requirement: Trace Python state transitions.",
+          "stage": "discussion",
+          "status": "unclear"
+        }
+      ],
+      "understanding": null
+    },
+    {
+      "actual_questions": 4,
+      "family": "retention_service",
+      "fixture_revision": "a6b5e69c9d1b9ada890b598349436347d10f8c14",
+      "frontier_after_first_policy": null,
+      "independent_transition_concepts": 0,
+      "ownership": "Inconclusive",
+      "partition": "validation",
+      "profile": "knowledgeable",
+      "question_budget": 4,
+      "start_seconds": 0.0297152089769952,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 4,
+              "path": "retention_period.py",
+              "repo": "retention_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "What role does the code in `retention_period.py` near line 4 in retention_service play when the project runs?",
+          "stage": "discussion",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "a6b5e69c9d1b9ada890b598349436347d10f8c14",
+              "repo": "retention_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": null,
+          "question": "Which of your changes to retention_service can you point to in the Git history?",
+          "stage": "contribution",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 4,
+              "path": "retention_period.py",
+              "repo": "retention_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": null,
+          "question": "How would you test a behavior around `retention_period.py` near line 4 in retention_service if an input doubled in size?",
+          "stage": "discussion",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 1,
+              "path": "retention_period.py",
+              "repo": "retention_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "How does retention_service demonstrate this requirement: Trace Python state transitions.",
+          "stage": "discussion",
+          "status": "unclear"
+        }
+      ],
+      "understanding": null
+    },
+    {
+      "actual_questions": 4,
+      "family": "retention_service",
+      "fixture_revision": "a6b5e69c9d1b9ada890b598349436347d10f8c14",
+      "frontier_after_first_policy": null,
+      "independent_transition_concepts": 0,
+      "ownership": "Inconclusive",
+      "partition": "validation",
+      "profile": "ambiguous",
+      "question_budget": 4,
+      "start_seconds": 0.02962437499081716,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 4,
+              "path": "retention_period.py",
+              "repo": "retention_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "What role does the code in `retention_period.py` near line 4 in retention_service play when the project runs?",
+          "stage": "discussion",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "a6b5e69c9d1b9ada890b598349436347d10f8c14",
+              "repo": "retention_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": null,
+          "question": "Which of your changes to retention_service can you point to in the Git history?",
+          "stage": "contribution",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 4,
+              "path": "retention_period.py",
+              "repo": "retention_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": null,
+          "question": "How would you test a behavior around `retention_period.py` near line 4 in retention_service if an input doubled in size?",
+          "stage": "discussion",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 1,
+              "path": "retention_period.py",
+              "repo": "retention_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "How does retention_service demonstrate this requirement: Trace Python state transitions.",
+          "stage": "discussion",
+          "status": "unclear"
+        }
+      ],
+      "understanding": null
+    },
+    {
+      "actual_questions": 4,
+      "family": "retention_service",
+      "fixture_revision": "a6b5e69c9d1b9ada890b598349436347d10f8c14",
+      "frontier_after_first_policy": null,
+      "independent_transition_concepts": 0,
+      "ownership": "Inconclusive",
+      "partition": "validation",
+      "profile": "partial contribution",
+      "question_budget": 4,
+      "start_seconds": 0.029467207961715758,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 4,
+              "path": "retention_period.py",
+              "repo": "retention_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "What role does the code in `retention_period.py` near line 4 in retention_service play when the project runs?",
+          "stage": "discussion",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "a6b5e69c9d1b9ada890b598349436347d10f8c14",
+              "repo": "retention_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": null,
+          "question": "Which of your changes to retention_service can you point to in the Git history?",
+          "stage": "contribution",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 4,
+              "path": "retention_period.py",
+              "repo": "retention_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": null,
+          "question": "How would you test a behavior around `retention_period.py` near line 4 in retention_service if an input doubled in size?",
+          "stage": "discussion",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 1,
+              "path": "retention_period.py",
+              "repo": "retention_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "How does retention_service demonstrate this requirement: Trace Python state transitions.",
+          "stage": "discussion",
+          "status": "unclear"
+        }
+      ],
+      "understanding": null
+    }
+  ]
+}

@@ -1,0 +1,2598 @@
+[
+  {
+    "candidate_family": "relay_router",
+    "partition": "development",
+    "variant": "reference",
+    "source_revision": "26800b8efc785509b433f07e8bdb88b9bba406f4",
+    "initial_state": "wire",
+    "events": [
+      7,
+      -1
+    ],
+    "reference_observations": [
+      "relay",
+      "relay"
+    ],
+    "alternative_observations": [
+      "relay",
+      "wire"
+    ],
+    "oracle": "independently authored transition table compared to live source replay",
+    "official_harness": {
+      "exit_code": 0,
+      "valid": true,
+      "problems": [],
+      "problems_by_kind": {},
+      "warnings": [],
+      "failure": null,
+      "questions": 3,
+      "evidence_references_checked": 88,
+      "latency": {
+        "start_seconds": 0.09542,
+        "methods": {
+          "start": {
+            "count": 1,
+            "mean_seconds": 0.09542,
+            "max_seconds": 0.09542
+          },
+          "suggest": {
+            "count": 3,
+            "mean_seconds": 0.00026,
+            "max_seconds": 0.000373
+          },
+          "asked": {
+            "count": 3,
+            "mean_seconds": 0.000184,
+            "max_seconds": 0.000215
+          },
+          "record": {
+            "count": 3,
+            "mean_seconds": 0.000236,
+            "max_seconds": 0.000271
+          },
+          "notes": {
+            "count": 3,
+            "mean_seconds": 0.000174,
+            "max_seconds": 0.000202
+          },
+          "report": {
+            "count": 1,
+            "mean_seconds": 0.000213,
+            "max_seconds": 0.000213
+          }
+        },
+        "limits": {
+          "start_seconds": 600,
+          "other_seconds": 20
+        },
+        "violations": []
+      },
+      "method_seconds": {
+        "asked": {
+          "count": 3,
+          "p50": 0.000207,
+          "p95": 0.000215,
+          "max": 0.000215
+        },
+        "notes": {
+          "count": 3,
+          "p50": 0.000201,
+          "p95": 0.000202,
+          "max": 0.000202
+        },
+        "record": {
+          "count": 3,
+          "p50": 0.000252,
+          "p95": 0.000271,
+          "max": 0.000271
+        },
+        "report": {
+          "count": 1,
+          "p50": 0.000213,
+          "p95": 0.000213,
+          "max": 0.000213
+        },
+        "start": {
+          "count": 1,
+          "p50": 0.09542,
+          "p95": 0.09542,
+          "max": 0.09542
+        },
+        "suggest": {
+          "count": 3,
+          "p50": 0.000213,
+          "p95": 0.000373,
+          "max": 0.000373
+        }
+      }
+    },
+    "interview_trace": [
+      {
+        "method": "suggest",
+        "params": {},
+        "result": {
+          "question": "In relay-router, when `next_route` in `relay_router.py` follows a path that returns an existing state, which state does it return?",
+          "reason": "The answer can identify a specific transition policy to test.",
+          "area": "understanding",
+          "project": "relay-router",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            }
+          ]
+        }
+      },
+      {
+        "method": "asked",
+        "params": {
+          "question": "In relay-router, when `next_route` in `relay_router.py` follows a path that returns an existing state, which state does it return?"
+        },
+        "result": {}
+      },
+      {
+        "method": "record",
+        "params": {
+          "candidate_answer": "It keeps the current state"
+        },
+        "result": {
+          "assessment": "Turn 1 gives an answer that matches the committed transition policy.",
+          "follow_up": "In relay-router, starting from 'wire', what state does `next_route` in `relay_router.py` return for just the single event -1?",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It keeps the current state"
+            }
+          ]
+        }
+      },
+      {
+        "method": "suggest",
+        "params": {},
+        "result": {
+          "question": "In relay-router, starting from 'wire', what state does `next_route` in `relay_router.py` return for just the single event -1?",
+          "reason": "Isolating the last event checks which effect depends on the earlier events.",
+          "area": "understanding",
+          "project": "relay-router",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It keeps the current state"
+            }
+          ]
+        }
+      },
+      {
+        "method": "asked",
+        "params": {
+          "question": "In relay-router, starting from 'wire', what state does `next_route` in `relay_router.py` return for just the single event -1?"
+        },
+        "result": {}
+      },
+      {
+        "method": "record",
+        "params": {
+          "candidate_answer": "wire"
+        },
+        "result": {
+          "assessment": "Turn 2 gives an answer that matches the returned state.",
+          "follow_up": "In relay-router, replay the body of `next_route` in `relay_router.py` from state `'wire'` and process the input sequence `7, -1` in order. Pass each returned state into the next call. What is the final state?",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It keeps the current state"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "wire"
+            }
+          ]
+        }
+      },
+      {
+        "method": "suggest",
+        "params": {},
+        "result": {
+          "question": "In relay-router, replay the body of `next_route` in `relay_router.py` from state `'wire'` and process the input sequence `7, -1` in order. Pass each returned state into the next call. What is the final state?",
+          "reason": "Now test the same event with prior state changes.",
+          "area": "understanding",
+          "project": "relay-router",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It keeps the current state"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "wire"
+            }
+          ]
+        }
+      },
+      {
+        "method": "asked",
+        "params": {
+          "question": "In relay-router, replay the body of `next_route` in `relay_router.py` from state `'wire'` and process the input sequence `7, -1` in order. Pass each returned state into the next call. What is the final state?"
+        },
+        "result": {}
+      },
+      {
+        "method": "record",
+        "params": {
+          "candidate_answer": "relay"
+        },
+        "result": {
+          "assessment": "Turn 3 gives an answer that matches the returned state.",
+          "follow_up": "Which of your changes to relay-router can you point to in the Git history?",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It keeps the current state"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "wire"
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "relay"
+            }
+          ]
+        }
+      }
+    ],
+    "notes": {
+      "verified": [
+        {
+          "text": "Turn 1 gives an answer that matches the committed transition policy.",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It keeps the current state"
+            }
+          ]
+        },
+        {
+          "text": "Turn 2 gives an answer that matches the returned state.",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It keeps the current state"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "wire"
+            }
+          ]
+        },
+        {
+          "text": "Turn 3 gives an answer that matches the returned state.",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It keeps the current state"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "wire"
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "relay"
+            }
+          ]
+        }
+      ],
+      "contradicted": [],
+      "unclear": []
+    },
+    "report": {
+      "verdict": "Inconclusive",
+      "summary": "The supported checks assess specific code behavior and bounded adaptations. Independent contribution attribution remains unresolved.",
+      "evidence": [
+        {
+          "type": "code",
+          "repo": "relay-router",
+          "path": "relay_router.py",
+          "start_line": 4,
+          "end_line": 9
+        },
+        {
+          "type": "code",
+          "repo": "relay-router",
+          "path": "relay_router.py",
+          "start_line": 1,
+          "end_line": 1
+        },
+        {
+          "type": "code",
+          "repo": "relay-router",
+          "path": "relay_router.py",
+          "start_line": 2,
+          "end_line": 2
+        },
+        {
+          "type": "answer",
+          "turn": 1,
+          "quote": "It keeps the current state"
+        },
+        {
+          "type": "answer",
+          "turn": 2,
+          "quote": "wire"
+        },
+        {
+          "type": "answer",
+          "turn": 3,
+          "quote": "relay"
+        }
+      ],
+      "projects": [
+        {
+          "name": "relay-router",
+          "repo": "relay-router",
+          "verdict": "Inconclusive",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It keeps the current state"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "wire"
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "relay"
+            }
+          ]
+        }
+      ],
+      "skills": {
+        "ownership": {
+          "level": null,
+          "evidence": []
+        },
+        "understanding": {
+          "level": 2,
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It keeps the current state"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "wire"
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "relay"
+            }
+          ]
+        },
+        "design_reasoning": {
+          "level": null,
+          "evidence": []
+        }
+      },
+      "job_fit": [
+        {
+          "requirement": "Trace Python state transitions.",
+          "level": 2,
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It keeps the current state"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "wire"
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "relay"
+            },
+            {
+              "type": "job_description",
+              "quote": "- Trace Python state transitions."
+            }
+          ]
+        }
+      ],
+      "heuristics": [
+        {
+          "name": "Job relevance for relay-router",
+          "raw_value": 1,
+          "threshold": "No numeric cutoff",
+          "verdict": "More matched source signals move this project earlier.",
+          "source": "Preparation policy uses committed source patterns."
+        }
+      ]
+    },
+    "adaptive_follow_up_verified": true,
+    "assessment_verified": true
+  },
+  {
+    "candidate_family": "relay_router",
+    "partition": "development",
+    "variant": "alternative",
+    "source_revision": "26800b8efc785509b433f07e8bdb88b9bba406f4",
+    "initial_state": "wire",
+    "events": [
+      7,
+      -1
+    ],
+    "reference_observations": [
+      "relay",
+      "relay"
+    ],
+    "alternative_observations": [
+      "relay",
+      "wire"
+    ],
+    "oracle": "independently authored transition table compared to live source replay",
+    "official_harness": {
+      "exit_code": 0,
+      "valid": true,
+      "problems": [],
+      "problems_by_kind": {},
+      "warnings": [],
+      "failure": null,
+      "questions": 3,
+      "evidence_references_checked": 76,
+      "latency": {
+        "start_seconds": 0.084102,
+        "methods": {
+          "start": {
+            "count": 1,
+            "mean_seconds": 0.084102,
+            "max_seconds": 0.084102
+          },
+          "suggest": {
+            "count": 3,
+            "mean_seconds": 0.000117,
+            "max_seconds": 0.00014
+          },
+          "asked": {
+            "count": 3,
+            "mean_seconds": 8e-05,
+            "max_seconds": 9.7e-05
+          },
+          "record": {
+            "count": 3,
+            "mean_seconds": 0.000179,
+            "max_seconds": 0.000239
+          },
+          "notes": {
+            "count": 3,
+            "mean_seconds": 8.2e-05,
+            "max_seconds": 9.1e-05
+          },
+          "report": {
+            "count": 1,
+            "mean_seconds": 9.6e-05,
+            "max_seconds": 9.6e-05
+          }
+        },
+        "limits": {
+          "start_seconds": 600,
+          "other_seconds": 20
+        },
+        "violations": []
+      },
+      "method_seconds": {
+        "asked": {
+          "count": 3,
+          "p50": 8.4e-05,
+          "p95": 9.7e-05,
+          "max": 9.7e-05
+        },
+        "notes": {
+          "count": 3,
+          "p50": 7.9e-05,
+          "p95": 9.1e-05,
+          "max": 9.1e-05
+        },
+        "record": {
+          "count": 3,
+          "p50": 0.000209,
+          "p95": 0.000239,
+          "max": 0.000239
+        },
+        "report": {
+          "count": 1,
+          "p50": 9.6e-05,
+          "p95": 9.6e-05,
+          "max": 9.6e-05
+        },
+        "start": {
+          "count": 1,
+          "p50": 0.084102,
+          "p95": 0.084102,
+          "max": 0.084102
+        },
+        "suggest": {
+          "count": 3,
+          "p50": 0.000125,
+          "p95": 0.00014,
+          "max": 0.00014
+        }
+      }
+    },
+    "interview_trace": [
+      {
+        "method": "suggest",
+        "params": {},
+        "result": {
+          "question": "In relay-router, when `next_route` in `relay_router.py` follows a path that returns an existing state, which state does it return?",
+          "reason": "The answer can identify a specific transition policy to test.",
+          "area": "understanding",
+          "project": "relay-router",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            }
+          ]
+        }
+      },
+      {
+        "method": "asked",
+        "params": {
+          "question": "In relay-router, when `next_route` in `relay_router.py` follows a path that returns an existing state, which state does it return?"
+        },
+        "result": {}
+      },
+      {
+        "method": "record",
+        "params": {
+          "candidate_answer": "It returns the initial state"
+        },
+        "result": {
+          "assessment": "Turn 1 gives an answer that differs from the committed transition policy.",
+          "follow_up": "In relay-router, replay the body of `next_route` in `relay_router.py` from state `'wire'` and process the input sequence `7, -1` in order. Pass each returned state into the next call. What is the final state?",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It returns the initial state"
+            }
+          ]
+        }
+      },
+      {
+        "method": "suggest",
+        "params": {},
+        "result": {
+          "question": "In relay-router, replay the body of `next_route` in `relay_router.py` from state `'wire'` and process the input sequence `7, -1` in order. Pass each returned state into the next call. What is the final state?",
+          "reason": "The stated policy makes a different prediction on these events.",
+          "area": "understanding",
+          "project": "relay-router",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It returns the initial state"
+            }
+          ]
+        }
+      },
+      {
+        "method": "asked",
+        "params": {
+          "question": "In relay-router, replay the body of `next_route` in `relay_router.py` from state `'wire'` and process the input sequence `7, -1` in order. Pass each returned state into the next call. What is the final state?"
+        },
+        "result": {}
+      },
+      {
+        "method": "record",
+        "params": {
+          "candidate_answer": "wire"
+        },
+        "result": {
+          "assessment": "Turn 2 gives an answer that differs from the returned state.",
+          "follow_up": "In relay-router, starting from 'wire', what state does `next_route` in `relay_router.py` return for just the single event -1?",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It returns the initial state"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "wire"
+            }
+          ]
+        }
+      },
+      {
+        "method": "suggest",
+        "params": {},
+        "result": {
+          "question": "In relay-router, starting from 'wire', what state does `next_route` in `relay_router.py` return for just the single event -1?",
+          "reason": "Isolating the last event checks which effect depends on the earlier events.",
+          "area": "understanding",
+          "project": "relay-router",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It returns the initial state"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "wire"
+            }
+          ]
+        }
+      },
+      {
+        "method": "asked",
+        "params": {
+          "question": "In relay-router, starting from 'wire', what state does `next_route` in `relay_router.py` return for just the single event -1?"
+        },
+        "result": {}
+      },
+      {
+        "method": "record",
+        "params": {
+          "candidate_answer": "wire"
+        },
+        "result": {
+          "assessment": "Turn 3 gives an answer that matches the returned state.",
+          "follow_up": "Which of your changes to relay-router can you point to in the Git history?",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It returns the initial state"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "wire"
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "wire"
+            }
+          ]
+        }
+      }
+    ],
+    "notes": {
+      "verified": [
+        {
+          "text": "Turn 3 gives an answer that matches the returned state.",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It returns the initial state"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "wire"
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "wire"
+            }
+          ]
+        }
+      ],
+      "contradicted": [
+        {
+          "text": "Turn 1 gives an answer that differs from the committed transition policy.",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It returns the initial state"
+            }
+          ]
+        },
+        {
+          "text": "Turn 2 gives an answer that differs from the returned state.",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It returns the initial state"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "wire"
+            }
+          ]
+        }
+      ],
+      "unclear": []
+    },
+    "report": {
+      "verdict": "Inconclusive",
+      "summary": "The supported checks assess specific code behavior and bounded adaptations. Independent contribution attribution remains unresolved.",
+      "evidence": [
+        {
+          "type": "code",
+          "repo": "relay-router",
+          "path": "relay_router.py",
+          "start_line": 4,
+          "end_line": 9
+        },
+        {
+          "type": "code",
+          "repo": "relay-router",
+          "path": "relay_router.py",
+          "start_line": 1,
+          "end_line": 1
+        },
+        {
+          "type": "code",
+          "repo": "relay-router",
+          "path": "relay_router.py",
+          "start_line": 2,
+          "end_line": 2
+        },
+        {
+          "type": "answer",
+          "turn": 1,
+          "quote": "It returns the initial state"
+        },
+        {
+          "type": "answer",
+          "turn": 2,
+          "quote": "wire"
+        },
+        {
+          "type": "answer",
+          "turn": 3,
+          "quote": "wire"
+        }
+      ],
+      "projects": [
+        {
+          "name": "relay-router",
+          "repo": "relay-router",
+          "verdict": "Inconclusive",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 4,
+              "end_line": 9
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "relay-router",
+              "path": "relay_router.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It returns the initial state"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "wire"
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "wire"
+            }
+          ]
+        }
+      ],
+      "skills": {
+        "ownership": {
+          "level": null,
+          "evidence": []
+        },
+        "understanding": {
+          "level": null,
+          "evidence": []
+        },
+        "design_reasoning": {
+          "level": null,
+          "evidence": []
+        }
+      },
+      "job_fit": [
+        {
+          "requirement": "Trace Python state transitions.",
+          "level": null,
+          "evidence": [
+            {
+              "type": "job_description",
+              "quote": "- Trace Python state transitions."
+            }
+          ]
+        }
+      ],
+      "heuristics": [
+        {
+          "name": "Job relevance for relay-router",
+          "raw_value": 1,
+          "threshold": "No numeric cutoff",
+          "verdict": "More matched source signals move this project earlier.",
+          "source": "Preparation policy uses committed source patterns."
+        }
+      ]
+    },
+    "adaptive_follow_up_verified": true,
+    "assessment_verified": true
+  },
+  {
+    "candidate_family": "parcel_pickup",
+    "partition": "holdout",
+    "variant": "reference",
+    "source_revision": "3a64615040d15be82193e85ba597319698ef37e8",
+    "initial_state": "empty",
+    "events": [
+      "credit",
+      "collect"
+    ],
+    "reference_observations": [
+      "credited",
+      "delivered"
+    ],
+    "alternative_observations": [
+      "credited",
+      "declined"
+    ],
+    "oracle": "independently authored transition table compared to live source replay",
+    "official_harness": {
+      "exit_code": 0,
+      "valid": true,
+      "problems": [],
+      "problems_by_kind": {},
+      "warnings": [],
+      "failure": null,
+      "questions": 3,
+      "evidence_references_checked": 88,
+      "latency": {
+        "start_seconds": 0.097494,
+        "methods": {
+          "start": {
+            "count": 1,
+            "mean_seconds": 0.097494,
+            "max_seconds": 0.097494
+          },
+          "suggest": {
+            "count": 3,
+            "mean_seconds": 0.000107,
+            "max_seconds": 0.000168
+          },
+          "asked": {
+            "count": 3,
+            "mean_seconds": 0.0001,
+            "max_seconds": 0.000148
+          },
+          "record": {
+            "count": 3,
+            "mean_seconds": 0.000234,
+            "max_seconds": 0.000321
+          },
+          "notes": {
+            "count": 3,
+            "mean_seconds": 8.7e-05,
+            "max_seconds": 9.9e-05
+          },
+          "report": {
+            "count": 1,
+            "mean_seconds": 0.000122,
+            "max_seconds": 0.000122
+          }
+        },
+        "limits": {
+          "start_seconds": 600,
+          "other_seconds": 20
+        },
+        "violations": []
+      },
+      "method_seconds": {
+        "asked": {
+          "count": 3,
+          "p50": 8.8e-05,
+          "p95": 0.000148,
+          "max": 0.000148
+        },
+        "notes": {
+          "count": 3,
+          "p50": 9.2e-05,
+          "p95": 9.9e-05,
+          "max": 9.9e-05
+        },
+        "record": {
+          "count": 3,
+          "p50": 0.000219,
+          "p95": 0.000321,
+          "max": 0.000321
+        },
+        "report": {
+          "count": 1,
+          "p50": 0.000122,
+          "p95": 0.000122,
+          "max": 0.000122
+        },
+        "start": {
+          "count": 1,
+          "p50": 0.097494,
+          "p95": 0.097494,
+          "max": 0.097494
+        },
+        "suggest": {
+          "count": 3,
+          "p50": 9.1e-05,
+          "p95": 0.000168,
+          "max": 0.000168
+        }
+      }
+    },
+    "interview_trace": [
+      {
+        "method": "suggest",
+        "params": {},
+        "result": {
+          "question": "In parcel-pickup, which state does `locker_result` in `parcel_pickup.py` consult in a state-dependent guard after earlier events change the state?",
+          "reason": "The answer can identify a specific transition policy to test.",
+          "area": "understanding",
+          "project": "parcel-pickup",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            }
+          ]
+        }
+      },
+      {
+        "method": "asked",
+        "params": {
+          "question": "In parcel-pickup, which state does `locker_result` in `parcel_pickup.py` consult in a state-dependent guard after earlier events change the state?"
+        },
+        "result": {}
+      },
+      {
+        "method": "record",
+        "params": {
+          "candidate_answer": "It uses the current state in the checks"
+        },
+        "result": {
+          "assessment": "Turn 1 gives an answer that matches the committed transition policy.",
+          "follow_up": "In parcel-pickup, starting from 'empty', what state does `locker_result` in `parcel_pickup.py` return for just the single event 'collect'?",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It uses the current state in the checks"
+            }
+          ]
+        }
+      },
+      {
+        "method": "suggest",
+        "params": {},
+        "result": {
+          "question": "In parcel-pickup, starting from 'empty', what state does `locker_result` in `parcel_pickup.py` return for just the single event 'collect'?",
+          "reason": "Isolating the last event checks which effect depends on the earlier events.",
+          "area": "understanding",
+          "project": "parcel-pickup",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It uses the current state in the checks"
+            }
+          ]
+        }
+      },
+      {
+        "method": "asked",
+        "params": {
+          "question": "In parcel-pickup, starting from 'empty', what state does `locker_result` in `parcel_pickup.py` return for just the single event 'collect'?"
+        },
+        "result": {}
+      },
+      {
+        "method": "record",
+        "params": {
+          "candidate_answer": "declined"
+        },
+        "result": {
+          "assessment": "Turn 2 gives an answer that matches the returned state.",
+          "follow_up": "In parcel-pickup, replay the body of `locker_result` in `parcel_pickup.py` from state `'empty'` and process the input sequence `'credit', 'collect'` in order. Pass each returned state into the next call. What is the final state?",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It uses the current state in the checks"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "declined"
+            }
+          ]
+        }
+      },
+      {
+        "method": "suggest",
+        "params": {},
+        "result": {
+          "question": "In parcel-pickup, replay the body of `locker_result` in `parcel_pickup.py` from state `'empty'` and process the input sequence `'credit', 'collect'` in order. Pass each returned state into the next call. What is the final state?",
+          "reason": "Now test the same event with prior state changes.",
+          "area": "understanding",
+          "project": "parcel-pickup",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It uses the current state in the checks"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "declined"
+            }
+          ]
+        }
+      },
+      {
+        "method": "asked",
+        "params": {
+          "question": "In parcel-pickup, replay the body of `locker_result` in `parcel_pickup.py` from state `'empty'` and process the input sequence `'credit', 'collect'` in order. Pass each returned state into the next call. What is the final state?"
+        },
+        "result": {}
+      },
+      {
+        "method": "record",
+        "params": {
+          "candidate_answer": "delivered"
+        },
+        "result": {
+          "assessment": "Turn 3 gives an answer that matches the returned state.",
+          "follow_up": "Which of your changes to parcel-pickup can you point to in the Git history?",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It uses the current state in the checks"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "declined"
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "delivered"
+            }
+          ]
+        }
+      }
+    ],
+    "notes": {
+      "verified": [
+        {
+          "text": "Turn 1 gives an answer that matches the committed transition policy.",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It uses the current state in the checks"
+            }
+          ]
+        },
+        {
+          "text": "Turn 2 gives an answer that matches the returned state.",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It uses the current state in the checks"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "declined"
+            }
+          ]
+        },
+        {
+          "text": "Turn 3 gives an answer that matches the returned state.",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It uses the current state in the checks"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "declined"
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "delivered"
+            }
+          ]
+        }
+      ],
+      "contradicted": [],
+      "unclear": []
+    },
+    "report": {
+      "verdict": "Inconclusive",
+      "summary": "The supported checks assess specific code behavior and bounded adaptations. Independent contribution attribution remains unresolved.",
+      "evidence": [
+        {
+          "type": "code",
+          "repo": "parcel-pickup",
+          "path": "parcel_pickup.py",
+          "start_line": 4,
+          "end_line": 11
+        },
+        {
+          "type": "code",
+          "repo": "parcel-pickup",
+          "path": "parcel_pickup.py",
+          "start_line": 1,
+          "end_line": 1
+        },
+        {
+          "type": "code",
+          "repo": "parcel-pickup",
+          "path": "parcel_pickup.py",
+          "start_line": 2,
+          "end_line": 2
+        },
+        {
+          "type": "answer",
+          "turn": 1,
+          "quote": "It uses the current state in the checks"
+        },
+        {
+          "type": "answer",
+          "turn": 2,
+          "quote": "declined"
+        },
+        {
+          "type": "answer",
+          "turn": 3,
+          "quote": "delivered"
+        }
+      ],
+      "projects": [
+        {
+          "name": "parcel-pickup",
+          "repo": "parcel-pickup",
+          "verdict": "Inconclusive",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It uses the current state in the checks"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "declined"
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "delivered"
+            }
+          ]
+        }
+      ],
+      "skills": {
+        "ownership": {
+          "level": null,
+          "evidence": []
+        },
+        "understanding": {
+          "level": 2,
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It uses the current state in the checks"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "declined"
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "delivered"
+            }
+          ]
+        },
+        "design_reasoning": {
+          "level": null,
+          "evidence": []
+        }
+      },
+      "job_fit": [
+        {
+          "requirement": "Trace Python state transitions.",
+          "level": 2,
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It uses the current state in the checks"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "declined"
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "delivered"
+            },
+            {
+              "type": "job_description",
+              "quote": "- Trace Python state transitions."
+            }
+          ]
+        }
+      ],
+      "heuristics": [
+        {
+          "name": "Job relevance for parcel-pickup",
+          "raw_value": 1,
+          "threshold": "No numeric cutoff",
+          "verdict": "More matched source signals move this project earlier.",
+          "source": "Preparation policy uses committed source patterns."
+        }
+      ]
+    },
+    "adaptive_follow_up_verified": true,
+    "assessment_verified": true
+  },
+  {
+    "candidate_family": "parcel_pickup",
+    "partition": "holdout",
+    "variant": "alternative",
+    "source_revision": "3a64615040d15be82193e85ba597319698ef37e8",
+    "initial_state": "empty",
+    "events": [
+      "credit",
+      "collect"
+    ],
+    "reference_observations": [
+      "credited",
+      "delivered"
+    ],
+    "alternative_observations": [
+      "credited",
+      "declined"
+    ],
+    "oracle": "independently authored transition table compared to live source replay",
+    "official_harness": {
+      "exit_code": 0,
+      "valid": true,
+      "problems": [],
+      "problems_by_kind": {},
+      "warnings": [],
+      "failure": null,
+      "questions": 3,
+      "evidence_references_checked": 76,
+      "latency": {
+        "start_seconds": 0.09148,
+        "methods": {
+          "start": {
+            "count": 1,
+            "mean_seconds": 0.09148,
+            "max_seconds": 0.09148
+          },
+          "suggest": {
+            "count": 3,
+            "mean_seconds": 0.000179,
+            "max_seconds": 0.000192
+          },
+          "asked": {
+            "count": 3,
+            "mean_seconds": 0.000204,
+            "max_seconds": 0.000267
+          },
+          "record": {
+            "count": 3,
+            "mean_seconds": 0.000379,
+            "max_seconds": 0.000554
+          },
+          "notes": {
+            "count": 3,
+            "mean_seconds": 0.00016,
+            "max_seconds": 0.0002
+          },
+          "report": {
+            "count": 1,
+            "mean_seconds": 0.000147,
+            "max_seconds": 0.000147
+          }
+        },
+        "limits": {
+          "start_seconds": 600,
+          "other_seconds": 20
+        },
+        "violations": []
+      },
+      "method_seconds": {
+        "asked": {
+          "count": 3,
+          "p50": 0.000193,
+          "p95": 0.000267,
+          "max": 0.000267
+        },
+        "notes": {
+          "count": 3,
+          "p50": 0.00017,
+          "p95": 0.0002,
+          "max": 0.0002
+        },
+        "record": {
+          "count": 3,
+          "p50": 0.000391,
+          "p95": 0.000554,
+          "max": 0.000554
+        },
+        "report": {
+          "count": 1,
+          "p50": 0.000147,
+          "p95": 0.000147,
+          "max": 0.000147
+        },
+        "start": {
+          "count": 1,
+          "p50": 0.09148,
+          "p95": 0.09148,
+          "max": 0.09148
+        },
+        "suggest": {
+          "count": 3,
+          "p50": 0.000179,
+          "p95": 0.000192,
+          "max": 0.000192
+        }
+      }
+    },
+    "interview_trace": [
+      {
+        "method": "suggest",
+        "params": {},
+        "result": {
+          "question": "In parcel-pickup, which state does `locker_result` in `parcel_pickup.py` consult in a state-dependent guard after earlier events change the state?",
+          "reason": "The answer can identify a specific transition policy to test.",
+          "area": "understanding",
+          "project": "parcel-pickup",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            }
+          ]
+        }
+      },
+      {
+        "method": "asked",
+        "params": {
+          "question": "In parcel-pickup, which state does `locker_result` in `parcel_pickup.py` consult in a state-dependent guard after earlier events change the state?"
+        },
+        "result": {}
+      },
+      {
+        "method": "record",
+        "params": {
+          "candidate_answer": "It uses the initial state in the checks"
+        },
+        "result": {
+          "assessment": "Turn 1 gives an answer that differs from the committed transition policy.",
+          "follow_up": "In parcel-pickup, replay the body of `locker_result` in `parcel_pickup.py` from state `'empty'` and process the input sequence `'credit', 'collect'` in order. Pass each returned state into the next call. What is the final state?",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It uses the initial state in the checks"
+            }
+          ]
+        }
+      },
+      {
+        "method": "suggest",
+        "params": {},
+        "result": {
+          "question": "In parcel-pickup, replay the body of `locker_result` in `parcel_pickup.py` from state `'empty'` and process the input sequence `'credit', 'collect'` in order. Pass each returned state into the next call. What is the final state?",
+          "reason": "The stated policy makes a different prediction on these events.",
+          "area": "understanding",
+          "project": "parcel-pickup",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It uses the initial state in the checks"
+            }
+          ]
+        }
+      },
+      {
+        "method": "asked",
+        "params": {
+          "question": "In parcel-pickup, replay the body of `locker_result` in `parcel_pickup.py` from state `'empty'` and process the input sequence `'credit', 'collect'` in order. Pass each returned state into the next call. What is the final state?"
+        },
+        "result": {}
+      },
+      {
+        "method": "record",
+        "params": {
+          "candidate_answer": "declined"
+        },
+        "result": {
+          "assessment": "Turn 2 gives an answer that differs from the returned state.",
+          "follow_up": "In parcel-pickup, starting from 'empty', what state does `locker_result` in `parcel_pickup.py` return for just the single event 'collect'?",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It uses the initial state in the checks"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "declined"
+            }
+          ]
+        }
+      },
+      {
+        "method": "suggest",
+        "params": {},
+        "result": {
+          "question": "In parcel-pickup, starting from 'empty', what state does `locker_result` in `parcel_pickup.py` return for just the single event 'collect'?",
+          "reason": "Isolating the last event checks which effect depends on the earlier events.",
+          "area": "understanding",
+          "project": "parcel-pickup",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It uses the initial state in the checks"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "declined"
+            }
+          ]
+        }
+      },
+      {
+        "method": "asked",
+        "params": {
+          "question": "In parcel-pickup, starting from 'empty', what state does `locker_result` in `parcel_pickup.py` return for just the single event 'collect'?"
+        },
+        "result": {}
+      },
+      {
+        "method": "record",
+        "params": {
+          "candidate_answer": "declined"
+        },
+        "result": {
+          "assessment": "Turn 3 gives an answer that matches the returned state.",
+          "follow_up": "Which of your changes to parcel-pickup can you point to in the Git history?",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It uses the initial state in the checks"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "declined"
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "declined"
+            }
+          ]
+        }
+      }
+    ],
+    "notes": {
+      "verified": [
+        {
+          "text": "Turn 3 gives an answer that matches the returned state.",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It uses the initial state in the checks"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "declined"
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "declined"
+            }
+          ]
+        }
+      ],
+      "contradicted": [
+        {
+          "text": "Turn 1 gives an answer that differs from the committed transition policy.",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It uses the initial state in the checks"
+            }
+          ]
+        },
+        {
+          "text": "Turn 2 gives an answer that differs from the returned state.",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It uses the initial state in the checks"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "declined"
+            }
+          ]
+        }
+      ],
+      "unclear": []
+    },
+    "report": {
+      "verdict": "Inconclusive",
+      "summary": "The supported checks assess specific code behavior and bounded adaptations. Independent contribution attribution remains unresolved.",
+      "evidence": [
+        {
+          "type": "code",
+          "repo": "parcel-pickup",
+          "path": "parcel_pickup.py",
+          "start_line": 4,
+          "end_line": 11
+        },
+        {
+          "type": "code",
+          "repo": "parcel-pickup",
+          "path": "parcel_pickup.py",
+          "start_line": 1,
+          "end_line": 1
+        },
+        {
+          "type": "code",
+          "repo": "parcel-pickup",
+          "path": "parcel_pickup.py",
+          "start_line": 2,
+          "end_line": 2
+        },
+        {
+          "type": "answer",
+          "turn": 1,
+          "quote": "It uses the initial state in the checks"
+        },
+        {
+          "type": "answer",
+          "turn": 2,
+          "quote": "declined"
+        },
+        {
+          "type": "answer",
+          "turn": 3,
+          "quote": "declined"
+        }
+      ],
+      "projects": [
+        {
+          "name": "parcel-pickup",
+          "repo": "parcel-pickup",
+          "verdict": "Inconclusive",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 4,
+              "end_line": 11
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "type": "code",
+              "repo": "parcel-pickup",
+              "path": "parcel_pickup.py",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "type": "answer",
+              "turn": 1,
+              "quote": "It uses the initial state in the checks"
+            },
+            {
+              "type": "answer",
+              "turn": 2,
+              "quote": "declined"
+            },
+            {
+              "type": "answer",
+              "turn": 3,
+              "quote": "declined"
+            }
+          ]
+        }
+      ],
+      "skills": {
+        "ownership": {
+          "level": null,
+          "evidence": []
+        },
+        "understanding": {
+          "level": null,
+          "evidence": []
+        },
+        "design_reasoning": {
+          "level": null,
+          "evidence": []
+        }
+      },
+      "job_fit": [
+        {
+          "requirement": "Trace Python state transitions.",
+          "level": null,
+          "evidence": [
+            {
+              "type": "job_description",
+              "quote": "- Trace Python state transitions."
+            }
+          ]
+        }
+      ],
+      "heuristics": [
+        {
+          "name": "Job relevance for parcel-pickup",
+          "raw_value": 1,
+          "threshold": "No numeric cutoff",
+          "verdict": "More matched source signals move this project earlier.",
+          "source": "Preparation policy uses committed source patterns."
+        }
+      ]
+    },
+    "adaptive_follow_up_verified": true,
+    "assessment_verified": true
+  }
+]

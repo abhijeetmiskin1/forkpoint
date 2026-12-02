@@ -1,0 +1,2419 @@
+{
+  "limitation": "Direct API replay with a source-table synthetic respondent. The engine's private stage tags route the test respondent and do not supply its expected outcome.",
+  "revision": "c8deb7a2602d4c1c029bc4f361f7c56934cd1756",
+  "stable_trial_sha256": "0297effba45d104672e1ae16086d7d5dac236dec0eb67064fed1473856a5da59",
+  "trials": [
+    {
+      "actual_questions": 4,
+      "family": "equipment_service",
+      "fixture_revision": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+      "frontier_after_first_policy": null,
+      "independent_transition_concepts": 1,
+      "ownership": "Inconclusive",
+      "partition": "development",
+      "profile": "knowledgeable",
+      "question_budget": 4,
+      "start_seconds": 0.047516749997157604,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "It keeps the current state.",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In equipment_service, when `assign_equipment` in `assign_equipment.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "verified"
+        },
+        {
+          "answer": "'stock'",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stock'",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "stock",
+          "question": "In equipment_service, starting from 'stock', what state does `assign_equipment` in `assign_equipment.py` return for just the single event 'audit'?",
+          "stage": "contrast",
+          "status": "verified"
+        },
+        {
+          "answer": "'loaned'",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stock'",
+              "turn": 2,
+              "type": "answer"
+            },
+            {
+              "quote": "'loaned'",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": "loaned",
+          "question": "In equipment_service, replay the body of `assign_equipment` in `assign_equipment.py` from state `'stock'` and process the input sequence `'checkout', 'audit'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "verified"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+              "repo": "equipment_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "Which of your changes to equipment_service can you point to in the Git history?",
+          "stage": "discussion",
+          "status": "unclear"
+        }
+      ],
+      "understanding": 2
+    },
+    {
+      "actual_questions": 4,
+      "family": "equipment_service",
+      "fixture_revision": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+      "frontier_after_first_policy": null,
+      "independent_transition_concepts": 1,
+      "ownership": "Inconclusive",
+      "partition": "development",
+      "profile": "specific reset misconception",
+      "question_budget": 4,
+      "start_seconds": 0.04068074998212978,
+      "target_isolation_question": 2,
+      "turns": [
+        {
+          "answer": "It resets to the initial state.",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It resets to the initial state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In equipment_service, when `assign_equipment` in `assign_equipment.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "contradicted"
+        },
+        {
+          "answer": "'stock'",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It resets to the initial state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stock'",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "loaned",
+          "question": "In equipment_service, replay the body of `assign_equipment` in `assign_equipment.py` from state `'stock'` and process the input sequence `'checkout', 'audit'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "contradicted"
+        },
+        {
+          "answer": "'stock'",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It resets to the initial state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stock'",
+              "turn": 2,
+              "type": "answer"
+            },
+            {
+              "quote": "'stock'",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": "stock",
+          "question": "In equipment_service, starting from 'stock', what state does `assign_equipment` in `assign_equipment.py` return for just the single event 'audit'?",
+          "stage": "contrast",
+          "status": "verified"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+              "repo": "equipment_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "Which of your changes to equipment_service can you point to in the Git history?",
+          "stage": "discussion",
+          "status": "unclear"
+        }
+      ],
+      "understanding": null
+    },
+    {
+      "actual_questions": 4,
+      "family": "equipment_service",
+      "fixture_revision": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+      "frontier_after_first_policy": null,
+      "independent_transition_concepts": 1,
+      "ownership": "Inconclusive",
+      "partition": "development",
+      "profile": "specific initial-guard misconception",
+      "question_budget": 4,
+      "start_seconds": 0.04244183300761506,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "It keeps the current state.",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In equipment_service, when `assign_equipment` in `assign_equipment.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "verified"
+        },
+        {
+          "answer": "'stock'",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stock'",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "stock",
+          "question": "In equipment_service, starting from 'stock', what state does `assign_equipment` in `assign_equipment.py` return for just the single event 'audit'?",
+          "stage": "contrast",
+          "status": "verified"
+        },
+        {
+          "answer": "'loaned'",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stock'",
+              "turn": 2,
+              "type": "answer"
+            },
+            {
+              "quote": "'loaned'",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": "loaned",
+          "question": "In equipment_service, replay the body of `assign_equipment` in `assign_equipment.py` from state `'stock'` and process the input sequence `'checkout', 'audit'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "verified"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+              "repo": "equipment_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "Which of your changes to equipment_service can you point to in the Git history?",
+          "stage": "discussion",
+          "status": "unclear"
+        }
+      ],
+      "understanding": 2
+    },
+    {
+      "actual_questions": 4,
+      "family": "equipment_service",
+      "fixture_revision": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+      "frontier_after_first_policy": null,
+      "independent_transition_concepts": 0,
+      "ownership": "Inconclusive",
+      "partition": "development",
+      "profile": "ambiguous",
+      "question_budget": 4,
+      "start_seconds": 0.040260625013615936,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "Either it keeps the current state or it resets to the initial state.",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "Either it keeps the current state or it resets to the initial state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In equipment_service, when `assign_equipment` in `assign_equipment.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "unclear"
+        },
+        {
+          "answer": "Either 'loaned' or 'stock'.",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "Either it keeps the current state or it resets to the initial state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "Either 'loaned' or 'stock'.",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "loaned",
+          "question": "In equipment_service, replay the body of `assign_equipment` in `assign_equipment.py` from state `'stock'` and process the input sequence `'checkout', 'audit'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+              "repo": "equipment_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": null,
+          "question": "Which of your changes to equipment_service can you point to in the Git history?",
+          "stage": "discussion",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 4,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "How would you test a behavior around `assign_equipment.py` near line 4 in equipment_service if an input doubled in size?",
+          "stage": "discussion",
+          "status": "unclear"
+        }
+      ],
+      "understanding": null
+    },
+    {
+      "actual_questions": 4,
+      "family": "equipment_service",
+      "fixture_revision": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+      "frontier_after_first_policy": null,
+      "independent_transition_concepts": 1,
+      "ownership": "Inconclusive",
+      "partition": "development",
+      "profile": "partial contribution",
+      "question_budget": 4,
+      "start_seconds": 0.042701416998170316,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "It keeps the current state.",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In equipment_service, when `assign_equipment` in `assign_equipment.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "verified"
+        },
+        {
+          "answer": "'stock'",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stock'",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "stock",
+          "question": "In equipment_service, starting from 'stock', what state does `assign_equipment` in `assign_equipment.py` return for just the single event 'audit'?",
+          "stage": "contrast",
+          "status": "verified"
+        },
+        {
+          "answer": "'loaned'",
+          "evidence": [
+            {
+              "end_line": 11,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "assign_equipment.py",
+              "repo": "equipment_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stock'",
+              "turn": 2,
+              "type": "answer"
+            },
+            {
+              "quote": "'loaned'",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": "loaned",
+          "question": "In equipment_service, replay the body of `assign_equipment` in `assign_equipment.py` from state `'stock'` and process the input sequence `'checkout', 'audit'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "verified"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "2038ebfdc0fe2f80627cf565ba83c29ff517ade8",
+              "repo": "equipment_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "Which of your changes to equipment_service can you point to in the Git history?",
+          "stage": "discussion",
+          "status": "unclear"
+        }
+      ],
+      "understanding": 2
+    },
+    {
+      "actual_questions": 4,
+      "family": "deployment_controller",
+      "fixture_revision": "952ceb8020fb1ba9565c49a3446ef2e3f52a0f86",
+      "frontier_after_first_policy": null,
+      "independent_transition_concepts": 1,
+      "ownership": "Inconclusive",
+      "partition": "development",
+      "profile": "knowledgeable",
+      "question_budget": 4,
+      "start_seconds": 0.03201054100645706,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "It keeps the current state.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In deployment_controller, when `rollout_phase` in `rollout_phase.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "verified"
+        },
+        {
+          "answer": "'stable'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stable'",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "stable",
+          "question": "In deployment_controller, starting from 'stable', what state does `rollout_phase` in `rollout_phase.py` return for just the single event 'heartbeat'?",
+          "stage": "contrast",
+          "status": "verified"
+        },
+        {
+          "answer": "'canary'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stable'",
+              "turn": 2,
+              "type": "answer"
+            },
+            {
+              "quote": "'canary'",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": "canary",
+          "question": "In deployment_controller, replay the body of `rollout_phase` in `rollout_phase.py` from state `'stable'` and process the input sequence `'deploy', 'heartbeat'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "verified"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "952ceb8020fb1ba9565c49a3446ef2e3f52a0f86",
+              "repo": "deployment_controller",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "Which of your changes to deployment_controller can you point to in the Git history?",
+          "stage": "discussion",
+          "status": "unclear"
+        }
+      ],
+      "understanding": 2
+    },
+    {
+      "actual_questions": 4,
+      "family": "deployment_controller",
+      "fixture_revision": "952ceb8020fb1ba9565c49a3446ef2e3f52a0f86",
+      "frontier_after_first_policy": null,
+      "independent_transition_concepts": 1,
+      "ownership": "Inconclusive",
+      "partition": "development",
+      "profile": "specific reset misconception",
+      "question_budget": 4,
+      "start_seconds": 0.044206167047377676,
+      "target_isolation_question": 2,
+      "turns": [
+        {
+          "answer": "It resets to the initial state.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It resets to the initial state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In deployment_controller, when `rollout_phase` in `rollout_phase.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "contradicted"
+        },
+        {
+          "answer": "'stable'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It resets to the initial state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stable'",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "canary",
+          "question": "In deployment_controller, replay the body of `rollout_phase` in `rollout_phase.py` from state `'stable'` and process the input sequence `'deploy', 'heartbeat'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "contradicted"
+        },
+        {
+          "answer": "'stable'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It resets to the initial state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stable'",
+              "turn": 2,
+              "type": "answer"
+            },
+            {
+              "quote": "'stable'",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": "stable",
+          "question": "In deployment_controller, starting from 'stable', what state does `rollout_phase` in `rollout_phase.py` return for just the single event 'heartbeat'?",
+          "stage": "contrast",
+          "status": "verified"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "952ceb8020fb1ba9565c49a3446ef2e3f52a0f86",
+              "repo": "deployment_controller",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "Which of your changes to deployment_controller can you point to in the Git history?",
+          "stage": "discussion",
+          "status": "unclear"
+        }
+      ],
+      "understanding": null
+    },
+    {
+      "actual_questions": 4,
+      "family": "deployment_controller",
+      "fixture_revision": "952ceb8020fb1ba9565c49a3446ef2e3f52a0f86",
+      "frontier_after_first_policy": null,
+      "independent_transition_concepts": 0,
+      "ownership": "Inconclusive",
+      "partition": "development",
+      "profile": "ambiguous",
+      "question_budget": 4,
+      "start_seconds": 0.027854999992996454,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "Either it keeps the current state or it resets to the initial state.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "Either it keeps the current state or it resets to the initial state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In deployment_controller, when `rollout_phase` in `rollout_phase.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "unclear"
+        },
+        {
+          "answer": "Either 'canary' or 'stable'.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "Either it keeps the current state or it resets to the initial state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "Either 'canary' or 'stable'.",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "canary",
+          "question": "In deployment_controller, replay the body of `rollout_phase` in `rollout_phase.py` from state `'stable'` and process the input sequence `'deploy', 'heartbeat'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "952ceb8020fb1ba9565c49a3446ef2e3f52a0f86",
+              "repo": "deployment_controller",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": null,
+          "question": "Which of your changes to deployment_controller can you point to in the Git history?",
+          "stage": "discussion",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 4,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "How would you test a behavior around `rollout_phase.py` near line 4 in deployment_controller if an input doubled in size?",
+          "stage": "discussion",
+          "status": "unclear"
+        }
+      ],
+      "understanding": null
+    },
+    {
+      "actual_questions": 4,
+      "family": "deployment_controller",
+      "fixture_revision": "952ceb8020fb1ba9565c49a3446ef2e3f52a0f86",
+      "frontier_after_first_policy": null,
+      "independent_transition_concepts": 1,
+      "ownership": "Inconclusive",
+      "partition": "development",
+      "profile": "partial contribution",
+      "question_budget": 4,
+      "start_seconds": 0.031017583969514817,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "It keeps the current state.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In deployment_controller, when `rollout_phase` in `rollout_phase.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "verified"
+        },
+        {
+          "answer": "'stable'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stable'",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "stable",
+          "question": "In deployment_controller, starting from 'stable', what state does `rollout_phase` in `rollout_phase.py` return for just the single event 'heartbeat'?",
+          "stage": "contrast",
+          "status": "verified"
+        },
+        {
+          "answer": "'canary'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "rollout_phase.py",
+              "repo": "deployment_controller",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'stable'",
+              "turn": 2,
+              "type": "answer"
+            },
+            {
+              "quote": "'canary'",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": "canary",
+          "question": "In deployment_controller, replay the body of `rollout_phase` in `rollout_phase.py` from state `'stable'` and process the input sequence `'deploy', 'heartbeat'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "verified"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "952ceb8020fb1ba9565c49a3446ef2e3f52a0f86",
+              "repo": "deployment_controller",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "Which of your changes to deployment_controller can you point to in the Git history?",
+          "stage": "discussion",
+          "status": "unclear"
+        }
+      ],
+      "understanding": 2
+    },
+    {
+      "actual_questions": 4,
+      "family": "reservation_service",
+      "fixture_revision": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+      "frontier_after_first_policy": null,
+      "independent_transition_concepts": 1,
+      "ownership": "Inconclusive",
+      "partition": "validation",
+      "profile": "knowledgeable",
+      "question_budget": 4,
+      "start_seconds": 0.03835462499409914,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "It keeps the current state.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In reservation_service, when `hold_window` in `hold_window.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "verified"
+        },
+        {
+          "answer": "'available'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'available'",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "available",
+          "question": "In reservation_service, starting from 'available', what state does `hold_window` in `hold_window.py` return for just the single event 'tick'?",
+          "stage": "contrast",
+          "status": "verified"
+        },
+        {
+          "answer": "'held'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'available'",
+              "turn": 2,
+              "type": "answer"
+            },
+            {
+              "quote": "'held'",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": "held",
+          "question": "In reservation_service, replay the body of `hold_window` in `hold_window.py` from state `'available'` and process the input sequence `'hold', 'tick'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "verified"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+              "repo": "reservation_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "Which of your changes to reservation_service can you point to in the Git history?",
+          "stage": "discussion",
+          "status": "unclear"
+        }
+      ],
+      "understanding": 2
+    },
+    {
+      "actual_questions": 4,
+      "family": "reservation_service",
+      "fixture_revision": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+      "frontier_after_first_policy": null,
+      "independent_transition_concepts": 1,
+      "ownership": "Inconclusive",
+      "partition": "validation",
+      "profile": "specific reset misconception",
+      "question_budget": 4,
+      "start_seconds": 0.0375892500160262,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "It keeps the current state.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In reservation_service, when `hold_window` in `hold_window.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "verified"
+        },
+        {
+          "answer": "'available'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'available'",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "available",
+          "question": "In reservation_service, starting from 'available', what state does `hold_window` in `hold_window.py` return for just the single event 'tick'?",
+          "stage": "contrast",
+          "status": "verified"
+        },
+        {
+          "answer": "'held'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'available'",
+              "turn": 2,
+              "type": "answer"
+            },
+            {
+              "quote": "'held'",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": "held",
+          "question": "In reservation_service, replay the body of `hold_window` in `hold_window.py` from state `'available'` and process the input sequence `'hold', 'tick'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "verified"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+              "repo": "reservation_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "Which of your changes to reservation_service can you point to in the Git history?",
+          "stage": "discussion",
+          "status": "unclear"
+        }
+      ],
+      "understanding": 2
+    },
+    {
+      "actual_questions": 4,
+      "family": "reservation_service",
+      "fixture_revision": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+      "frontier_after_first_policy": null,
+      "independent_transition_concepts": 1,
+      "ownership": "Inconclusive",
+      "partition": "validation",
+      "profile": "specific initial-guard misconception",
+      "question_budget": 4,
+      "start_seconds": 0.03793045796919614,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "It keeps the current state.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In reservation_service, when `hold_window` in `hold_window.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "verified"
+        },
+        {
+          "answer": "'available'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'available'",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "available",
+          "question": "In reservation_service, starting from 'available', what state does `hold_window` in `hold_window.py` return for just the single event 'tick'?",
+          "stage": "contrast",
+          "status": "verified"
+        },
+        {
+          "answer": "'held'",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "'available'",
+              "turn": 2,
+              "type": "answer"
+            },
+            {
+              "quote": "'held'",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": "held",
+          "question": "In reservation_service, replay the body of `hold_window` in `hold_window.py` from state `'available'` and process the input sequence `'hold', 'tick'` in order. Pass each returned state into the next call. What is the final state?",
+          "stage": "sequence",
+          "status": "verified"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+              "repo": "reservation_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "Which of your changes to reservation_service can you point to in the Git history?",
+          "stage": "discussion",
+          "status": "unclear"
+        }
+      ],
+      "understanding": 2
+    },
+    {
+      "actual_questions": 4,
+      "family": "reservation_service",
+      "fixture_revision": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+      "frontier_after_first_policy": null,
+      "independent_transition_concepts": 0,
+      "ownership": "Inconclusive",
+      "partition": "validation",
+      "profile": "ambiguous",
+      "question_budget": 4,
+      "start_seconds": 0.03897904197219759,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "It keeps the current state.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In reservation_service, when `hold_window` in `hold_window.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "verified"
+        },
+        {
+          "answer": "I am not sure.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            },
+            {
+              "quote": "It keeps the current state.",
+              "turn": 1,
+              "type": "answer"
+            },
+            {
+              "quote": "I am not sure.",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": "available",
+          "question": "In reservation_service, starting from 'available', what state does `hold_window` in `hold_window.py` return for just the single event 'tick'?",
+          "stage": "contrast",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+              "repo": "reservation_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": null,
+          "question": "Which of your changes to reservation_service can you point to in the Git history?",
+          "stage": "discussion",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 4,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "How would you test a behavior around `hold_window.py` near line 4 in reservation_service if an input doubled in size?",
+          "stage": "discussion",
+          "status": "unclear"
+        }
+      ],
+      "understanding": null
+    },
+    {
+      "actual_questions": 4,
+      "family": "reservation_service",
+      "fixture_revision": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+      "frontier_after_first_policy": null,
+      "independent_transition_concepts": 0,
+      "ownership": "Inconclusive",
+      "partition": "validation",
+      "profile": "partial contribution",
+      "question_budget": 4,
+      "start_seconds": 0.038714124995749444,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "That module was outside my contribution.",
+          "evidence": [
+            {
+              "end_line": 9,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 2,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 2,
+              "type": "code"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "In reservation_service, when `hold_window` in `hold_window.py` follows a path that returns an existing state, which state does it return?",
+          "stage": "policy",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "c806093989c16c8d57e0d4a654fabb73cd3a6c88",
+              "repo": "reservation_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": null,
+          "question": "Which of your changes to reservation_service can you point to in the Git history?",
+          "stage": "discussion",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 4,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": null,
+          "question": "How would you test a behavior around `hold_window.py` near line 4 in reservation_service if an input doubled in size?",
+          "stage": "discussion",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 1,
+              "path": "hold_window.py",
+              "repo": "reservation_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "How does reservation_service demonstrate this requirement: Trace Python state transitions.",
+          "stage": "discussion",
+          "status": "unclear"
+        }
+      ],
+      "understanding": null
+    },
+    {
+      "actual_questions": 4,
+      "family": "retention_service",
+      "fixture_revision": "a6b5e69c9d1b9ada890b598349436347d10f8c14",
+      "frontier_after_first_policy": null,
+      "independent_transition_concepts": 0,
+      "ownership": "Inconclusive",
+      "partition": "validation",
+      "profile": "knowledgeable",
+      "question_budget": 4,
+      "start_seconds": 0.029351500037591904,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 4,
+              "path": "retention_period.py",
+              "repo": "retention_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "What role does the code in `retention_period.py` near line 4 in retention_service play when the project runs?",
+          "stage": "discussion",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "a6b5e69c9d1b9ada890b598349436347d10f8c14",
+              "repo": "retention_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": null,
+          "question": "Which of your changes to retention_service can you point to in the Git history?",
+          "stage": "discussion",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 4,
+              "path": "retention_period.py",
+              "repo": "retention_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": null,
+          "question": "How would you test a behavior around `retention_period.py` near line 4 in retention_service if an input doubled in size?",
+          "stage": "discussion",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 1,
+              "path": "retention_period.py",
+              "repo": "retention_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "How does retention_service demonstrate this requirement: Trace Python state transitions.",
+          "stage": "discussion",
+          "status": "unclear"
+        }
+      ],
+      "understanding": null
+    },
+    {
+      "actual_questions": 4,
+      "family": "retention_service",
+      "fixture_revision": "a6b5e69c9d1b9ada890b598349436347d10f8c14",
+      "frontier_after_first_policy": null,
+      "independent_transition_concepts": 0,
+      "ownership": "Inconclusive",
+      "partition": "validation",
+      "profile": "ambiguous",
+      "question_budget": 4,
+      "start_seconds": 0.028399165952578187,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 4,
+              "path": "retention_period.py",
+              "repo": "retention_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "What role does the code in `retention_period.py` near line 4 in retention_service play when the project runs?",
+          "stage": "discussion",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "a6b5e69c9d1b9ada890b598349436347d10f8c14",
+              "repo": "retention_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": null,
+          "question": "Which of your changes to retention_service can you point to in the Git history?",
+          "stage": "discussion",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 4,
+              "path": "retention_period.py",
+              "repo": "retention_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": null,
+          "question": "How would you test a behavior around `retention_period.py` near line 4 in retention_service if an input doubled in size?",
+          "stage": "discussion",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 1,
+              "path": "retention_period.py",
+              "repo": "retention_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "How does retention_service demonstrate this requirement: Trace Python state transitions.",
+          "stage": "discussion",
+          "status": "unclear"
+        }
+      ],
+      "understanding": null
+    },
+    {
+      "actual_questions": 4,
+      "family": "retention_service",
+      "fixture_revision": "a6b5e69c9d1b9ada890b598349436347d10f8c14",
+      "frontier_after_first_policy": null,
+      "independent_transition_concepts": 0,
+      "ownership": "Inconclusive",
+      "partition": "validation",
+      "profile": "partial contribution",
+      "question_budget": 4,
+      "start_seconds": 0.031169665977358818,
+      "target_isolation_question": null,
+      "turns": [
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 4,
+              "path": "retention_period.py",
+              "repo": "retention_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 1,
+              "type": "answer"
+            }
+          ],
+          "number": 1,
+          "oracle_expected": null,
+          "question": "What role does the code in `retention_period.py` near line 4 in retention_service play when the project runs?",
+          "stage": "discussion",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "commit": "a6b5e69c9d1b9ada890b598349436347d10f8c14",
+              "repo": "retention_service",
+              "type": "commit"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 2,
+              "type": "answer"
+            }
+          ],
+          "number": 2,
+          "oracle_expected": null,
+          "question": "Which of your changes to retention_service can you point to in the Git history?",
+          "stage": "discussion",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 4,
+              "path": "retention_period.py",
+              "repo": "retention_service",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 3,
+              "type": "answer"
+            }
+          ],
+          "number": 3,
+          "oracle_expected": null,
+          "question": "How would you test a behavior around `retention_period.py` near line 4 in retention_service if an input doubled in size?",
+          "stage": "discussion",
+          "status": "unclear"
+        },
+        {
+          "answer": "I do not have evidence for that question.",
+          "evidence": [
+            {
+              "end_line": 1,
+              "path": "retention_period.py",
+              "repo": "retention_service",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "quote": "I do not have evidence for that question.",
+              "turn": 4,
+              "type": "answer"
+            }
+          ],
+          "number": 4,
+          "oracle_expected": null,
+          "question": "How does retention_service demonstrate this requirement: Trace Python state transitions.",
+          "stage": "discussion",
+          "status": "unclear"
+        }
+      ],
+      "understanding": null
+    }
+  ]
+}

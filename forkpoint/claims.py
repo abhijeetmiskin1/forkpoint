@@ -33,8 +33,10 @@ class ComparisonProposal:
 
 _BRANCH_ANSWERS = {
     True: re.compile(r"(?:yes|yeah|true|(?:the )?branch (?:runs|executes|is taken)"
+                     r"|(?:the )?(?:guard|condition) (?:is met|holds)"
                      r"|(?:it|the branch) (?:will run|runs|does|executes|is executed))", re.I),
     False: re.compile(r"(?:no|nope|false|(?:the )?branch (?:does not run|doesn't run|is not taken|isn't taken)"
+                      r"|(?:the )?(?:guard|condition) (?:is not met|isn't met|does not hold|doesn't hold)"
                       r"|(?:it|the branch) (?:does not|doesn't|will not|won't)(?: run| execute)?"
                       r"|(?:it|the branch) (?:is skipped|is not executed))", re.I),
 }
@@ -236,6 +238,11 @@ def guard_reason(explanation, subject, witness):
         comparison = _SYMBOLS[relation.casefold()]
         if strict and comparison.endswith("="):
             return None
+        # Resolve the conventional zero literal only opposite the actual code identifier.
+        if left == witness.parameter and right.casefold() == "zero":
+            right = "0"
+        elif right == witness.parameter and left.casefold() == "zero":
+            left = "0"
         if witness.check_guard(f"{left} {comparison} {right}") is not True:
             return None
         truth = not bool(negation)

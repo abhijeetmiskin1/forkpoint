@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 
-Policy = Literal["legacy", "hybrid", "coverage"]
+Policy = Literal["legacy", "hybrid", "coverage", "budget", "fixed"]
 Strategy = Literal["structured_coverage", "adaptive_discrimination", "counterfactual_verification", "clarification"]
 POLICY_VERSION = "selective-1"
 
@@ -41,6 +41,21 @@ class QuestionOption:
 
 
 @dataclass(frozen=True)
+class EvidenceBudgetState:
+    actual_questions_asked: int
+    remaining_questions: int
+    unresolved_material_obligations: tuple[str, ...]
+    eligible_validated_questions: tuple[str, ...]
+    covered_concepts: tuple[str, ...]
+    independent_evidence_groups: tuple[str, ...]
+    recent_strategy_outcomes: tuple[tuple[Strategy, str], ...]
+    consecutive_no_progress_turns: int
+    unresolved_assumptions: tuple[str, ...]
+    reserved_coverage_opportunities: tuple[str, ...]
+    stopping_reason: str | None
+
+
+@dataclass(frozen=True)
 class StrategyDecision:
     session_id: str
     turn_number: int
@@ -57,12 +72,18 @@ class StrategyDecision:
     rejected_alternatives: tuple[tuple[str, str], ...]
     decision_reason: str
     policy_version: str = POLICY_VERSION
+    evidence_budget: EvidenceBudgetState | None = None
 
 
-def choose_strategy(options, *, policy, session, turn, budget, obligations, groups, reserve):
+def choose_strategy(options, *, policy, session, turn, budget, obligations, groups, reserve, stalled_concept=None):
     available = tuple(options)
     eligible = {}
     rejected = {}
+    transition_available = any(
+        option.grounded and option.new_concept and option.known_pairs
+        and (budget > reserve or option.uncovered_area)
+        for option in available
+    )
     for option in available:
         if budget <= 0:
             reason = "actual-question budget exhausted"
@@ -70,6 +91,9 @@ def choose_strategy(options, *, policy, session, turn, budget, obligations, grou
             reason = "required source or proof evidence is unavailable"
         elif budget <= reserve and not option.uncovered_area:
             reason = "remaining slots reserved for uncovered areas"
+        elif (policy == "budget" and stalled_concept and transition_available
+              and option.strategy == "counterfactual_verification"):
+            reason = "validated transition takes priority after two counterfactual turns without new evidence"
         elif policy == "coverage" and option.strategy in {"adaptive_discrimination", "clarification"}:
             reason = "experimental follow-ups disabled by this policy"
         elif option.strategy == "adaptive_discrimination" and not option.known_pairs:
@@ -84,11 +108,18 @@ def choose_strategy(options, *, policy, session, turn, budget, obligations, grou
 
     if turn == 1:
         key = lambda value: (value.order, value.identifier)
+    elif policy == "fixed":
+        key = lambda value: (-int(value.known_pairs > 0), -int(value.new_concept),
+                             -value.known_pairs, value.events, value.work, value.order,
+                             value.identifier)
     elif policy == "coverage":
         key = lambda value: (-int(value.new_concept and value.verifiable),
                              -int(value.new_concept), -int(value.verifiable), -value.known_pairs,
                              -int(value.uncovered_area), value.events, value.work, value.order,
                              value.identifier)
+    elif policy == "budget" and stalled_concept:
+        key = lambda value: (-int(value.concept == stalled_concept and value.known_pairs > 0),
+                             value.rank)
     else:
         key = lambda value: value.rank
 

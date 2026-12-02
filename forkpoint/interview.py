@@ -19,7 +19,7 @@ from .preparation import prepare, requirements
 from .repository import read_text
 from .semantics import stable_id
 from .stateful import INITIAL_STATE_GUARDS, StatefulWitness, stateful_witnesses
-from .strategy import Policy, QuestionOption, StrategyDecision, choose_strategy
+from .strategy import EvidenceBudgetState, Policy, QuestionOption, Strategy, StrategyDecision, choose_strategy
 from .witness import Witness, witnesses
 
 
@@ -65,6 +65,7 @@ class Turn:
     reasoning: EvidenceRecord | None = None
     primary_assessment: str = ""
     adaptation: AdaptationCheck | None = None
+    strategy: Strategy | None = None
 
 
 @dataclass
@@ -329,9 +330,14 @@ def _data_root(job_path):
 
 
 class Forkpoint:
-    def __init__(self, *, question_policy: Policy = "legacy"):
-        if question_policy not in {"legacy", "hybrid", "coverage"}:
+    def __init__(self, *, question_policy: Policy = "legacy", question_limit: int | None = None):
+        if question_policy not in {"legacy", "hybrid", "coverage", "budget", "fixed"}:
             raise ValueError("unsupported question policy")
+        if question_limit is None:
+            question_limit = QUESTION_LIMIT
+        if type(question_limit) is not int or not 1 <= question_limit <= QUESTION_LIMIT:
+            raise ValueError("Question limit must be an integer from 1 to 10")
+        self.question_limit = question_limit
         self.question_policy = question_policy
         self._clear_session()
 
@@ -387,7 +393,7 @@ class Forkpoint:
         eligible = [prompt for prompt in self.bank if prompt.question not in asked]
         covered = {turn.prompt.area for turn in turns if turn.prompt}
         uncovered = {prompt.area for prompt in eligible} - covered
-        return QUESTION_LIMIT - len(turns), asked, eligible, uncovered
+        return self.question_limit - len(turns), asked, eligible, uncovered
 
     def _selected_sequence(self, prompts, remaining, uncovered):
         if not prompts:
@@ -454,13 +460,15 @@ class Forkpoint:
         self.state.strategy_decision = decision = proposals
         self.state.stop_reason = decision.decision_reason
         self._strategy_prompt = None
-        if (self.question_policy == "hybrid" and remaining > 0
+        if (self.question_policy in {"hybrid", "budget"} and remaining > 0
                 and self._sufficient(uncovered, remaining, eligible)):
             stop = "The scoped criteria are evidenced and no validated separation remains."
             self.state.strategy_decision = replace(
                 decision, selected_strategy=None, selected_question_id=None,
                 estimated_coverage_gain=0, known_pair_separations=0,
                 estimated_opportunity_cost=0, decision_reason=stop,
+                evidence_budget=replace(decision.evidence_budget, stopping_reason=stop)
+                if decision.evidence_budget else None,
             )
             self.state.stop_reason = stop
         elif decision.selected_question_id:
@@ -507,15 +515,34 @@ class Forkpoint:
                             and prompt.counterexample.proposal.status == "validated")
         return True
 
+    def _evidence_progress(self):
+        groups, covered, assumptions, outcomes = set(), set(), set(), []
+        for turn in self.state.turns:
+            if not turn.prompt or not turn.assessment:
+                continue
+            concept = self._concept(turn.prompt)
+            covered.add(concept)
+            if turn.status in {"verified", "contradicted"}:
+                group = (concept, turn.prompt.stage == "policy", isinstance(turn.prompt.witness, CounterfactualCase))
+                outcome = "new_evidence" if group not in groups else "no_new_evidence"
+                groups.add(group)
+                assumptions.discard(concept)
+            else:
+                outcome = "unresolved"
+                assumptions.add(concept)
+            if turn.strategy:
+                outcomes.append((turn.strategy, outcome))
+        return groups, covered, assumptions, outcomes
+
     def _strategy_plan(self, policy, *, only=None):
         remaining, asked, eligible, uncovered = self._remaining()
         # A stated policy is information about an interpretation, not a replay of the code.
         # The fixed control counts actual topics asked and never chooses from the answer.
         groups = {self._concept(turn.prompt) for turn in self.state.turns
                   if turn.prompt and turn.prompt.stage != "policy"
-                  and (policy == "coverage" or turn.status in {"verified", "contradicted"})}
-        follow_up = None if policy == "coverage" else self.state.follow_up
-        clarification = None if policy == "coverage" else self._clarification(asked)
+                  and (policy in {"coverage", "fixed"} or turn.status in {"verified", "contradicted"})}
+        follow_up = None if policy in {"coverage", "fixed"} else self.state.follow_up
+        clarification = None if policy in {"coverage", "fixed"} else self._clarification(asked)
         prompts = list(eligible)
         if follow_up and follow_up.question not in asked:
             prompts.append(follow_up)
@@ -523,7 +550,7 @@ class Forkpoint:
             prompts.append(clarification)
         validated = {row.witness.identifier: row for row in self.frontier.matrix}
         ranked = {}
-        if policy != "coverage":
+        if policy not in {"coverage", "fixed"}:
             selection = self.frontier.choose(
                 remaining=remaining, eligible_ids=(p.witness.identifier for p in prompts if p.stage == "sequence"),
                 covered_concepts=groups, metadata=self._experiment_metadata,
@@ -542,7 +569,7 @@ class Forkpoint:
                 value = ranked.get(identifier)
                 if value:
                     pairs = value.known_pairs
-                elif policy == "coverage" and identifier in validated:
+                elif policy in {"coverage", "fixed"} and identifier in validated:
                     predictions = validated[identifier].predictions
                     pairs = len(known_separations(predictions, (item.model for item in predictions)))
             strategy = "structured_coverage"
@@ -550,7 +577,7 @@ class Forkpoint:
                 strategy = "clarification"
             elif isinstance(prompt.witness, CounterfactualCase):
                 strategy = "counterfactual_verification"
-            elif prompt.stage == "sequence" and policy != "coverage" and (value or concept in groups):
+            elif prompt.stage == "sequence" and policy not in {"coverage", "fixed"} and (value or concept in groups):
                 strategy = "adaptive_discrimination"
             if only and strategy != only:
                 continue
@@ -567,10 +594,40 @@ class Forkpoint:
                 verifiable=prompt.stage in {"sequence", "contrast", "boundary", "guard",
                                             "counterfactual", "adaptation", "counterexample"},
             ))
+        progress = self._evidence_progress() if policy == "budget" else None
+        recent = progress[3] if progress else []
+        stalled = 0
+        for _, outcome in reversed(recent):
+            if outcome == "new_evidence":
+                break
+            stalled += 1
+        counterfactual_stalled = stalled >= 2 and all(
+            strategy == "counterfactual_verification" for strategy, _ in recent[-2:]
+        )
         decision = choose_strategy(
             options, policy=policy, session=self.state.session_id, turn=len(self.state.turns) + 1,
-            budget=remaining, obligations=sorted(uncovered), groups=sorted(groups), reserve=len(uncovered),
+            budget=remaining, obligations=sorted(uncovered), groups=sorted(groups), reserve=len(uncovered), stalled_concept=self._concept(self.state.turns[-1].prompt)
+            if counterfactual_stalled and self.state.turns[-1].strategy == "counterfactual_verification" else None,
         )
+        if progress:
+            independent, covered, assumptions, _ = progress
+            rejected = dict(decision.rejected_alternatives)
+            eligible_ids = tuple(
+                option.identifier for option in options if option.grounded
+                and rejected.get(option.identifier) in {
+                    None, "lower bounded priority at the current interview state",
+                    "another question adds coverage without repeating this concept",
+                }
+            )
+            budget_state = EvidenceBudgetState(
+                len(self.state.turns), remaining, tuple(sorted(uncovered)), eligible_ids,
+                tuple(sorted(covered)), tuple(sorted({group[0] for group in independent})),
+                tuple(recent), stalled, tuple(sorted(assumptions)), tuple(sorted(uncovered)),
+                None if decision.selected_question_id else (
+                    "question budget exhausted" if remaining <= 0 else "no eligible supported question"
+                ),
+            )
+            decision = replace(decision, evidence_budget=budget_state, policy_version="evidence-budget-1")
         return decision, by_id
 
     def strategy_replay(self):
@@ -623,7 +680,7 @@ class Forkpoint:
 
     def asked(self, question):
         turns = self.state.turns
-        if len(turns) >= QUESTION_LIMIT:
+        if len(turns) >= self.question_limit:
             raise ValueError("Question limit reached")
         if turns and not turns[-1].assessment:
             raise ValueError("Record the previous answer first")
@@ -640,7 +697,12 @@ class Forkpoint:
                 prompt = matches[0]
         if prompt is None:
             prompt = _state_override(question.strip(), self.bank)
-        turns.append(Turn(question, prompt))
+        decision = self.state.strategy_decision
+        strategy = decision.selected_strategy if (
+            decision and decision.turn_number == len(turns) + 1
+            and self._strategy_prompt is not None and prompt is self._strategy_prompt
+        ) else None
+        turns.append(Turn(question, prompt, strategy=strategy))
         self.state.follow_up = None
         self._strategy_prompt = None
         return {}
@@ -752,7 +814,7 @@ class Forkpoint:
 
     def experimental_status(self):
         """Expose the internal frontier and selection for engineering replays."""
-        result = self.frontier.snapshot(remaining=QUESTION_LIMIT - len(self.state.turns))
+        result = self.frontier.snapshot(remaining=self.question_limit - len(self.state.turns))
         result["stop_reason"] = self.state.stop_reason
         result["unresolved_requirements"] = [item["requirement"] for item in self.report()["job_fit"]
                                              if item["level"] is None]

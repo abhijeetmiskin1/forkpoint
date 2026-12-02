@@ -121,6 +121,11 @@ def evaluate(engine, root):
             for event in sequence:
                 independent = LEASE[independent][event]
             answer = repr(independent)
+        if prompt.stage == "counterfactual" and witness and witness.source.path == "queueing/lease.py":
+            independent = witness.changed.initial
+            for event in witness.changed.events:
+                independent = LEASE[independent][event]
+            answer = repr(independent)
         engine.asked(question)
         result = engine.record(answer)
         rows.append({"number": number, "stage": prompt.stage, "question": question, "answer": answer,

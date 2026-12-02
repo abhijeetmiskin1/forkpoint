@@ -13,7 +13,7 @@ from time import perf_counter
 
 from .directive03 import build_bank, key
 from .directive03_cases import DEVELOPMENT, VALIDATION
-from .directive03_live import PROFILES, _replay
+from .directive03_live import PROFILES, _answer, _replay
 from .directive04_live import fixed_engine, summary
 
 
@@ -24,7 +24,9 @@ def diagnostics(row):
     erroneous = 0
     abstentions = 0
     for turn in row["turns"]:
-        if turn["stage"] not in {"sequence", "contrast"}:
+        if turn["stage"] not in {"sequence", "contrast"} and not (
+            turn["stage"] == "counterfactual" and turn["oracle_expected"] is not None
+        ):
             continue
         if turn["status"] == "unclear":
             abstentions += 1
@@ -38,7 +40,7 @@ def diagnostics(row):
     return erroneous, abstentions
 
 
-def evaluate(Forkpoint, families, make_bank, configurations, budgets, *, trace_decisions=False):
+def evaluate(Forkpoint, families, make_bank, configurations, budgets, *, trace_decisions=False, answerer=_answer):
     results = []
     audited = {}
     bank_costs = {}
@@ -75,7 +77,8 @@ def evaluate(Forkpoint, families, make_bank, configurations, budgets, *, trace_d
                         return system
 
                     row = _replay(capture, family, profile, budget,
-                                  diagnostics=trace_decisions and name in {"H5", "C5", "H5-C", "B6", "F6"})
+                                  diagnostics=trace_decisions and name in {"H5", "C5", "H5-C", "B6", "F6"},
+                                  answerer=answerer)
                     bad, abstentions = diagnostics(row)
                     row.update(policy=name, false_transition_contradictions=bad,
                                unresolved_transition_answers=abstentions)
@@ -111,8 +114,9 @@ def main():
     if args.sealed:
         from .directive05_sealed_cases import SEALED
         families = SEALED
+    answerer = _answer
     if args.directive06_holdout:
-        from .directive06_holdout import SEALED
+        from .directive06_holdout import SEALED, answerer
         families = SEALED
     engine = args.engine.resolve()
     sys.path.insert(0, str(engine))
@@ -122,7 +126,7 @@ def main():
 
     rows, audit, bank_costs = evaluate(
         Forkpoint, families, lambda family: build_bank(family, Source, stateful_witnesses),
-        args.policies, args.budgets, trace_decisions=args.trace_decisions,
+        args.policies, args.budgets, trace_decisions=args.trace_decisions, answerer=answerer,
     )
     revision = subprocess.check_output(["git", "-C", engine, "rev-parse", "HEAD"], text=True).strip()
     stable = [{key: value for key, value in row.items() if key != "start_seconds"} for row in rows]

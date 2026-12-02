@@ -80,7 +80,7 @@ def _answer(profile, prompt, atoms, target):
     return repr(facts.get(chosen, expected)), chosen if chosen in facts else None, expected
 
 
-def _replay(system_type, family, profile, budget, *, diagnostics=False):
+def _replay(system_type, family, profile, budget, *, diagnostics=False, answerer=_answer):
     with tempfile.TemporaryDirectory(prefix="forkpoint-live-benchmark-") as temporary:
         revision, arguments = _candidate(Path(temporary), family)
         system = system_type()
@@ -108,7 +108,7 @@ def _replay(system_type, family, profile, budget, *, diagnostics=False):
             if diagnostics:
                 decision = system.experimental_status().get("strategy_decision")
                 alternatives = system.strategy_replay() if hasattr(system, "strategy_replay") else None
-            answer, rival, expected = _answer(profile, bound, atoms, target)
+            answer, rival, expected = answerer(profile, bound, atoms, target)
             system.asked(question)
             result = system.record(answer)
             status = system.state.turns[-1].status

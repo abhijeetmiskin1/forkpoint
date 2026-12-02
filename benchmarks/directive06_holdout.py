@@ -86,3 +86,20 @@ SEALED = (
     Family("counterweight_balancing", "sealed", (COUNTER,)),
     Family("external_reservation", "sealed", (OPAQUE,)),
 )
+
+
+def answerer(profile, prompt, atoms, target):
+    """A knowledgeable profile can substantiate supported changed scenarios."""
+    from .directive03_live import _answer
+
+    witness = prompt.witness
+    if prompt.stage == "counterfactual" and profile.name == "knowledgeable":
+        atom = atoms.get(witness.source.path)
+        table = atom.outcomes.get(REFERENCE) if atom else None
+        state = witness.changed.initial
+        events = witness.changed.events
+        if table and state in table and events and all(event in atom.alphabet for event in events):
+            for event in events:
+                state = table[state][atom.alphabet.index(event)]
+            return repr(state), None, state
+    return _answer(profile, prompt, atoms, target)

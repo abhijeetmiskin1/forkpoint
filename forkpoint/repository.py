@@ -1,7 +1,8 @@
 """Read bounded source snapshots from the harness-provided Git clones."""
 
-import os
+from contextlib import contextmanager
 from dataclasses import dataclass
+import os
 from pathlib import Path, PurePosixPath
 import selectors
 import stat
@@ -45,6 +46,14 @@ class Source:
 class Snapshot:
     head: dict | None = None
     sources: tuple[Source, ...] = ()
+
+
+@dataclass(frozen=True)
+class FirstParentSources:
+    previous_revision: str
+    current_revision: str
+    previous: Source | None
+    current: Source | None
 
 
 def _belongs_to(root, path):
@@ -225,34 +234,79 @@ def _snapshot(view, objects, repo, head, deadline):
     return Snapshot(evidence, tuple(sources))
 
 
+@contextmanager
+def _committed_view(repo, authorized_root, deadline):
+    _remaining(deadline, 2)
+    root = Path(repo["path"])
+    if not root.is_absolute() or ".." in root.parts or not stat.S_ISDIR(root.lstat().st_mode):
+        raise ValueError("An absolute repository directory is required")
+    # The harness owns the supplied root, which may use an OS alias such as /tmp on macOS.
+    root = root.resolve(strict=True)
+    if not _belongs_to(authorized_root, root):
+        raise ValueError("Repository is outside the authorized root")
+    git = root / ".git"
+    head = _main_revision(git)
+    objects = git / "objects"
+    if not _object_id(head) or not _safe_objects(objects):
+        raise ValueError("The committed object store is unavailable")
+
+    # Git opens only the supplied object database. Never read the candidate's
+    # local Git config, alternates, remotes, filters or worktree content.
+    with tempfile.TemporaryDirectory(prefix="forkpoint-git-") as temporary:
+        view = Path(temporary)
+        (view / "objects").mkdir()
+        (view / "refs").mkdir()
+        (view / "HEAD").write_text(f"{head}\n", encoding="ascii")
+        if len(head) == 64:
+            (view / "config").write_text(
+                "[core]\nrepositoryformatversion = 1\n[extensions]\nobjectformat = sha256\n",
+                encoding="ascii",
+            )
+        yield view, objects, head
+
+
 def snapshot(repo, *, authorized_root=None, deadline=None):
     try:
-        _remaining(deadline, 2)
-        root = Path(repo["path"])
-        if not root.is_absolute() or ".." in root.parts or not stat.S_ISDIR(root.lstat().st_mode):
-            return Snapshot()
-        # The harness owns the supplied root, which may use an OS alias such as /tmp on macOS.
-        root = root.resolve(strict=True)
-        if not _belongs_to(authorized_root, root):
-            return Snapshot()
-        git = root / ".git"
-        head = _main_revision(git)
-        objects = git / "objects"
-        if not _object_id(head) or not _safe_objects(objects):
-            return Snapshot()
-
-        # Git opens only the supplied object database. Never read the candidate's
-        # local Git config, alternates, remotes, filters or worktree content.
-        with tempfile.TemporaryDirectory(prefix="forkpoint-git-") as temporary:
-            view = Path(temporary)
-            (view / "objects").mkdir()
-            (view / "refs").mkdir()
-            (view / "HEAD").write_text(f"{head}\n", encoding="ascii")
-            if len(head) == 64:
-                (view / "config").write_text(
-                    "[core]\nrepositoryformatversion = 1\n[extensions]\nobjectformat = sha256\n",
-                    encoding="ascii",
-                )
+        with _committed_view(repo, authorized_root, deadline) as (view, objects, head):
             return _snapshot(view, objects, repo, head, deadline)
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
         return Snapshot()
+
+
+def _committed_file(view, objects, revision, repo_name, path, deadline):
+    tree = _git(view, objects, "--literal-pathspecs", "ls-tree", "-lz", revision, "--", path,
+                limit=MAX_TREE, timeout=_remaining(deadline, 3))
+    meta, _, name = tree.removesuffix(b"\0").partition(b"\t")
+    fields = meta.split()
+    if name != path.encode("utf-8") or len(fields) != 4:
+        return None
+    mode, kind, oid, size = fields
+    if (mode not in (b"100644", b"100755") or kind != b"blob"
+            or not size.isdigit() or not 0 < int(size) <= MAX_BLOB):
+        return None
+    identifier = oid.decode("ascii")
+    if not _object_id(identifier):
+        return None
+    raw = _git(view, objects, "cat-file", "blob", identifier, limit=MAX_BLOB, timeout=_remaining(deadline, 3))
+    return Source(repo_name, path, raw.decode("utf-8")) if b"\0" not in raw else None
+
+
+def first_parent_sources(repo, path, *, authorized_root, deadline=None):
+    """Read one exact committed file at main and its first parent."""
+    if authorized_root is None or not isinstance(path, str) or not path.isprintable() or not _eligible(path):
+        return None
+    try:
+        with _committed_view(repo, authorized_root, deadline) as (view, objects, head):
+            current = _git(view, objects, "rev-parse", "--verify", f"{head}^{{commit}}",
+                           limit=100, timeout=_remaining(deadline, 2)).strip().decode("ascii")
+            if current != head:
+                return None
+            parent = _git(view, objects, "rev-parse", "--verify", f"{head}^1^{{commit}}",
+                          limit=100, timeout=_remaining(deadline, 2)).strip().decode("ascii")
+            if not _object_id(parent):
+                return None
+            old = _committed_file(view, objects, parent, repo["name"], path, deadline)
+            new = _committed_file(view, objects, head, repo["name"], path, deadline)
+            return FirstParentSources(parent, head, old, new)
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+        return None

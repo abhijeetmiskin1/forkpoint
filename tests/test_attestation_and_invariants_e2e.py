@@ -122,8 +122,9 @@ class AttestationAndInvariantsE2ETests(unittest.TestCase):
             self.assertTrue(json.loads(mcp_verify["result"]["content"][0]["text"])["valid"])
 
     def test_claim_certificate_integrity_verification(self):
+        src = Source("repo", "router.py", CODE)
         cert = verify_agent_claim(
-            Source("repo", "router.py", CODE), "e" * 40,
+            src, "e" * 40,
             function="transition", claim_kind="state_trace",
             events=("close", "tick"), claimed_output="processing",
         ).to_dict()
@@ -132,3 +133,81 @@ class AttestationAndInvariantsE2ETests(unittest.TestCase):
         tampered = copy.deepcopy(cert)
         tampered["status"] = "refuted"
         self.assertFalse(verify_certificate_integrity(tampered)["valid"])
+
+        comm_refuted = verify_agent_claim(
+            src, "e" * 40, function="transition", claim_kind="commutative", claimed_output=True,
+        )
+        self.assertEqual(comm_refuted.status, "refuted")
+        self.assertEqual(comm_refuted.expected, False)
+        self.assertEqual(len(comm_refuted.counterexample), 2)
+
+        reach_refuted = verify_agent_claim(
+            src, "e" * 40, function="transition", claim_kind="reachable", claimed_output=True,
+        )
+        self.assertEqual(reach_refuted.status, "refuted")
+        self.assertIn("deleted", reach_refuted.counterexample)
+
+        from forkpoint.export import export_regression_tests, export_witness_bundle
+        bundle = export_witness_bundle(src, "e" * 40)
+        self.assertEqual(len(bundle["commutativity_findings"]), 1)
+        self.assertEqual(len(bundle["reachability_findings"]), 1)
+        reg_py = export_regression_tests(src, "e" * 40)
+        self.assertIn("def test_commutativity_1_transition", reg_py)
+        self.assertIn("def test_dead_states_1_transition", reg_py)
+
+        cfg_out = subprocess.check_output([
+            sys.executable, "-m", "forkpoint.mcp_server", "--authorized-root", ".", "--print-config",
+        ], text=True)
+        cfg = json.loads(cfg_out)
+        self.assertIn("forkpoint", cfg["mcpServers"])
+        self.assertIn("--authorized-root", cfg["mcpServers"]["forkpoint"]["args"])
+
+    def test_dsse_hmac_signing_and_cli_verification(self):
+        import os
+        from forkpoint.attestation import sign_intoto_dsse, verify_intoto_dsse
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            repo = root / "signed"
+            repo.mkdir()
+            for cmd in (
+                ["git", "-C", str(repo), "init", "-q", "-b", "main"],
+                ["git", "-C", str(repo), "config", "user.name", "Test"],
+                ["git", "-C", str(repo), "config", "user.email", "test@example.invalid"],
+            ):
+                subprocess.run(cmd, check=True)
+            (repo / "router.py").write_text(CODE, encoding="utf-8")
+            subprocess.run(["git", "-C", str(repo), "add", "router.py"], check=True)
+            subprocess.run(["git", "-C", str(repo), "commit", "-qm", "init"], check=True)
+
+            report = audit_repository(repo, authorized_root=root)
+            stmt = to_intoto_statement(report)
+            key = b"forkpoint-ci-signing-secret"
+            env_signed = sign_intoto_dsse(stmt, key)
+            self.assertEqual(env_signed["payloadType"], "application/vnd.in-toto+json")
+            self.assertTrue(verify_intoto_dsse(env_signed, key)["valid"])
+            self.assertFalse(verify_intoto_dsse(env_signed, b"wrong-key")["valid"])
+
+            # End-to-end CLI signing + CLI verification
+            out_path = root / "signed.intoto.json"
+            env = {**os.environ, "FORKPOINT_TEST_KEY": "secret-ci-key-2026"}
+            subprocess.run([
+                sys.executable, "-m", "forkpoint.audit", str(repo),
+                "--authorized-root", str(root), "--format", "intoto",
+                "--sign-key-env", "FORKPOINT_TEST_KEY", "--out", str(out_path),
+            ], check=True, env=env, capture_output=True)
+            verify_ok = subprocess.run([
+                sys.executable, "-m", "forkpoint.attestation", str(out_path),
+                "--key-env", "FORKPOINT_TEST_KEY",
+            ], env=env, capture_output=True, text=True)
+            self.assertEqual(verify_ok.returncode, 0)
+            parsed = json.loads(verify_ok.stdout)
+            self.assertEqual(parsed["kind"], "intoto_dsse")
+            self.assertTrue(parsed["valid"])
+
+            # Wrong key via CLI must exit 2
+            verify_bad = subprocess.run([
+                sys.executable, "-m", "forkpoint.attestation", str(out_path),
+                "--key-env", "NONEXISTENT_KEY",
+            ], env=env, capture_output=True, text=True)
+            self.assertEqual(verify_bad.returncode, 2)

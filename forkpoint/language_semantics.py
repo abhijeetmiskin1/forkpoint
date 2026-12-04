@@ -409,90 +409,183 @@ def language_witnesses(source: Source) -> list[LanguageWitness]:
     ))
 
 
+def _go_rust_header(tokens, brace, pairs, language):
+    """Parse a typed Go or Rust function header immediately preceding `{`."""
+    ret_idx = brace - 1
+    if ret_idx < 0:
+        return None
+    ret_type = tokens[ret_idx].text
+    if language == "Go":
+        if ret_type not in {"bool", "int", "int32", "int64"}:
+            return None
+        close = ret_idx - 1
+    else:
+        if ret_type not in {"bool", "i32", "i64"}:
+            return None
+        if ret_idx < 3 or [tokens[ret_idx - 2].text, tokens[ret_idx - 1].text] != ["-", ">"]:
+            return None
+        close = ret_idx - 3
+    if close < 0 or tokens[close].text != ")":
+        return None
+    open_p = pairs[close]
+    if open_p < 2:
+        return None
+    fn_name = tokens[open_p - 1].text
+    kw = tokens[open_p - 2].text
+    expected_kw = "func" if language == "Go" else "fn"
+    if kw != expected_kw or not _IDENTIFIER.fullmatch(fn_name) or fn_name in _RESERVED_OPERANDS:
+        return None
+
+    declarations = [[]]
+    for token in tokens[open_p + 1:close]:
+        if token.text in {"(", ")", "[", "]", "{", "}", "..."}:
+            return None
+        if token.text == ",":
+            declarations.append([])
+        else:
+            declarations[-1].append(token.text)
+    allowed = set()
+    if language == "Go":
+        # Handle Go grouped params like `a, b int` as well as `count int`.
+        pending_names = []
+        for parts in declarations:
+            if len(parts) == 1 and _IDENTIFIER.fullmatch(parts[0]):
+                pending_names.append(parts[0])
+            elif len(parts) == 2 and _IDENTIFIER.fullmatch(parts[0]):
+                if parts[1] in {"int", "int32", "int64"}:
+                    allowed.update(n for n in (*pending_names, parts[0]) if n not in _RESERVED_OPERANDS)
+                pending_names.clear()
+            else:
+                pending_names.clear()
+    else:
+        for parts in declarations:
+            if (len(parts) == 3 and _IDENTIFIER.fullmatch(parts[0])
+                    and parts[1] == ":" and parts[2] in {"i32", "i64"}
+                    and parts[0] not in _RESERVED_OPERANDS):
+                allowed.add(parts[0])
+    if not allowed:
+        return None
+    return FunctionScope(fn_name, brace, frozenset(allowed), ret_type), tokens[open_p - 2].line
+
+
+def _parse_go_rust_literal(expr: list[str], ret_type: str):
+    if len(expr) == 1 and expr[0] in {"true", "false"}:
+        return (expr[0] == "true") if ret_type == "bool" else None
+    val = _integer(expr)
+    return val if val is not None and ret_type != "bool" else None
+
+
+def _parse_go_rust_branch_body(body: list[str], ret_type: str, language: str):
+    """Parse `if <cond> { [return] <lit> [;] } [else {] [return] <lit> [;] [}]`."""
+    if not body or body[0] != "if":
+        return None
+    try:
+        lbrace = body.index("{", 1)
+    except ValueError:
+        return None
+    cond_tokens = body[1:lbrace]
+    if len(cond_tokens) >= 2 and cond_tokens[0] == "(" and cond_tokens[-1] == ")":
+        cond_tokens = cond_tokens[1:-1]
+    cond = _comparison(cond_tokens)
+    if not cond:
+        return None
+    try:
+        rbrace = body.index("}", lbrace + 1)
+    except ValueError:
+        return None
+
+    def _extract_ret(seg: list[str]):
+        if seg and seg[-1] == ";":
+            seg = seg[:-1]
+        if seg and seg[0] == "return":
+            seg = seg[1:]
+        elif language == "Go":
+            return None
+        return _parse_go_rust_literal(seg, ret_type)
+
+    on_true = _extract_ret(body[lbrace + 1:rbrace])
+    if on_true is None:
+        return None
+    rest = body[rbrace + 1:]
+    if rest and rest[0] == "else":
+        if len(rest) < 3 or rest[1] != "{" or rest[-1] != "}":
+            return None
+        rest = rest[2:-1]
+    on_false = _extract_ret(rest)
+    if on_false is None or type(on_true) is not type(on_false) or on_true == on_false:
+        return None
+    return cond, on_true, on_false
+
+
 def _go_rust_witnesses(source: Source, language: str) -> list[LanguageWitness]:
-    """Validate small typed Go and Rust integer boundary functions without executing code."""
+    """Validate small typed Go and Rust integer boundary functions using a token lexer."""
     text = source.text.replace("\r\n", "\n")
-    if len(text.encode("utf-8")) > _MAX_SOURCE_BYTES:
+    try:
+        if len(text.encode("utf-8")) > _MAX_SOURCE_BYTES:
+            return []
+        tokens = _lex(text, language)
+        pairs = _matched_delimiters(tokens)
+    except (Unlexable, UnicodeError):
         return []
-    if language == "Rust" and ("unsafe" in text or "macro_rules!" in text or "!" in text):
+    if language == "Go" and '"unsafe"' in text:
         return []
-    if language == "Go" and ("`" in text or "unsafe" in text):
-        return []
+    # Strict safety abstention on unsafe code or Rust macro invocations.
+    for idx, tok in enumerate(tokens):
+        if tok.text == "unsafe":
+            return []
+        if language == "Rust" and tok.text == "!" and idx > 0 and _IDENTIFIER.fullmatch(tokens[idx - 1].text):
+            return []
+
+    closes = {opening: close for close, opening in pairs.items()}
     domain = "a signed 32-bit int" if language == "Go" else "a signed 32-bit i32"
     maximum = 2**31 - 1
     found = []
-    if language == "Go":
-        func_re = re.compile(
-            r"^\s*func\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s+(int|int32|int64)\s*\)\s*(bool|int|int32|int64)\s*\{",
-            re.M,
-        )
-    else:
-        func_re = re.compile(
-            r"^\s*(?:pub\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(i32|i64)\s*\)\s*->\s*(bool|i32|i64)\s*\{",
-            re.M,
-        )
-    for match in func_re.finditer(text):
-        fn_name, param, param_type, ret_type = match.groups()
-        if fn_name in _RESERVED_OPERANDS or param in _RESERVED_OPERANDS:
+    for idx, tok in enumerate(tokens):
+        if tok.text != "{":
             continue
-        start_brace = match.end() - 1
-        depth, end_brace = 0, -1
-        for pos in range(start_brace, len(text)):
-            ch = text[pos]
-            if ch == "{":
-                depth += 1
-            elif ch == "}":
-                depth -= 1
-                if depth == 0:
-                    end_brace = pos
-                    break
-        if end_brace == -1:
+        parsed = _go_rust_header(tokens, idx, pairs, language)
+        if not parsed:
             continue
-        body = text[start_brace + 1:end_brace].strip()
-        start_line = text.count("\n", 0, match.start()) + 1
-        end_line = text.count("\n", 0, end_brace) + 1
-        # Pure boolean return: `return x <= 10` (Go) or `return x <= 10;` / `x <= 10` (Rust)
-        pure = re.fullmatch(
-            r"(?:return\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*(<=|>=|<|>)\s*(-?[0-9]{1,10})\s*;?",
-            body,
-        )
-        if pure and ret_type == "bool" and pure[1] == param:
-            comp, bound = pure[2], int(pure[3])
-            if abs(bound) <= maximum:
+        scope, start_line = parsed
+        end_brace = closes.get(idx)
+        if end_brace is None:
+            continue
+        end_line = tokens[end_brace].line
+        body = [t.text for t in tokens[idx + 1:end_brace]]
+        if not body:
+            continue
+
+        # Case 1: pure boolean comparison return (`return x <= 10` / `10 >= x`)
+        if scope.return_type == "bool":
+            pure = body[:-1] if body[-1] == ";" else body
+            if pure and pure[0] == "return":
+                pure = pure[1:]
+            elif language == "Go":
+                pure = []
+            cond = _comparison(pure)
+            if cond and cond[0] in scope.parameters and abs(cond[2]) <= maximum:
+                param, comp, bound = cond
                 expected = comp in {"<=", ">="}
                 found.append(LanguageWitness(
-                    source, fn_name, param, start_line, end_line, bound,
+                    source, scope.name, param, start_line, end_line, bound,
                     comp, expected, not expected, False, language, domain,
                 ))
                 if len(found) == _MAX_WITNESSES:
                     break
                 continue
-        # Guarded literal return: `if x <= 10 { return 1 } return 0`
-        guarded = re.fullmatch(
-            r"if\s+([A-Za-z_][A-Za-z0-9_]*)\s*(<=|>=|<|>)\s*(-?[0-9]{1,10})\s*\{\s*"
-            r"return\s+(true|false|-?[0-9]{1,10})\s*;?\s*\}\s*(?:else\s*\{\s*)?"
-            r"return\s+(true|false|-?[0-9]{1,10})\s*;?\s*\}?",
-            body,
-            re.S,
-        )
-        if guarded and guarded[1] == param:
-            comp, bound = guarded[2], int(guarded[3])
-            raw_t, raw_f = guarded[4], guarded[5]
-            if raw_t in {"true", "false"} and raw_f in {"true", "false"} and ret_type == "bool":
-                on_true, on_false = (raw_t == "true"), (raw_f == "true")
-            elif raw_t not in {"true", "false"} and raw_f not in {"true", "false"} and ret_type != "bool":
-                on_true, on_false = int(raw_t), int(raw_f)
-            else:
-                continue
-            if on_true == on_false or abs(bound) > maximum:
-                continue
-            expected, alternative = (on_true, on_false) if comp in {"<=", ">="} else (on_false, on_true)
-            found.append(LanguageWitness(
-                source, fn_name, param, start_line, end_line, bound,
-                comp, expected, alternative, False, language, domain,
-            ))
-            if len(found) == _MAX_WITNESSES:
-                break
+
+        # Case 2: guarded literal return (`if x <= 10 { return 1 } return 0` or Rust `if x <= 10 { 1 } else { 0 }`)
+        branch = _parse_go_rust_branch_body(body, scope.return_type, language)
+        if branch:
+            (param, comp, bound), on_true, on_false = branch
+            if param in scope.parameters and abs(bound) <= maximum:
+                expected, alternative = (on_true, on_false) if comp in {"<=", ">="} else (on_false, on_true)
+                found.append(LanguageWitness(
+                    source, scope.name, param, start_line, end_line, bound,
+                    comp, expected, alternative, False, language, domain,
+                ))
+                if len(found) == _MAX_WITNESSES:
+                    break
     return found
 
 

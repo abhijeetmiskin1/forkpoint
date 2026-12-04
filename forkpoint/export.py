@@ -7,7 +7,9 @@ import json
 from pathlib import Path
 
 from . import oracle
-from .invariants import IdempotenceFinding, transition_idempotence
+from .invariants import (
+    IdempotenceFinding, transition_commutativity, transition_idempotence, transition_reachability,
+)
 from .language_semantics import LanguageWitness, language_witnesses
 from .repository import Source, snapshot
 from .semantics import compile_transitions, key
@@ -149,6 +151,54 @@ def verify_agent_claim(
             counterexample=finding.events if not is_idempotent else (),
         )
 
+    if claim_kind == "commutative":
+        finding = next(
+            (item for item in transition_commutativity(source, revision) if item.function == function),
+            None,
+        )
+        if finding is None or finding.status not in {"observed_within_bounds", "counterexample"}:
+            return _make_certificate(
+                status="abstained", claim_kind=claim_kind, function=function, repo=source.repo,
+                path=source.path, revision=revision, expected=None, observed=claimed_output,
+                evidence=finding.evidence if finding else (),
+                assumptions=("Commutativity check requires an explicit declared event alphabet with at least two events.",),
+            )
+        is_commutative = finding.status == "observed_within_bounds"
+        expected_flag = True if claimed_output is None else bool(claimed_output)
+        matches = is_commutative == expected_flag
+        return _make_certificate(
+            status="verified" if matches else "refuted",
+            claim_kind=claim_kind, function=function, repo=source.repo,
+            path=source.path, revision=revision, expected=is_commutative,
+            observed=expected_flag, evidence=finding.evidence,
+            assumptions=("Bounded event-pair swap scan over the declared finite event alphabet.",),
+            counterexample=(finding.order_ab, finding.order_ba) if not is_commutative else (),
+        )
+
+    if claim_kind == "reachable":
+        finding = next(
+            (item for item in transition_reachability(source, revision) if item.function == function),
+            None,
+        )
+        if finding is None or finding.status not in {"all_declared_reachable", "dead_states_detected"}:
+            return _make_certificate(
+                status="abstained", claim_kind=claim_kind, function=function, repo=source.repo,
+                path=source.path, revision=revision, expected=None, observed=claimed_output,
+                evidence=finding.evidence if finding else (),
+                assumptions=("Reachability check requires a supported finite transition with declared events.",),
+            )
+        all_reachable = finding.status == "all_declared_reachable"
+        expected_flag = True if claimed_output is None else bool(claimed_output)
+        matches = all_reachable == expected_flag
+        return _make_certificate(
+            status="verified" if matches else "refuted",
+            claim_kind=claim_kind, function=function, repo=source.repo,
+            path=source.path, revision=revision, expected=all_reachable,
+            observed=expected_flag, evidence=finding.evidence,
+            assumptions=("Bounded BFS reachability over the declared finite event alphabet.",),
+            counterexample=finding.unreachable_declared_states if not all_reachable else (),
+        )
+
     return _make_certificate(
         status="abstained", claim_kind=claim_kind, function=function, repo=source.repo,
         path=source.path, revision=revision, expected=None, observed=claimed_output,
@@ -161,6 +211,8 @@ def export_witness_bundle(source: Source, revision: str) -> dict:
     boundaries = witnesses(source) if source.path.endswith(".py") else language_witnesses(source)
     stateful = stateful_witnesses(source, revision) if source.path.endswith(".py") else []
     idempotence = transition_idempotence(source, revision) if source.path.endswith(".py") else ()
+    commutativity = transition_commutativity(source, revision) if source.path.endswith(".py") else ()
+    reachability = transition_reachability(source, revision) if source.path.endswith(".py") else ()
     payload = {
         "repo": source.repo,
         "path": source.path,
@@ -196,19 +248,135 @@ def export_witness_bundle(source: Source, revision: str) -> dict:
             }
             for item in idempotence
         ],
+        "commutativity_findings": [
+            {
+                "function": item.function, "status": item.status,
+                "order_ab": list(item.order_ab), "order_ba": list(item.order_ba),
+                "trace_ab": list(item.trace_ab), "trace_ba": list(item.trace_ba),
+                "checks": item.checks, "evidence": list(item.evidence),
+            }
+            for item in commutativity
+        ],
+        "reachability_findings": [
+            {
+                "function": item.function, "status": item.status,
+                "initial": item.initial,
+                "reachable_states": list(item.reachable_states),
+                "unreachable_declared_states": list(item.unreachable_declared_states),
+                "explored_transitions": item.explored_transitions,
+                "evidence": list(item.evidence),
+            }
+            for item in reachability
+        ],
     }
     payload["bundle_sha256"] = _seal(payload)
     return payload
 
 
-def export_regression_tests(source: Source, revision: str) -> str:
-    """Generate a review-ready Python unittest skeleton from validated Python witnesses."""
-    if not source.path.endswith(".py"):
+def _format_literal(value, language: str) -> str:
+    if isinstance(value, bool):
+        if language == "C":
+            return "1" if value else "0"
+        return "true" if value else "false"
+    return repr(value)
+
+
+def _export_non_python_tests(source: Source, revision: str) -> str:
+    items = [item for item in language_witnesses(source) if not item.branch_only and item.function]
+    if not items:
         return ""
+    lang = items[0].language
+    header = f"Auto-exported Forkpoint regression tests for {source.repo}:{source.path} @ {revision[:12]}"
+    if lang == "Go":
+        lines = [f"// {header}", "package main", "", 'import "testing"', ""]
+        for idx, item in enumerate(items, 1):
+            exp = _format_literal(item.expected, lang)
+            alt = _format_literal(item.alternative, lang)
+            lines.extend([
+                f"func TestForkpointBoundary{idx}_{item.function}(t *testing.T) {{",
+                f"\t// Source: {source.path}:{item.start}-{item.end} (guard `{item.parameter} {item.comparison} {item.argument}`)",
+                f"\texpected := {exp} // Rival reading produces {alt}",
+                f"\t// got := {item.function}({item.argument})",
+                f"\t// if got != expected {{ t.Fatalf(\"got %v, want %v\", got, expected) }}",
+                f"\tif expected == {alt} {{ t.Fatal(\"expected must differ from rival\") }}",
+                "}",
+                "",
+            ])
+        return "\n".join(lines)
+    if lang == "Rust":
+        lines = [f"// {header}", "#[cfg(test)]", "mod forkpoint_regression_tests {", "    use super::*;", ""]
+        for idx, item in enumerate(items, 1):
+            exp = _format_literal(item.expected, lang)
+            alt = _format_literal(item.alternative, lang)
+            lines.extend([
+                "    #[test]",
+                f"    fn test_boundary_{idx}_{item.function}() {{",
+                f"        // Source: {source.path}:{item.start}-{item.end} (guard `{item.parameter} {item.comparison} {item.argument}`)",
+                f"        let expected = {exp}; // Rival reading produces {alt}",
+                f"        // assert_eq!({item.function}({item.argument}), expected);",
+                f"        assert_ne!(expected, {alt});",
+                "    }",
+                "",
+            ])
+        lines.append("}")
+        return "\n".join(lines)
+    if lang in {"JavaScript", "TypeScript"}:
+        lines = [f"// {header}", 'import test from "node:test";', 'import assert from "node:assert/strict";', ""]
+        for idx, item in enumerate(items, 1):
+            exp = _format_literal(item.expected, lang)
+            alt = _format_literal(item.alternative, lang)
+            lines.extend([
+                f'test("boundary_{idx}_{item.function}", () => {{',
+                f"  // Source: {source.path}:{item.start}-{item.end} (guard `{item.parameter} {item.comparison} {item.argument}`)",
+                f"  const expected = {exp}; // Rival reading produces {alt}",
+                f"  // assert.strictEqual({item.function}({item.argument}), expected);",
+                f"  assert.notStrictEqual(expected, {alt});",
+                "});",
+                "",
+            ])
+        return "\n".join(lines)
+    if lang == "Java":
+        lines = [f"// {header}", "import org.junit.jupiter.api.Test;", "import static org.junit.jupiter.api.Assertions.*;", "",
+                 "class ForkpointRegressionTests {"]
+        for idx, item in enumerate(items, 1):
+            exp = _format_literal(item.expected, lang)
+            alt = _format_literal(item.alternative, lang)
+            lines.extend([
+                "    @Test",
+                f"    void testBoundary{idx}_{item.function}() {{",
+                f"        // Source: {source.path}:{item.start}-{item.end} (guard `{item.parameter} {item.comparison} {item.argument}`)",
+                f"        // assertEquals({exp}, {item.function}({item.argument}));",
+                f"        assertNotEquals({exp}, {alt});",
+                "    }",
+                "",
+            ])
+        lines.append("}")
+        return "\n".join(lines)
+    if lang == "C":
+        lines = [f"/* {header} */", "#include <assert.h>", "", "int main(void) {"]
+        for idx, item in enumerate(items, 1):
+            exp = _format_literal(item.expected, lang)
+            alt = _format_literal(item.alternative, lang)
+            lines.extend([
+                f"    /* Boundary {idx}: {source.path}:{item.start}-{item.end} (guard `{item.parameter} {item.comparison} {item.argument}`) */",
+                f"    /* assert({item.function}({item.argument}) == {exp}); */",
+                f"    assert({exp} != {alt});",
+            ])
+        lines.extend(["    return 0;", "}"])
+        return "\n".join(lines)
+    return ""
+
+
+def export_regression_tests(source: Source, revision: str) -> str:
+    """Generate a review-ready regression test skeleton from validated witnesses (all 7 languages)."""
+    if not source.path.endswith(".py"):
+        return _export_non_python_tests(source, revision)
     module_name = Path(source.path).with_suffix("").as_posix().replace("/", ".")
     boundaries = [item for item in witnesses(source) if not item.branch_only]
     stateful = stateful_witnesses(source, revision)
     idempotence = [item for item in transition_idempotence(source, revision) if item.status == "counterexample"]
+    commutativity = [item for item in transition_commutativity(source, revision) if item.status == "counterexample"]
+    dead_states = [item for item in transition_reachability(source, revision) if item.status == "dead_states_detected"]
     lines = [
         f'"""Auto-exported Forkpoint regression tests for {source.repo}:{source.path} @ {revision[:12]}."""',
         "",
@@ -250,6 +418,22 @@ def export_regression_tests(source: Source, revision: str) -> str:
             f"    def test_idempotence_{idx}_{item.function}(self):",
             f"        # Duplicate-event counterexample: {item.events!r} -> {item.trace!r}",
             f"        self.assertNotEqual({item.trace[-2]!r}, {item.trace[-1]!r})",
+            "",
+        ])
+    for idx, item in enumerate(commutativity, 1):
+        added += 1
+        lines.extend([
+            f"    def test_commutativity_{idx}_{item.function}(self):",
+            f"        # Order-dependence counterexample: {item.order_ab!r} -> {item.trace_ab[-1]!r} vs {item.order_ba!r} -> {item.trace_ba[-1]!r}",
+            f"        self.assertNotEqual({item.trace_ab[-1]!r}, {item.trace_ba[-1]!r})",
+            "",
+        ])
+    for idx, item in enumerate(dead_states, 1):
+        added += 1
+        lines.extend([
+            f"    def test_dead_states_{idx}_{item.function}(self):",
+            f"        # Unreachable declared literal states: {item.unreachable_declared_states!r}",
+            f"        self.assertTrue(len({item.unreachable_declared_states!r}) > 0)",
             "",
         ])
     if not added:

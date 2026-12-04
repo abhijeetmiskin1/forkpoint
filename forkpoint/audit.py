@@ -5,11 +5,12 @@ from dataclasses import asdict
 import hashlib
 import html
 import json
+import os
 from pathlib import Path
 import sys
 import time
 
-from .attestation import to_intoto_statement
+from .attestation import sign_intoto_dsse, to_intoto_statement
 from .cache import cache_stats
 from .chronograph import analyze_history
 from .composition import composition_witnesses
@@ -125,6 +126,9 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
                     "argument": lw.argument, "expected": lw.expected, "alternative": lw.alternative,
                     "branch_only": lw.branch_only, "evidence": lw.evidence,
                 })
+            reg_code = export_regression_tests(src, revision)
+            if reg_code:
+                exported_tests[src.path] = reg_code
 
     composed = []
     if include_composition and py_sources:
@@ -376,7 +380,7 @@ def render_audit_html(report: dict) -> str:
         tests_html.append(
             f'<details class="test-box">'
             f'<summary><span>Regression tests for <code>{esc(path)}</code></span>'
-            f'<button class="mini-btn" type="button" data-copy="{code_attr}" onclick="event.preventDefault();copyFromAttr(this, \'Test code copied\')">Copy Python</button>'
+            f'<button class="mini-btn" type="button" data-copy="{code_attr}" onclick="event.preventDefault();copyFromAttr(this, \'Test code copied\')">Copy Test</button>'
             f'</summary>'
             f'<pre><code>{esc(code)}</code></pre>'
             f'</details>'
@@ -881,6 +885,11 @@ def main():
         default="",
         help="comma-separated CI policy gates that exit 2 if triggered: regressions,idempotence,commutativity,dead_states,invariants,all",
     )
+    parser.add_argument(
+        "--sign-key-env",
+        default="",
+        help="optional env var holding HMAC-SHA256 key to wrap --format intoto in a signed DSSE envelope",
+    )
     args = parser.parse_args()
     report = audit_repository(args.repository, authorized_root=args.authorized_root)
     if args.format == "html":
@@ -888,7 +897,11 @@ def main():
     elif args.format == "sarif":
         output = json.dumps(render_audit_sarif(report), indent=2, ensure_ascii=False, allow_nan=False)
     elif args.format == "intoto":
-        output = json.dumps(to_intoto_statement(report), indent=2, ensure_ascii=False, allow_nan=False)
+        stmt = to_intoto_statement(report)
+        if args.sign_key_env:
+            key = os.environ.get(args.sign_key_env, "").encode("utf-8")
+            stmt = sign_intoto_dsse(stmt, key)
+        output = json.dumps(stmt, indent=2, ensure_ascii=False, allow_nan=False)
     else:
         output = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False)
     gate = evaluate_policy_gate(report, [p for p in args.fail_on.split(",") if p.strip()]) if args.fail_on else {"passed": True, "triggered": {}}

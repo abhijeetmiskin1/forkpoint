@@ -1,8 +1,11 @@
-"""in-toto Statement v1 behavioral attestations and tamper-evident integrity verification."""
+"""in-toto Statement v1 behavioral attestations, DSSE signing envelopes, and tamper-evident verification."""
 
 import argparse
+import base64
 import hashlib
+import hmac
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -10,12 +13,23 @@ from . import __version__
 
 
 INTOTO_STATEMENT_TYPE = "https://in-toto.io/Statement/v1"
+INTOTO_DSSE_PAYLOAD_TYPE = "application/vnd.in-toto+json"
 FORKPOINT_PREDICATE_TYPE = "urn:forkpoint:attestation:behavioral-audit:v1"
 
 
-def _canonical_sha256(payload: dict) -> str:
+def _canonical_bytes(payload: dict) -> bytes:
     canonical = json.dumps(payload, sort_keys=True, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
-    return hashlib.sha256(canonical.encode("ascii")).hexdigest()
+    return canonical.encode("ascii")
+
+
+def _canonical_sha256(payload: dict) -> str:
+    return hashlib.sha256(_canonical_bytes(payload)).hexdigest()
+
+
+def _dsse_pae(payload_type: str, payload_bytes: bytes) -> bytes:
+    """Compute DSSE Pre-Authentication Encoding (PAE)."""
+    pt = payload_type.encode("ascii")
+    return b"DSSEv1 " + str(len(pt)).encode("ascii") + b" " + pt + b" " + str(len(payload_bytes)).encode("ascii") + b" " + payload_bytes
 
 
 def verify_audit_integrity(report: dict) -> dict:
@@ -24,7 +38,7 @@ def verify_audit_integrity(report: dict) -> dict:
     body = {k: v for k, v in report.items() if k not in {"audit_sha256", "telemetry"}}
     expected = _canonical_sha256(body)
     return {
-        "valid": bool(recorded) and recorded == expected,
+        "valid": bool(recorded) and hmac.compare_digest(str(recorded), expected),
         "recorded_sha256": recorded,
         "expected_sha256": expected,
     }
@@ -36,19 +50,10 @@ def verify_certificate_integrity(cert: dict) -> dict:
     body = {k: v for k, v in cert.items() if k != "certificate_sha256"}
     expected = _canonical_sha256(body)
     return {
-        "valid": bool(recorded) and recorded == expected,
+        "valid": bool(recorded) and hmac.compare_digest(str(recorded), expected),
         "recorded_sha256": recorded,
         "expected_sha256": expected,
     }
-
-
-def verify_payload_integrity(payload: dict) -> dict:
-    """Auto-detect and verify either an audit report or a ClaimCertificate payload."""
-    if "audit_sha256" in payload:
-        return {"kind": "audit_report", **verify_audit_integrity(payload)}
-    if "certificate_sha256" in payload:
-        return {"kind": "claim_certificate", **verify_certificate_integrity(payload)}
-    return {"kind": "unknown", "valid": False, "recorded_sha256": "", "expected_sha256": ""}
 
 
 def to_intoto_statement(report: dict) -> dict:
@@ -76,12 +81,67 @@ def to_intoto_statement(report: dict) -> dict:
     }
 
 
+def sign_intoto_dsse(statement: dict, key: bytes, *, keyid: str = "forkpoint-hmac-sha256") -> dict:
+    """Sign an in-toto Statement v1 in a standard DSSE envelope using HMAC-SHA256."""
+    if not key:
+        raise ValueError("Signing key must be non-empty.")
+    payload_bytes = _canonical_bytes(statement)
+    pae = _dsse_pae(INTOTO_DSSE_PAYLOAD_TYPE, payload_bytes)
+    sig = base64.b64encode(hmac.new(key, pae, hashlib.sha256).digest()).decode("ascii")
+    return {
+        "payloadType": INTOTO_DSSE_PAYLOAD_TYPE,
+        "payload": base64.b64encode(payload_bytes).decode("ascii"),
+        "signatures": [{"keyid": keyid, "sig": sig}],
+    }
+
+
+def verify_intoto_dsse(envelope: dict, key: bytes) -> dict:
+    """Verify a DSSE-signed in-toto Statement v1 envelope using constant-time HMAC-SHA256."""
+    payload_type = envelope.get("payloadType", "")
+    payload_b64 = envelope.get("payload", "")
+    signatures = envelope.get("signatures") or []
+    if payload_type != INTOTO_DSSE_PAYLOAD_TYPE or not payload_b64 or not signatures or not key:
+        return {"valid": False, "reason": "Malformed DSSE envelope or missing key."}
+    try:
+        payload_bytes = base64.b64decode(payload_b64.encode("ascii"), validate=True)
+        statement = json.loads(payload_bytes.decode("utf-8"))
+    except Exception:
+        return {"valid": False, "reason": "Invalid base64 or JSON DSSE payload."}
+    pae = _dsse_pae(payload_type, payload_bytes)
+    expected_sig = base64.b64encode(hmac.new(key, pae, hashlib.sha256).digest()).decode("ascii")
+    matched_keyid = next(
+        (entry.get("keyid", "") for entry in signatures if hmac.compare_digest(str(entry.get("sig", "")), expected_sig)),
+        None,
+    )
+    return {
+        "valid": matched_keyid is not None and statement.get("_type") == INTOTO_STATEMENT_TYPE,
+        "keyid": matched_keyid,
+        "statement_type": statement.get("_type"),
+        "subject": statement.get("subject", []),
+    }
+
+
+def verify_payload_integrity(payload: dict, *, signing_key: bytes | None = None) -> dict:
+    """Auto-detect and verify an audit report, ClaimCertificate, or DSSE-signed in-toto envelope."""
+    if payload.get("payloadType") == INTOTO_DSSE_PAYLOAD_TYPE and "signatures" in payload:
+        return {"kind": "intoto_dsse", **verify_intoto_dsse(payload, signing_key or b"")}
+    if "audit_sha256" in payload:
+        return {"kind": "audit_report", **verify_audit_integrity(payload)}
+    if "certificate_sha256" in payload:
+        return {"kind": "claim_certificate", **verify_certificate_integrity(payload)}
+    return {"kind": "unknown", "valid": False, "recorded_sha256": "", "expected_sha256": ""}
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Verify SHA-256 integrity of a Forkpoint audit report or ClaimCertificate.")
-    parser.add_argument("artifact", type=Path, help="Path to a Forkpoint JSON audit report or ClaimCertificate")
+    parser = argparse.ArgumentParser(
+        description="Verify SHA-256 or DSSE HMAC-SHA256 integrity of a Forkpoint audit report, ClaimCertificate, or in-toto envelope."
+    )
+    parser.add_argument("artifact", type=Path, help="Path to a Forkpoint JSON artifact")
+    parser.add_argument("--key-env", help="Environment variable holding the DSSE HMAC signing key")
     args = parser.parse_args()
     payload = json.loads(args.artifact.read_text(encoding="utf-8"))
-    result = verify_payload_integrity(payload)
+    key = os.environ.get(args.key_env, "").encode("utf-8") if args.key_env else None
+    result = verify_payload_integrity(payload, signing_key=key)
     print(json.dumps(result, indent=2, ensure_ascii=True, allow_nan=False))
     sys.exit(0 if result["valid"] else 2)
 

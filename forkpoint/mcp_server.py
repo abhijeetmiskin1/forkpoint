@@ -41,7 +41,7 @@ TOOLS = [
                 "repo_path": {"type": "string"},
                 "source_path": {"type": "string"},
                 "function": {"type": "string"},
-                "claim_kind": {"type": "string", "enum": ["boundary_return", "state_trace", "idempotent"]},
+                "claim_kind": {"type": "string", "enum": ["boundary_return", "state_trace", "idempotent", "commutative", "reachable"]},
                 "argument": {},
                 "initial": {},
                 "events": {"type": "array"},
@@ -178,11 +178,33 @@ def handle_message(message: dict, authorized_root: Path) -> dict | None:
         return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32602, "message": str(exc)}}
 
 
+def build_client_config(authorized_root: Path) -> dict:
+    """Generate a ready-to-paste MCP client configuration block for Claude Desktop, Cursor, or Windsurf."""
+    project_root = Path(__file__).resolve().parent.parent
+    return {
+        "mcpServers": {
+            "forkpoint": {
+                "command": sys.executable,
+                "args": ["-m", "forkpoint.mcp_server", "--authorized-root", str(authorized_root.absolute())],
+                "env": {"PYTHONPATH": str(project_root)},
+            }
+        }
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--authorized-root", type=Path, required=True)
+    parser.add_argument(
+        "--print-config",
+        action="store_true",
+        help="Print ready-to-paste MCP client JSON config for Claude Desktop / Cursor / Windsurf and exit",
+    )
     args = parser.parse_args()
     auth_root = args.authorized_root.absolute()
+    if args.print_config:
+        print(json.dumps(build_client_config(auth_root), indent=2, ensure_ascii=True))
+        return
     for line in sys.stdin:
         line = line.strip()
         if not line:

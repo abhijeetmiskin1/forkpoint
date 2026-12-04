@@ -57,6 +57,39 @@ class GoRustAndSarifTests(unittest.TestCase):
         self.assertEqual((rs_witnesses[1].function, rs_witnesses[1].argument, rs_witnesses[1].expected, rs_witnesses[1].alternative),
                          ("tier", 50, 2, 1))
 
+        rs_expr = "// Quota check!\npub fn expr_tier(score: i32) -> i32 { if score >= 50 { 2 } else { 1 } }\n"
+        expr_w = language_witnesses(Source("svc", "expr.rs", rs_expr))
+        self.assertEqual(len(expr_w), 1)
+        self.assertEqual((expr_w[0].function, expr_w[0].argument, expr_w[0].expected, expr_w[0].alternative),
+                         ("expr_tier", 50, 2, 1))
+
+        # Token-lexed multi-parameter, block-commented, and reversed-comparison Go & Rust functions
+        go_multi = (
+            "package limits\n"
+            "func Check(tag string, a, count int) bool {\n"
+            "    /* reversed comparison */\n"
+            "    return 25 >= count\n"
+            "}\n"
+        )
+        gm = language_witnesses(Source("svc", "multi.go", go_multi))
+        self.assertEqual(len(gm), 1)
+        self.assertEqual((gm[0].function, gm[0].parameter, gm[0].comparison, gm[0].argument, gm[0].expected),
+                         ("Check", "count", "<=", 25, True))
+
+        rs_multi = (
+            "pub fn gate(\n"
+            "    flag: bool,\n"
+            "    score: i32,\n"
+            ") -> i32 {\n"
+            "    /* reversed inclusive guard */\n"
+            "    if 50 <= score { 2 } else { 1 }\n"
+            "}\n"
+        )
+        rm = language_witnesses(Source("svc", "multi.rs", rs_multi))
+        self.assertEqual(len(rm), 1)
+        self.assertEqual((rm[0].function, rm[0].parameter, rm[0].comparison, rm[0].argument, rm[0].expected, rm[0].alternative),
+                         ("gate", "score", ">=", 50, 2, 1))
+
         # Unsafe blocks and macros must abstain.
         self.assertEqual(language_witnesses(Source("svc", "u.rs", "unsafe fn f(x: i32) -> bool { x < 5 }")), [])
         self.assertEqual(language_witnesses(Source("svc", "m.rs", "fn f(x: i32) -> bool { panic!(); x < 5 }")), [])

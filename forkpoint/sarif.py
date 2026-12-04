@@ -2,6 +2,8 @@
 
 import hashlib
 
+from . import __version__
+
 
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
 
@@ -105,7 +107,7 @@ def render_audit_sarif(report: dict) -> dict:
             "tool": {
                 "driver": {
                     "name": "Forkpoint",
-                    "version": "2.2.0",
+                    "version": __version__,
                     "rules": RULES,
                 }
             },

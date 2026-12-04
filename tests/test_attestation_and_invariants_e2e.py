@@ -1,4 +1,4 @@
-"""End-to-end tests for in-toto Statement v1 attestations, tamper detection, and invariant SARIF rules."""
+"""End-to-end tests for in-toto Statement v1 attestations, tamper detection, CI policy gates, MCP v2.4, and invariant SARIF rules."""
 
 import copy
 import json
@@ -8,12 +8,14 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
+from forkpoint import __version__
 from forkpoint.attestation import (
     INTOTO_STATEMENT_TYPE, to_intoto_statement,
-    verify_audit_integrity, verify_certificate_integrity,
+    verify_audit_integrity, verify_certificate_integrity, verify_payload_integrity,
 )
-from forkpoint.audit import audit_repository, render_audit_html
+from forkpoint.audit import audit_repository, evaluate_policy_gate, render_audit_html
 from forkpoint.export import verify_agent_claim
+from forkpoint.mcp_server import handle_message
 from forkpoint.repository import Source
 from forkpoint.sarif import render_audit_sarif
 
@@ -36,7 +38,7 @@ def transition(state, event):
 
 
 class AttestationAndInvariantsE2ETests(unittest.TestCase):
-    def test_intoto_statement_tamper_detection_and_sarif_fp006_fp007(self):
+    def test_intoto_statement_tamper_detection_policy_gate_and_sarif_fp006_fp007(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
             repo = root / "attested"
@@ -55,38 +57,69 @@ class AttestationAndInvariantsE2ETests(unittest.TestCase):
             self.assertTrue(verify_audit_integrity(report)["valid"])
             self.assertEqual(report["summary"]["commutativity_counterexamples"], 1)
             self.assertEqual(report["summary"]["dead_state_functions"], 1)
+            self.assertEqual(report["scorecard"]["total_invariant_violations"], 3)
             self.assertTrue(report["scorecard"]["zero_execution_guarantee"])
+
+            # Policy gate passes for regressions (0) and fails for invariants (3).
+            self.assertTrue(evaluate_policy_gate(report, ["regressions"])["passed"])
+            gate = evaluate_policy_gate(report, ["invariants"])
+            self.assertFalse(gate["passed"])
+            self.assertEqual(gate["triggered"]["dead_state_functions"], 1)
+
+            # CLI --fail-on exits 2 when violated, and attestation CLI verifies saved JSON.
+            audit_json = root / "audit.json"
+            proc = subprocess.run([
+                sys.executable, "-m", "forkpoint.audit", str(repo),
+                "--authorized-root", str(root), "--format", "json",
+                "--out", str(audit_json), "--fail-on", "invariants",
+            ], capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 2)
+            verify_proc = subprocess.run([
+                sys.executable, "-m", "forkpoint.attestation", str(audit_json),
+            ], capture_output=True, text=True)
+            self.assertEqual(verify_proc.returncode, 0)
+            self.assertTrue(json.loads(verify_proc.stdout)["valid"])
 
             # Tampering a single field must fail verification.
             tampered = copy.deepcopy(report)
             tampered["files_indexed"] = 999
             self.assertFalse(verify_audit_integrity(tampered)["valid"])
+            self.assertEqual(verify_payload_integrity(tampered)["kind"], "audit_report")
 
-            # in-toto Statement v1 conformance
+            # in-toto Statement v1 conformance with unified version
             stmt = to_intoto_statement(report)
             self.assertEqual(stmt["_type"], INTOTO_STATEMENT_TYPE)
+            self.assertEqual(stmt["predicate"]["verifier"]["version"], __version__)
             self.assertEqual(stmt["subject"][0]["name"], "attested")
             self.assertIn("gitCommit", stmt["subject"][0]["digest"])
             self.assertTrue(stmt["predicate"]["integrity_verified"])
 
-            # SARIF 2.1.0 includes FP006 (commutativity) and FP007 (dead state)
+            # SARIF 2.1.0 includes FP006 (commutativity), FP007 (dead state), and unified version
             sarif = render_audit_sarif(report)
+            self.assertEqual(sarif["runs"][0]["tool"]["driver"]["version"], __version__)
             rule_ids = {r["ruleId"] for r in sarif["runs"][0]["results"]}
             self.assertTrue({"FP002", "FP004", "FP006", "FP007"} <= rule_ids)
 
-            # HTML dashboard renders commutativity, dead state, and in-toto download
+            # HTML dashboard shows accurate total invariant count (3) and .intoto.json download
             doc = render_audit_html(report)
             self.assertIn("Order-Dependence (Commutativity)", doc)
             self.assertIn("Dead State Detected", doc)
-            self.assertIn("Download in-toto v1", doc)
+            self.assertIn("Invariants (3)", doc)
+            self.assertIn("-forkpoint.intoto.json", doc)
 
-            # CLI --format intoto works end-to-end
-            out = subprocess.check_output([
-                sys.executable, "-m", "forkpoint.audit", str(repo),
-                "--authorized-root", str(root), "--format", "intoto",
-            ], text=True)
-            parsed = json.loads(out)
-            self.assertEqual(parsed["_type"], INTOTO_STATEMENT_TYPE)
+            # MCP ping, format="sarif", and forkpoint_verify_integrity
+            ping = handle_message({"jsonrpc": "2.0", "id": 9, "method": "ping"}, root)
+            self.assertEqual(ping["result"], {})
+            mcp_sarif = handle_message({
+                "jsonrpc": "2.0", "id": 10, "method": "tools/call",
+                "params": {"name": "forkpoint_audit_repo", "arguments": {"repo_path": str(repo), "format": "sarif"}},
+            }, root)
+            self.assertEqual(json.loads(mcp_sarif["result"]["content"][0]["text"])["version"], "2.1.0")
+            mcp_verify = handle_message({
+                "jsonrpc": "2.0", "id": 11, "method": "tools/call",
+                "params": {"name": "forkpoint_verify_integrity", "arguments": {"payload": report}},
+            }, root)
+            self.assertTrue(json.loads(mcp_verify["result"]["content"][0]["text"])["valid"])
 
     def test_claim_certificate_integrity_verification(self):
         cert = verify_agent_claim(
@@ -95,6 +128,7 @@ class AttestationAndInvariantsE2ETests(unittest.TestCase):
             events=("close", "tick"), claimed_output="processing",
         ).to_dict()
         self.assertTrue(verify_certificate_integrity(cert)["valid"])
+        self.assertEqual(verify_payload_integrity(cert)["kind"], "claim_certificate")
         tampered = copy.deepcopy(cert)
         tampered["status"] = "refuted"
         self.assertFalse(verify_certificate_integrity(tampered)["valid"])

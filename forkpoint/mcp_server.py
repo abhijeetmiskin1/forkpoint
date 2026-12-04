@@ -6,29 +6,35 @@ import json
 from pathlib import Path
 import sys
 
+from . import __version__
+from .attestation import to_intoto_statement, verify_payload_integrity
 from .audit import audit_repository
 from .chronograph import analyze_history
 from .export import export_regression_tests, verify_agent_claim
 from .repository import snapshot
+from .sarif import render_audit_sarif
 from .selfplay import export_repo_selfplay_jsonl
 
 
-SERVER_INFO = {"name": "forkpoint-verifier", "version": "2.1.0"}
+SERVER_INFO = {"name": "forkpoint-verifier", "version": __version__}
 PROTOCOL_VERSION = "2024-11-05"
 
 TOOLS = [
     {
         "name": "forkpoint_audit_repo",
-        "description": "Run a zero-execution behavioral audit on a committed Git repository (Python, JS, TS, Java, C).",
+        "description": "Run a zero-execution behavioral audit on a committed Git repository (Python, JS, TS, Java, C, Go, Rust).",
         "inputSchema": {
             "type": "object",
-            "properties": {"repo_path": {"type": "string"}},
+            "properties": {
+                "repo_path": {"type": "string"},
+                "format": {"type": "string", "enum": ["json", "sarif", "intoto"], "default": "json"},
+            },
             "required": ["repo_path"],
         },
     },
     {
         "name": "forkpoint_verify_claim",
-        "description": "Deterministically verify or refute a behavioral claim about a committed Python function without executing code.",
+        "description": "Deterministically verify or refute a behavioral claim about a committed function (Python, JS, TS, Java, C, Go, Rust) without executing code.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -78,15 +84,32 @@ TOOLS = [
             "required": ["repo_path"],
         },
     },
+    {
+        "name": "forkpoint_verify_integrity",
+        "description": "Cryptographically verify the canonical SHA-256 digest of a Forkpoint audit report or ClaimCertificate.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"payload": {"type": "object"}},
+            "required": ["payload"],
+        },
+    },
 ]
 
 
 def _call_tool(name: str, arguments: dict, authorized_root: Path) -> dict:
     if name == "forkpoint_audit_repo":
-        return audit_repository(arguments["repo_path"], authorized_root=authorized_root)
+        report = audit_repository(arguments["repo_path"], authorized_root=authorized_root)
+        fmt = arguments.get("format", "json")
+        if fmt == "sarif":
+            return render_audit_sarif(report)
+        if fmt == "intoto":
+            return to_intoto_statement(report)
+        return report
     if name == "forkpoint_export_selfplay":
         pairs = export_repo_selfplay_jsonl(arguments["repo_path"], authorized_root=authorized_root)
         return {"status": "exported", "count": len(pairs), "pairs": pairs}
+    if name == "forkpoint_verify_integrity":
+        return verify_payload_integrity(arguments["payload"])
     if name == "forkpoint_verify_claim":
         repo = Path(arguments["repo_path"]).absolute()
         committed = snapshot({"name": repo.name, "path": str(repo)}, authorized_root=authorized_root)
@@ -132,7 +155,9 @@ def handle_message(message: dict, authorized_root: Path) -> dict | None:
     if method == "notifications/initialized":
         return None
     try:
-        if method == "initialize":
+        if method == "ping":
+            result = {}
+        elif method == "initialize":
             result = {
                 "protocolVersion": PROTOCOL_VERSION,
                 "capabilities": {"tools": {}},

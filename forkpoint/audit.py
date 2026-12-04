@@ -6,6 +6,7 @@ import hashlib
 import html
 import json
 from pathlib import Path
+import sys
 import time
 
 from .attestation import to_intoto_statement
@@ -185,10 +186,43 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
     return payload
 
 
+POLICY_GATE_KEYS = {
+    "regressions": ("historical_regressions",),
+    "idempotence": ("idempotence_counterexamples",),
+    "commutativity": ("commutativity_counterexamples",),
+    "dead_states": ("dead_state_functions",),
+    "invariants": ("idempotence_counterexamples", "commutativity_counterexamples", "dead_state_functions"),
+    "all": ("historical_regressions", "idempotence_counterexamples", "commutativity_counterexamples", "dead_state_functions"),
+}
+
+
+def evaluate_policy_gate(report: dict, fail_on: tuple[str, ...] | list[str]) -> dict:
+    """Evaluate CI policy gate rules against an audit report summary."""
+    summary = report.get("summary", {})
+    triggered = {}
+    for rule in fail_on:
+        key = rule.strip().lower()
+        if not key:
+            continue
+        if key not in POLICY_GATE_KEYS:
+            raise ValueError(f"Unsupported --fail-on policy: {rule}")
+        for metric in POLICY_GATE_KEYS[key]:
+            count = int(summary.get(metric, 0))
+            if count > 0:
+                triggered[metric] = count
+    return {"passed": not triggered, "triggered": triggered}
+
+
 def render_audit_html(report: dict) -> str:
     """Render a zero-network, luxury white/gold/silver/RGB interactive HTML behavioral audit dashboard."""
     esc = html.escape
     summary = report.get("summary", {})
+    invariant_total = int(report.get("scorecard", {}).get(
+        "total_invariant_violations",
+        summary.get("idempotence_counterexamples", 0)
+        + summary.get("commutativity_counterexamples", 0)
+        + summary.get("dead_state_functions", 0),
+    ))
     repo = esc(str(report.get("repo", "unknown")))
     rev = esc(str(report.get("revision", ""))[:12])
     full_sha = str(report.get("audit_sha256", ""))
@@ -303,7 +337,7 @@ def render_audit_html(report: dict) -> str:
     for idem in report.get("idempotence_findings", []):
         if idem["status"] == "counterexample":
             _add_card(
-                "idempotence", f"{idem['path']} {idem['function']}", "warn", "Idempotence Counterexample",
+                "invariant", f"{idem['path']} {idem['function']} idempotence", "warn", "Idempotence Counterexample",
                 f'{esc(idem["function"])} <span class="muted">in {esc(idem["path"])}</span>',
                 f'<p>Events: <code>{esc(repr(idem["events"]))}</code> &rarr; Trace: <code>{esc(repr(idem["trace"]))}</code></p>',
                 idem,
@@ -311,7 +345,7 @@ def render_audit_html(report: dict) -> str:
     for cf in report.get("commutativity_findings", []):
         if cf["status"] == "counterexample":
             _add_card(
-                "idempotence", f"{cf['path']} {cf['function']} commutativity", "warn", "Order-Dependence (Commutativity)",
+                "invariant", f"{cf['path']} {cf['function']} commutativity", "warn", "Order-Dependence (Commutativity)",
                 f'{esc(cf["function"])} <span class="muted">in {esc(cf["path"])}</span>',
                 f'<p><code>{esc(repr(cf["order_ab"]))}</code> &rarr; <code>{esc(repr(cf["trace_ab"][-1]))}</code> '
                 f'vs <code>{esc(repr(cf["order_ba"]))}</code> &rarr; <code>{esc(repr(cf["trace_ba"][-1]))}</code></p>',
@@ -320,7 +354,7 @@ def render_audit_html(report: dict) -> str:
     for rf in report.get("reachability_findings", []):
         if rf["status"] == "dead_states_detected":
             _add_card(
-                "idempotence", f"{rf['path']} {rf['function']} dead state unreachable", "regression", "Dead State Detected",
+                "invariant", f"{rf['path']} {rf['function']} dead state unreachable", "regression", "Dead State Detected",
                 f'{esc(rf["function"])} <span class="muted">in {esc(rf["path"])}</span>',
                 f'<p>Unreachable declared states: <code>{esc(repr(rf["unreachable_declared_states"]))}</code> '
                 f'(reachable: <code>{esc(repr(rf["reachable_states"]))}</code>)</p>',
@@ -704,7 +738,7 @@ code, pre, .edge-lbl, .node-lbl, .div-lbl {{ font-family: "SF Mono", ui-monospac
     <div class="toolbar">
       <button class="btn gold" type="button" onclick="downloadBlob('audit-json', '{repo}-forkpoint-audit.json', 'application/json')">Download JSON Report</button>
       <button class="btn rgb" type="button" onclick="downloadBlob('audit-sarif', '{repo}-forkpoint.sarif', 'application/sarif+json')">Download SARIF 2.1.0</button>
-      <button class="btn" type="button" onclick="downloadBlob('audit-intoto', '{repo}-forkpoint.intoto.jsonl', 'application/json')">Download in-toto v1</button>
+      <button class="btn" type="button" onclick="downloadBlob('audit-intoto', '{repo}-forkpoint.intoto.json', 'application/json')">Download in-toto v1</button>
       <button class="btn" type="button" data-copy="{esc(full_sha)}" onclick="copyFromAttr(this, 'Audit SHA-256 copied')">Copy Full SHA-256</button>
       <button class="btn" type="button" onclick="toggleRgbAura()">Toggle RGB Aura</button>
       <button class="btn" type="button" onclick="toggleAllTests()">Expand / Collapse Tests</button>
@@ -716,7 +750,7 @@ code, pre, .edge-lbl, .node-lbl, .div-lbl {{ font-family: "SF Mono", ui-monospac
     <div class="kpi"><div class="num" data-target="{summary.get("boundary_witnesses", 0)}">{summary.get("boundary_witnesses", 0)}</div><div class="lbl">Boundary Witnesses</div></div>
     <div class="kpi"><div class="num" data-target="{summary.get("stateful_witnesses", 0)}">{summary.get("stateful_witnesses", 0)}</div><div class="lbl">Stateful Witnesses</div></div>
     <div class="kpi"><div class="num" data-target="{summary.get("composed_witnesses", 0)}">{summary.get("composed_witnesses", 0)}</div><div class="lbl">Composed Witnesses</div></div>
-    <div class="kpi"><div class="num" data-target="{summary.get("idempotence_counterexamples", 0)}">{summary.get("idempotence_counterexamples", 0)}</div><div class="lbl">Idempotence Violations</div></div>
+    <div class="kpi"><div class="num" data-target="{invariant_total}">{invariant_total}</div><div class="lbl">Invariant Violations</div></div>
     <div class="kpi"><div class="num" data-target="{summary.get("historical_regressions", 0)}">{summary.get("historical_regressions", 0)}</div><div class="lbl">Commit Regressions</div></div>
   </section>
 
@@ -726,7 +760,7 @@ code, pre, .edge-lbl, .node-lbl, .div-lbl {{ font-family: "SF Mono", ui-monospac
       <button class="pill-tab" type="button" onclick="setKind('stateful', this)">Stateful ({summary.get("stateful_witnesses", 0)})</button>
       <button class="pill-tab" type="button" onclick="setKind('boundary', this)">Boundary ({summary.get("boundary_witnesses", 0)})</button>
       <button class="pill-tab" type="button" onclick="setKind('composed', this)">Composed ({summary.get("composed_witnesses", 0)})</button>
-      <button class="pill-tab" type="button" onclick="setKind('idempotence', this)">Idempotence ({summary.get("idempotence_counterexamples", 0)})</button>
+      <button class="pill-tab" type="button" onclick="setKind('invariant', this)">Invariants ({invariant_total})</button>
       <button class="pill-tab" type="button" onclick="setKind('regression', this)">Regressions ({summary.get("historical_regressions", 0)})</button>
     </div>
     <input id="q" class="search" type="search" placeholder="Search file, function, or language..." oninput="filterCards()">
@@ -842,6 +876,11 @@ def main():
     parser.add_argument("--authorized-root", type=Path, required=True)
     parser.add_argument("--format", choices=("json", "html", "sarif", "intoto"), default="json")
     parser.add_argument("--out", type=Path, help="optional output path")
+    parser.add_argument(
+        "--fail-on",
+        default="",
+        help="comma-separated CI policy gates that exit 2 if triggered: regressions,idempotence,commutativity,dead_states,invariants,all",
+    )
     args = parser.parse_args()
     report = audit_repository(args.repository, authorized_root=args.authorized_root)
     if args.format == "html":
@@ -852,12 +891,16 @@ def main():
         output = json.dumps(to_intoto_statement(report), indent=2, ensure_ascii=False, allow_nan=False)
     else:
         output = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False)
+    gate = evaluate_policy_gate(report, [p for p in args.fail_on.split(",") if p.strip()]) if args.fail_on else {"passed": True, "triggered": {}}
     if args.out:
         args.out.write_text(output, encoding="utf-8")
         print(json.dumps({"status": report["status"], "out": str(args.out),
-                          "audit_sha256": report.get("audit_sha256"), "summary": report.get("summary")}))
+                          "audit_sha256": report.get("audit_sha256"), "summary": report.get("summary"),
+                          "policy_gate": gate}))
     else:
         print(output)
+    if not gate["passed"]:
+        sys.exit(2)
 
 
 if __name__ == "__main__":

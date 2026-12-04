@@ -96,7 +96,7 @@ class AuditAndMcpTests(unittest.TestCase):
             {
                 "forkpoint_audit_repo", "forkpoint_verify_claim",
                 "forkpoint_export_tests", "forkpoint_diff_history",
-                "forkpoint_export_selfplay",
+                "forkpoint_export_selfplay", "forkpoint_verify_integrity",
             },
         )
 

@@ -84,6 +84,8 @@ In addition to the Asysment AI Interviewer harness (`A4` legacy production defau
 ### Platform CLI quick reference
 
 ```sh
+python3.11 -m forkpoint.audit . --authorized-root .. --format json --out /tmp/forkpoint-audit.json --fail-on regressions,invariants
+python3.11 -m forkpoint.attestation /tmp/forkpoint-audit.json
 python3.11 -m forkpoint.audit . --authorized-root .. --format html --out /tmp/forkpoint-audit.html
 python3.11 -m forkpoint.audit . --authorized-root .. --format sarif --out /tmp/forkpoint-audit.sarif
 python3.11 -m forkpoint.audit . --authorized-root .. --format intoto --out /tmp/forkpoint-attestation.intoto.json

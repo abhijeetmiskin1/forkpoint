@@ -33,9 +33,11 @@ jobs:
       - name: Run Directive 06 semantic audit benchmark
         run: python -m benchmarks.directive06_semantic_audit --engine .
 
-      - name: Generate zero-execution behavioral audit (SARIF, in-toto v1, HTML)
+      - name: Generate zero-execution behavioral audit and enforce CI policy gate
         run: |
           mkdir -p ci-artifacts
+          python -m forkpoint.audit . --authorized-root .. --format json --out ci-artifacts/forkpoint-audit.json --fail-on regressions,invariants
+          python -m forkpoint.attestation ci-artifacts/forkpoint-audit.json
           python -m forkpoint.audit . --authorized-root .. --format sarif --out ci-artifacts/forkpoint-audit.sarif
           python -m forkpoint.audit . --authorized-root .. --format intoto --out ci-artifacts/forkpoint-attestation.intoto.json
           python -m forkpoint.audit . --authorized-root .. --format html --out ci-artifacts/forkpoint-audit.html

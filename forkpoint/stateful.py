@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import Callable, Iterable
 
 from . import oracle
+from .cache import ANALYSIS_CACHE
 from .oracle import OracleResult
 from .repository import Source
 from .semantics import (
@@ -182,6 +183,19 @@ def stateful_witnesses(
 ) -> list[StatefulWitness]:
     """Search eligible alternatives; a caller may restrict them using answer evidence."""
     requested = tuple(dict.fromkeys(alternatives))
+    cache_key = ANALYSIS_CACHE.key(
+        "stateful", source.repo, source.path, revision, source.text,
+        tuple(item.name for item in requested), limits.max_depth, limits.max_pairs, limits.max_steps,
+        id(oracle.validate),
+    )
+    return list(ANALYSIS_CACHE.get_or_compute(
+        cache_key, lambda: _compute_stateful_witnesses(source, revision, requested, limits),
+    ))
+
+
+def _compute_stateful_witnesses(
+    source: Source, revision: str, requested: tuple[Hypothesis, ...], limits: SearchLimits,
+) -> list[StatefulWitness]:
     found = []
     for compiled in compile_transitions(source, revision):
         atom = compiled.atom

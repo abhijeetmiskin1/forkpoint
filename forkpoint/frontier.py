@@ -1,7 +1,9 @@
 """Session-local candidate hypotheses and selection of independently validated probes."""
 
+from collections import Counter
 from dataclasses import dataclass
 from itertools import combinations
+import math
 from typing import Iterable, Mapping
 
 from .semantics import UNKNOWN, Hypothesis, Observation, Scalar, advance, key
@@ -52,6 +54,22 @@ def known_separations(
                  if key(left.value) != key(right.value))
 
 
+def expected_information_gain(
+    predictions: tuple[Prediction, ...], active: Iterable[Hypothesis],
+) -> float:
+    """Exact Shannon entropy reduction (bits) over active hypotheses with known predictions."""
+    active_set = set(active)
+    buckets = Counter(
+        key(item.value) for item in predictions
+        if item.model in active_set and item.value is not UNKNOWN
+    )
+    total = sum(buckets.values())
+    if total <= 1 or len(buckets) <= 1:
+        return 0.0
+    entropy = -sum((count / total) * math.log2(count / total) for count in buckets.values())
+    return round(entropy, 6)
+
+
 @dataclass(frozen=True)
 class DiscriminationRow:
     witness: StatefulWitness
@@ -71,6 +89,7 @@ class DiscriminationRow:
             "predictions": [item.snapshot() for item in self.predictions],
             "separated_active_pairs": [[left.name, right.name]
                                        for left, right in known_separations(self.predictions, active)],
+            "information_gain_bits": expected_information_gain(self.predictions, active),
             "cost": {"events": len(self.witness.events),
                      "search_steps": self.witness.search.evaluated_steps,
                      "visited_pairs": self.witness.search.visited_pairs},

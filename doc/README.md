@@ -66,3 +66,28 @@ Measured on an Apple M5 Pro with Python 3.11.18. Times below come from the offic
 | 06 | 301 ms | 230 ms | 0.132 ms |
 
 The native two-turn witness run reached 17.9 MiB peak RSS for the Forkpoint Python process as measured by `/usr/bin/time -l`. The engine used CPU only. ARM64 Linux Docker runs covered the correct witness, a copilot override followed by incorrect predictions, and the failed-build sample. Native and Docker brief, notes and report matched byte for byte on the correct witness. The harness reproduced the witness run on a fresh process and the separate six-report ranking took 23.2 ms. Reversing the ranking inputs produced identical output. An AI-only sample stopped itself after eight questions. T4 timing, total system memory and GPU measurements remain pending.
+
+## Upgraded verification & developer platform
+
+In addition to the Asysment AI Interviewer harness (`A4` legacy production default preserved), Forkpoint includes an offline, zero-execution behavioral verification suite built purely on Python 3.11 stdlib + Git:
+
+- **7-language static boundary matrix (`forkpoint/language_semantics.py`)**: Extracts oracle-verified boundary witnesses for Python (including single-line ternary `IfExp`), JavaScript, TypeScript, Java, C, Go, and Rust, with strict abstention on `unsafe`, Rust macros (`!`), Go raw strings, and unmodeled constructs.
+- **Stateful invariants & cross-file composition (`forkpoint/invariants.py`, `forkpoint/composition.py`, `forkpoint/differential.py`, `forkpoint/chronograph.py`)**: Detects idempotence violations, non-commutative event pairs, dead/unreachable literal states, cross-module composed boundaries, differential mismatches, and historical Git commit behavioral regressions.
+- **Shannon EIG adaptive questioning (`forkpoint/frontier.py`)**: Computes exact `expected_information_gain` (bits) per candidate question in `DiscriminationRow.snapshot()`.
+- **Content-addressed analysis cache (`forkpoint/cache.py`)**: Bounded LRU `BlobAnalysisCache` (512 entries, keyed by SHA-256 blob digest and oracle binding) delivering a measured 176.3x warm speedup (87.82 ms cold vs. 0.50 ms warm over 200x runs).
+- **AI-agent claim firewall & regression export (`forkpoint/export.py`)**: Verifies agent claims (`boundary_return`, `state_trace`, `idempotent`) into SHA-256-sealed `ClaimCertificate` bundles and exports standalone `unittest` regression suites.
+- **SARIF 2.1.0, in-toto v1 attestation & offline HTML dashboard (`forkpoint/audit.py`, `forkpoint/sarif.py`, `forkpoint/attestation.py`)**: Audits full Git repositories into JSON, interactive offline HTML, GitHub Code Scanning SARIF 2.1.0 (`FP001`–`FP007`), and in-toto Statement v1 attestations with tamper verification.
+- **Zero-dependency MCP server (`forkpoint/mcp_server.py`)**: Exposes `forkpoint_audit_repo`, `forkpoint_verify_claim`, `forkpoint_export_tests`, `forkpoint_diff_history`, and `forkpoint_export_selfplay` over stdio JSON-RPC 2.0.
+- **Machine-verified self-play preference exporter (`forkpoint/selfplay.py`)**: Synthesizes DPO/GRPO JSONL preference pairs grounded in exact static witnesses.
+- **CI/CD behavioral gate (`.github/workflows/forkpoint-ci.yml`)**: Runs compilation, the 115-test suite, Directive 06 semantic audit, SARIF upload, and in-toto attestation artifacts on every push and pull request.
+
+### Platform CLI quick reference
+
+```sh
+python3.11 -m forkpoint.audit . --authorized-root .. --format html --out /tmp/forkpoint-audit.html
+python3.11 -m forkpoint.audit . --authorized-root .. --format sarif --out /tmp/forkpoint-audit.sarif
+python3.11 -m forkpoint.audit . --authorized-root .. --format intoto --out /tmp/forkpoint-attestation.intoto.json
+python3.11 -m forkpoint.export . forkpoint/witness.py --authorized-root .. --format unittest
+python3.11 -m forkpoint.selfplay . --authorized-root .. --out /tmp/forkpoint-selfplay.jsonl
+python3.11 -m forkpoint.mcp_server --authorized-root ..
+```

@@ -287,7 +287,7 @@ def _compile_one(source, revision, tree, function):
     args = function.args
     parameters = args.posonlyargs + args.args
     if (len(parameters) != 2 or function.decorator_list or args.vararg or args.kwarg or
-            args.kwonlyargs or args.defaults):
+            args.kwonlyargs):
         raise Unsupported("transition needs two required positional parameters")
     if any(_touches(target, function.name) for node in tree.body for target in _targets(node)):
         raise Unsupported("transition name is rebound")
@@ -297,7 +297,12 @@ def _compile_one(source, revision, tree, function):
     if initial_decl is None:
         initial_decl = _declaration(tree, "INITIAL_STATE")
     if initial_decl is None:
-        raise Unsupported("initial state needs an explicit literal declaration")
+        if len(args.defaults) == 2:
+            initial_decl = (args.defaults[0], (function.lineno, function.lineno))
+        else:
+            raise Unsupported("initial state needs an explicit literal declaration")
+    elif args.defaults:
+        raise Unsupported("transition needs two required positional parameters")
     initial = _literal(initial_decl[0])
     events_decl = _declaration(tree, f"{function.name.upper()}_EVENTS")
     if events_decl is None:

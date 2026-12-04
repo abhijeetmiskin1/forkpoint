@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import operator
 import re
 
+from .cache import ANALYSIS_CACHE
 from .repository import Source
 
 
@@ -101,8 +102,15 @@ def _validate(function, source):
     parameter = parameters[0].arg
     body = function.body[1:] if ast.get_docstring(function, clean=False) is not None else function.body
     if len(body) == 1 and isinstance(body[0], ast.Return):
-        condition = _condition(body[0].value)
-        on_true, on_false = True, False
+        if isinstance(body[0].value, ast.IfExp):
+            true_known, on_true = _literal_return(ast.Return(value=body[0].value.body))
+            false_known, on_false = _literal_return(ast.Return(value=body[0].value.orelse))
+            if not true_known or not false_known:
+                return None
+            condition = _condition(body[0].value.test)
+        else:
+            condition = _condition(body[0].value)
+            on_true, on_false = True, False
     elif body and isinstance(body[0], ast.If):
         branch = body[0]
         tail = branch.orelse if len(body) == 1 else body[1:] if not branch.orelse else []
@@ -139,6 +147,11 @@ def _boundary(source, function, start, end, condition, on_true, on_false, branch
 def witnesses(source):
     if not source.path.endswith(".py"):
         return []
+    cache_key = ANALYSIS_CACHE.key("py_witness", source.repo, source.path, "", source.text)
+    return list(ANALYSIS_CACHE.get_or_compute(cache_key, lambda: _extract_witnesses(source)))
+
+
+def _extract_witnesses(source):
     try:
         tree = ast.parse(source.text)
     except (SyntaxError, ValueError, RecursionError):

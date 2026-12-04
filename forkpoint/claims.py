@@ -133,9 +133,16 @@ def _integer_expression(value):
 
 def _text(answer):
     quote = answer.strip()
-    if not quote or len(quote) > 320 or len(quote.splitlines()) != 1:
+    if not quote or len(quote) > 320:
         return None
-    return quote, quote.rstrip(".!?").strip()
+    normalized = re.sub(r"\s*\n+\s*", " ", quote)
+    if _CONDITIONAL.search(normalized) or _OVERRIDE.search(normalized):
+        return None
+    cleaned = re.sub(
+        r"^(?:sure|well|actually|in this case|basically|so),?\s+",
+        "", normalized, flags=re.I,
+    )
+    return quote, cleaned.rstrip(".!?").strip()
 
 
 def _alternatives(text):
@@ -263,6 +270,34 @@ def guard_reason(explanation, subject, witness):
     return CandidateProposition(
         subject, "guard_truth", quote, (truth == expected,), "The stated boundary input."
     )
+
+
+def composition_reason(explanation, subject, witness):
+    """Resolve an explicit return claim about one uniquely observed helper call."""
+    parsed = _text(explanation)
+    if not parsed:
+        return None
+    quote, text = parsed
+    match = re.fullmatch(r"(?:the helper )?(`?)([a-zA-Z_]\w*)\1 returns (.+)", text)
+    if not match:
+        return None
+    calls = [call for call in witness.reference_calls[:-1] if call.summary.function == match[2]]
+    if len(calls) != 1:
+        return None
+    observed = calls[0]
+    rivals = [call for call in witness.alternative_calls[:-1]
+              if call.summary == observed.summary
+              and tuple((type(x), x) for x in call.arguments)
+              == tuple((type(x), x) for x in observed.arguments)]
+    if len(rivals) != 1 or (type(rivals[0].result), rivals[0].result) == (type(observed.result), observed.result):
+        return None
+    claim = outcome(match[3], subject, observed.result, None)
+    if not claim or len(claim.interpretations) != 1:
+        return None
+    claimed = claim.interpretations[0]
+    correct = type(claimed) is type(observed.result) and claimed == observed.result
+    return CandidateProposition(subject, "intermediate_return", quote, (correct,),
+                                "The uniquely observed helper call under the stated entry input.")
 
 
 def sequence_reason(explanation, subject, witness):

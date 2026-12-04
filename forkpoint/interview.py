@@ -8,12 +8,14 @@ import re
 import time
 
 from .assessment import SkillAssessment, adaptation_requirement, rank_reports, trace_requirement
-from .claims import (AnswerParts, CandidateProposition, comparison_proposal, guard_reason,
+from .cache import cache_stats
+from .claims import (AnswerParts, CandidateProposition, comparison_proposal, composition_reason, guard_reason,
                      outcome_with_reason, sequence_reason, state_policy)
 from .contribution import ContributionScope, contribution_scope
 from .counterfactual import AdaptationCheck, CounterfactualCase, counterfactual_scenarios, verify_threshold_proposal
 from .evidence import EvidenceLedger, EvidenceRecord
 from .frontier import REFERENCE, ExperimentMetadata, HypothesisFrontier, SelectionDecision, known_separations
+from .invariants import transition_idempotence
 from .language_semantics import language_witnesses
 from .preparation import prepare, requirements
 from .repository import read_text
@@ -123,7 +125,7 @@ def _initial_guard(witness):
     return witness.hypothesis is INITIAL_STATE_GUARDS
 
 
-def _question_bank(projects, deadline):
+def _question_bank(projects, deadline, *, enable_composition=False):
     opening = []
     extra = []
     areas = {area: [] for area in ("ownership", "design_reasoning", "job_fit")}
@@ -153,7 +155,18 @@ def _question_bank(projects, deadline):
                 if min(len(stateful), len(boundaries)) >= MAX_BEHAVIOR_PROMPTS:
                     break
         policies, experiments = _stateful_prompts(project, stateful[:MAX_BEHAVIOR_PROMPTS])
-        initial = policies + boundaries[:MAX_BEHAVIOR_PROMPTS]
+        composed = []
+        if enable_composition and project.sources.head and time.monotonic() < deadline:
+            from .composition import composition_witnesses
+
+            for witness in composition_witnesses(tuple(sources), project.sources.head["commit"])[:8]:
+                group = f"{witness.source.repo}:{witness.source.path}:{witness.start}:composition"
+                composed.append(Prompt(
+                    witness.question(project.name),
+                    "The selected input separates two readings of the linked function behavior.",
+                    "understanding", project.name, witness.evidence_refs, witness, "composition", group,
+                ))
+        initial = policies + composed + boundaries[:MAX_BEHAVIOR_PROMPTS]
         if initial:
             opening.append(initial[0])
             extra.extend(initial[1:] + experiments)
@@ -228,6 +241,15 @@ def _answer_status(proposition, expected):
     if proposition is None or len(proposition.interpretations) != 1:
         return "unclear"
     return "verified" if _same(proposition.interpretations[0], expected) else "contradicted"
+
+
+def _reasoning_summary(record):
+    matches = record.status == "verified"
+    if record.proposition.kind == "intermediate_return":
+        return ("The claimed helper return matches the validated trace." if matches else
+                "The claimed helper return differs from the validated trace.")
+    return ("The stated reasoning matches the validated behavior." if matches else
+            "The stated reasoning differs from the validated behavior.")
 
 
 def _grade(prompt, answer):
@@ -330,7 +352,8 @@ def _data_root(job_path):
 
 
 class Forkpoint:
-    def __init__(self, *, question_policy: Policy = "legacy", question_limit: int | None = None):
+    def __init__(self, *, question_policy: Policy = "legacy", question_limit: int | None = None,
+                 enable_composition: bool = False):
         if question_policy not in {"legacy", "hybrid", "coverage", "budget", "fixed"}:
             raise ValueError("unsupported question policy")
         if question_limit is None:
@@ -339,6 +362,7 @@ class Forkpoint:
             raise ValueError("Question limit must be an integer from 1 to 10")
         self.question_limit = question_limit
         self.question_policy = question_policy
+        self.enable_composition = enable_composition
         self._clear_session()
 
     def _clear_session(self):
@@ -362,7 +386,7 @@ class Forkpoint:
             {build["repo"]: build for build in build_results}, job,
             authorized_root=root, deadline=deadline,
         )
-        bank = _question_bank(projects, deadline)
+        bank = _question_bank(projects, deadline, enable_composition=self.enable_composition)
         ledger = EvidenceLedger(projects, job)
         self.job, self.projects = job, projects
         self.state = InterviewState(mode, session_id=stable_id(
@@ -591,7 +615,7 @@ class Forkpoint:
                 events=len(prompt.witness.events) if prompt.stage == "sequence" else 0,
                 work=prompt.witness.search.evaluated_steps if prompt.stage == "sequence" else 0,
                 order=index,
-                verifiable=prompt.stage in {"sequence", "contrast", "boundary", "guard",
+                verifiable=prompt.stage in {"sequence", "contrast", "boundary", "guard", "composition",
                                             "counterfactual", "adaptation", "counterexample"},
             ))
         progress = self._evidence_progress() if policy == "budget" else None
@@ -690,7 +714,8 @@ class Forkpoint:
         ) + self.bank
         prompt = next((item for item in candidates if item.question == question), None)
         if prompt is None and (match := RETURN_QUESTION.fullmatch(question.strip())):
-            matches = [item for item in self.bank if isinstance(item.witness, Witness)
+            matches = [item for item in self.bank if item.stage == "boundary"
+                       and isinstance(item.witness, Witness)
                        and not item.witness.branch_only
                        and item.witness.function == match[1] and item.witness.argument == int(match[2])]
             if len(matches) == 1:
@@ -840,6 +865,14 @@ class Forkpoint:
              if turn.adaptation and turn.adaptation.scenario else []}
             for turn in self.state.turns if turn.prompt and isinstance(turn.prompt.witness, CounterfactualCase)
         ]
+        result["idempotence_findings"] = [
+            asdict(finding)
+            for project in self.projects if project.sources.head
+            for source in project.sources.sources if source.path.endswith(".py")
+            for finding in transition_idempotence(source, project.sources.head["commit"])
+            if finding.status in {"counterexample", "observed_within_bounds"}
+        ]
+        result["analysis_cache"] = cache_stats()
         return result
 
     def record(self, candidate_answer):
@@ -863,8 +896,8 @@ class Forkpoint:
                 proposition = parts.outcome
                 status = _answer_status(proposition, expected)
         elif answer and prompt and prompt.stage == "contribution":
-            project = next(item for item in self.projects if item.name == prompt.project)
-            scope = contribution_scope(project, candidate_answer)
+            project = next((item for item in self.projects if item.name == prompt.project), None)
+            scope = contribution_scope(project, candidate_answer) if project is not None else None
             if scope:
                 self.state.contributions.append(scope)
                 proposition = CandidateProposition(
@@ -901,15 +934,15 @@ class Forkpoint:
             reason = None
             if prompt.stage == "boundary":
                 reason = guard_reason(parts.explanation, prompt.group, prompt.witness)
+            elif prompt.stage == "composition":
+                reason = composition_reason(parts.explanation, prompt.group, prompt.witness)
             elif prompt.stage == "sequence" and isinstance(prompt.witness, StatefulWitness):
                 reason = sequence_reason(parts.explanation, prompt.group, prompt.witness)
             if reason:
                 turn.reasoning = self.ledger.resolve(
                     number, prompt.group, _answer_status(reason, True), reason, refs
                 )
-                qualifier = (" The stated reasoning matches the validated behavior."
-                             if turn.reasoning.status == "verified" else
-                             " The stated reasoning differs from the validated behavior.")
+                qualifier = " " + _reasoning_summary(turn.reasoning)
             else:
                 qualifier = " The explanation needs separate evidence."
             turn.assessment += qualifier
@@ -930,17 +963,44 @@ class Forkpoint:
             if turn.assessment:
                 result[turn.status].append({"text": turn.primary_assessment, "evidence": list(turn.evidence)})
                 if reason := turn.reasoning:
-                    detail = ("The stated reasoning matches the validated behavior."
-                              if reason.status == "verified" else
-                              "The stated reasoning differs from the validated behavior.")
+                    detail = _reasoning_summary(reason)
                     result[reason.status].append({"text": detail, "evidence": list(reason.references)})
         return result
 
     def report(self):
         turns = self.state.turns
         scored = list(_scored_skill(turns))
-        understanding = scored[0][3] if scored else SkillAssessment()
+        if scored:
+            max_level = max(assessment.level for _, _, _, assessment in scored if assessment.level is not None)
+            understanding = SkillAssessment(max_level, _distinct(
+                ref for _, _, _, assessment in scored for ref in assessment.evidence
+            ))
+        else:
+            understanding = SkillAssessment()
         adaptation = _scored_adaptation(turns)
+        ownership = SkillAssessment()
+        resolved_scopes = [item for item in self.state.contributions if item.code_refs]
+        if resolved_scopes:
+            verified_projects = {
+                turn.prompt.project for turn in turns
+                if turn.status == "verified" and turn.prompt and turn.prompt.witness
+            }
+            corroborated = [item for item in resolved_scopes if item.project in verified_projects]
+            if corroborated:
+                scope_refs = [ref for item in corroborated for ref in item.code_refs]
+                answer_refs = [
+                    ref for turn in turns
+                    if turn.prompt and turn.prompt.stage == "contribution"
+                    and turn.prompt.project in verified_projects
+                    for ref in turn.evidence
+                ]
+                behavior_refs = [
+                    ref for turn in turns
+                    if turn.status == "verified" and turn.prompt and turn.prompt.witness
+                    and turn.prompt.project in {item.project for item in corroborated}
+                    for ref in turn.evidence
+                ]
+                ownership = SkillAssessment(1, _distinct((*scope_refs, *answer_refs, *behavior_refs)))
         project_verdicts = []
         for project in self.projects:
             evidence = _distinct([item for turn in turns
@@ -964,7 +1024,7 @@ class Forkpoint:
                         "Independent contribution attribution remains unresolved."),
             "evidence": list(_distinct(item for project in project_verdicts for item in project["evidence"])),
             "projects": project_verdicts,
-            "skills": {"ownership": SkillAssessment().reply(), "understanding": understanding.reply(),
+            "skills": {"ownership": ownership.reply(), "understanding": understanding.reply(),
                        "design_reasoning": adaptation.reply()},
             "job_fit": job_fit,
             "heuristics": [{"name": f"Job relevance for {project.name}",

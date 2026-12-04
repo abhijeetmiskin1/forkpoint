@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 import re
 
+from .cache import ANALYSIS_CACHE
 from .repository import Source
 from .semantics import Comparison, Field, Operator
 from .witness import REVERSED, Witness
@@ -13,9 +14,10 @@ from .witness import REVERSED, Witness
 _LANGUAGES = {
     ".js": "JavaScript", ".mjs": "JavaScript", ".cjs": "JavaScript",
     ".ts": "TypeScript", ".java": "Java", ".c": "C",
+    ".go": "Go", ".rs": "Rust",
 }
 _JS = {"JavaScript", "TypeScript"}
-_TOKEN = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]*|[0-9][A-Za-z0-9_$]*|<=|>=|\?\.|\|\||\S")
+_TOKEN = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]*|[0-9][A-Za-z0-9_$]*|<=|>=|=>|\?\.|\|\||\S")
 _IDENTIFIER = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]*\Z")
 _DECIMAL = re.compile(r"(?:0|[1-9][0-9]{0,15})\Z")
 _RELATIONS = frozenset(REVERSED)
@@ -227,6 +229,9 @@ def _matched_delimiters(tokens):
 def _function_parameters(tokens, brace, pairs, language):
     close = brace - 1
     return_type = None
+    arrow = language in _JS and close >= 0 and tokens[close].text == "=>"
+    if arrow:
+        close -= 1
     if (language == "TypeScript" and close >= 2 and tokens[close - 1].text == ":"
             and tokens[close].text in {"number", "boolean", "string", "void", "unknown", "never"}):
         return_type = tokens[close].text
@@ -234,13 +239,21 @@ def _function_parameters(tokens, brace, pairs, language):
     if close < 0 or tokens[close].text != ")":
         return None
     start = pairs[close]
-    if start < 2 or not _IDENTIFIER.fullmatch(tokens[start - 1].text):
+    if arrow:
+        if start < 3 or tokens[start - 3].text != "const" or tokens[start - 1].text != "=":
+            return None
+        function = tokens[start - 2].text
+        before = "const"
+    else:
+        if start < 2:
+            return None
+        function = tokens[start - 1].text
+        before = tokens[start - 2].text
+    if not _IDENTIFIER.fullmatch(function):
         return None
-    function = tokens[start - 1].text
-    before = tokens[start - 2].text
     if function in _RESERVED_OPERANDS | {"switch", "catch", "with", "synchronized"}:
         return None
-    if language in _JS and before != "function":
+    if language in _JS and not arrow and before != "function":
         return None
     if language in _JS and start >= 3 and tokens[start - 3].text == "async":
         return None
@@ -279,6 +292,8 @@ def _function_parameters(tokens, brace, pairs, language):
 
 def _pure_return(tokens, index, scope, language):
     if index != scope.opening + 1:
+        return None
+    if language in _JS and tokens[index].line != tokens[index + 1].line:
         return None
     type_matches = (
         language == "JavaScript" or
@@ -388,6 +403,102 @@ def language_witnesses(source: Source) -> list[LanguageWitness]:
     language = _LANGUAGES.get(PurePosixPath(source.path).suffix.lower())
     if not language or len(source.text) > _MAX_SOURCE_BYTES:
         return []
+    cache_key = ANALYSIS_CACHE.key("lang_witness", source.repo, source.path, language, source.text)
+    return list(ANALYSIS_CACHE.get_or_compute(
+        cache_key, lambda: _extract_language_witnesses(source, language),
+    ))
+
+
+def _go_rust_witnesses(source: Source, language: str) -> list[LanguageWitness]:
+    """Validate small typed Go and Rust integer boundary functions without executing code."""
+    text = source.text.replace("\r\n", "\n")
+    if len(text.encode("utf-8")) > _MAX_SOURCE_BYTES:
+        return []
+    if language == "Rust" and ("unsafe" in text or "macro_rules!" in text or "!" in text):
+        return []
+    if language == "Go" and ("`" in text or "unsafe" in text):
+        return []
+    domain = "a signed 32-bit int" if language == "Go" else "a signed 32-bit i32"
+    maximum = 2**31 - 1
+    found = []
+    if language == "Go":
+        func_re = re.compile(
+            r"^\s*func\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s+(int|int32|int64)\s*\)\s*(bool|int|int32|int64)\s*\{",
+            re.M,
+        )
+    else:
+        func_re = re.compile(
+            r"^\s*(?:pub\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(i32|i64)\s*\)\s*->\s*(bool|i32|i64)\s*\{",
+            re.M,
+        )
+    for match in func_re.finditer(text):
+        fn_name, param, param_type, ret_type = match.groups()
+        if fn_name in _RESERVED_OPERANDS or param in _RESERVED_OPERANDS:
+            continue
+        start_brace = match.end() - 1
+        depth, end_brace = 0, -1
+        for pos in range(start_brace, len(text)):
+            ch = text[pos]
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    end_brace = pos
+                    break
+        if end_brace == -1:
+            continue
+        body = text[start_brace + 1:end_brace].strip()
+        start_line = text.count("\n", 0, match.start()) + 1
+        end_line = text.count("\n", 0, end_brace) + 1
+        # Pure boolean return: `return x <= 10` (Go) or `return x <= 10;` / `x <= 10` (Rust)
+        pure = re.fullmatch(
+            r"(?:return\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*(<=|>=|<|>)\s*(-?[0-9]{1,10})\s*;?",
+            body,
+        )
+        if pure and ret_type == "bool" and pure[1] == param:
+            comp, bound = pure[2], int(pure[3])
+            if abs(bound) <= maximum:
+                expected = comp in {"<=", ">="}
+                found.append(LanguageWitness(
+                    source, fn_name, param, start_line, end_line, bound,
+                    comp, expected, not expected, False, language, domain,
+                ))
+                if len(found) == _MAX_WITNESSES:
+                    break
+                continue
+        # Guarded literal return: `if x <= 10 { return 1 } return 0`
+        guarded = re.fullmatch(
+            r"if\s+([A-Za-z_][A-Za-z0-9_]*)\s*(<=|>=|<|>)\s*(-?[0-9]{1,10})\s*\{\s*"
+            r"return\s+(true|false|-?[0-9]{1,10})\s*;?\s*\}\s*(?:else\s*\{\s*)?"
+            r"return\s+(true|false|-?[0-9]{1,10})\s*;?\s*\}?",
+            body,
+            re.S,
+        )
+        if guarded and guarded[1] == param:
+            comp, bound = guarded[2], int(guarded[3])
+            raw_t, raw_f = guarded[4], guarded[5]
+            if raw_t in {"true", "false"} and raw_f in {"true", "false"} and ret_type == "bool":
+                on_true, on_false = (raw_t == "true"), (raw_f == "true")
+            elif raw_t not in {"true", "false"} and raw_f not in {"true", "false"} and ret_type != "bool":
+                on_true, on_false = int(raw_t), int(raw_f)
+            else:
+                continue
+            if on_true == on_false or abs(bound) > maximum:
+                continue
+            expected, alternative = (on_true, on_false) if comp in {"<=", ">="} else (on_false, on_true)
+            found.append(LanguageWitness(
+                source, fn_name, param, start_line, end_line, bound,
+                comp, expected, alternative, False, language, domain,
+            ))
+            if len(found) == _MAX_WITNESSES:
+                break
+    return found
+
+
+def _extract_language_witnesses(source: Source, language: str) -> list[LanguageWitness]:
+    if language in {"Go", "Rust"}:
+        return _go_rust_witnesses(source, language)
     text = source.text.replace("\r\n", "\n")
     try:
         if len(text.encode("utf-8")) > _MAX_SOURCE_BYTES:

@@ -55,7 +55,8 @@ class EvidenceLedger:
                 return False
             return type(start) is type(end) is int and 1 <= start <= end <= self._lines.get((repo, path), 0)
         if kind == "commit":
-            return (ref["repo"], ref["commit"]) in self._commits
+            return (ref.get("repo"), ref.get("commit")) in self._commits
         if kind == "answer":
-            return bool(ref["quote"].strip()) and ref["quote"] in self._answers.get(ref["turn"], "")
+            quote = ref.get("quote")
+            return isinstance(quote, str) and bool(quote.strip()) and quote in self._answers.get(ref.get("turn"), "")
         return kind == "job_description" and ref.get("quote") in self._job_quotes

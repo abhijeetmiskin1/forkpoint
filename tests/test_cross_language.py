@@ -10,6 +10,25 @@ def source(path, body):
 
 
 class CrossLanguageTests(unittest.TestCase):
+    def test_named_synchronous_arrow_boundaries(self):
+        examples = {
+            "limit.js": ("export const limit = (count) => { return count < 5; };", False),
+            "limit.ts": ("export const limit = (count: number): number => "
+                         "{ if (count <= 5) return 202; return 429; };", 202),
+        }
+        for path, (body, expected) in examples.items():
+            with self.subTest(path=path):
+                witness, = language_witnesses(source(path, body))
+                self.assertEqual((witness.function, witness.argument), ("limit", 5))
+                self.assertIs(type(witness.expected), type(expected))
+                self.assertEqual(witness.expected, expected)
+        for unsupported in (
+            "const limit = async (count) => { return count < 5; };",
+            "const limit = (count) => { return\ncount < 5; };",
+            "function limit(count) { return\ncount < 5; }",
+        ):
+            self.assertEqual(language_witnesses(source("limit.js", unsupported)), [])
+
     def test_shared_guard_across_typed_domains(self):
         fixtures = {
             "guard.py": "def check(amount):\n    if amount <= -3:\n        return True\n    return False\n",

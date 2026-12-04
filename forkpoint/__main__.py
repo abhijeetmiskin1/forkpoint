@@ -1,6 +1,7 @@
 """Serve the official stdin/stdout protocol."""
 
 import json
+import os
 import sys
 
 from . import Forkpoint
@@ -34,7 +35,8 @@ def _request(line):
 
 
 def main():
-    system = Forkpoint()
+    options = {"enable_composition": os.environ.get("FORKPOINT_V2_COMPOSITION") == "1"}
+    system = Forkpoint(**options)
     stream = sys.stdin.buffer
     while line := stream.readline(MAX_REQUEST + 1):
         if len(line) > MAX_REQUEST:
@@ -47,7 +49,7 @@ def main():
         try:
             method, params = _request(line)
             if method == "start":
-                system = Forkpoint()
+                system = Forkpoint(**options)
             expected = PARAMETERS[method]
             if not isinstance(params, dict) or params.keys() != expected.keys() or any(
                 not isinstance(params[key], kind) for key, kind in expected.items()

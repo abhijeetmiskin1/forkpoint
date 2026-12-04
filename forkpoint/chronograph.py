@@ -103,7 +103,8 @@ class _VerifiedMachine:
         return modeled
 
 
-def _compare(previous, current, limits, deadline):
+def compare_transitions(previous, current, limits, deadline):
+    """Compare two compiled transitions through the independent replay gate."""
     alphabet, domain = _common_domain(previous, current)
     fields = {"function": previous.atom.function, "previous": _location(previous),
               "current": _location(current)}
@@ -161,7 +162,7 @@ def analyze_history(repo, path, *, authorized_root, function=None, limits=HISTOR
     findings = []
     for name in names:
         if name in old and name in new:
-            findings.append(_compare(old[name], new[name], limits, deadline))
+            findings.append(compare_transitions(old[name], new[name], limits, deadline))
         else:
             findings.append(HistoricalFinding(
                 name, "unsupported", "The named transition must be supported in both revisions.",

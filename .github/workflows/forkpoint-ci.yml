@@ -1,0 +1,54 @@
+name: Forkpoint Behavioral Verification CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full Git history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Bytecode compilation check
+        run: python -m compileall -q forkpoint tests benchmarks
+
+      - name: Run full unit and acceptance test suite
+        run: python -m unittest discover -s tests -q
+
+      - name: Run Directive 06 semantic audit benchmark
+        run: python -m benchmarks.directive06_semantic_audit --engine .
+
+      - name: Generate zero-execution behavioral audit (SARIF, in-toto v1, HTML)
+        run: |
+          mkdir -p ci-artifacts
+          python -m forkpoint.audit . --authorized-root .. --format sarif --out ci-artifacts/forkpoint-audit.sarif
+          python -m forkpoint.audit . --authorized-root .. --format intoto --out ci-artifacts/forkpoint-attestation.intoto.json
+          python -m forkpoint.audit . --authorized-root .. --format html --out ci-artifacts/forkpoint-audit.html
+
+      - name: Upload SARIF 2.1.0 report to GitHub Code Scanning
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: ci-artifacts/forkpoint-audit.sarif
+          category: forkpoint-behavioral-audit
+
+      - name: Upload behavioral attestation and HTML audit dashboard
+        uses: actions/upload-artifact@v4
+        with:
+          name: forkpoint-behavioral-audit
+          path: ci-artifacts/
+          retention-days: 30

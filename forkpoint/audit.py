@@ -1,7 +1,6 @@
 """Full-repository zero-execution behavioral audit and self-contained HTML dashboard."""
 
 import argparse
-from dataclasses import asdict
 import hashlib
 import html
 import json
@@ -14,11 +13,12 @@ from .attestation import sign_intoto_dsse, to_intoto_statement
 from .cache import cache_stats
 from .chronograph import analyze_history
 from .composition import composition_witnesses
+from .contracts import check_contract
 from .export import export_regression_tests
 from .invariants import transition_commutativity, transition_idempotence, transition_reachability
 from .language_semantics import language_witnesses
 from .repo_intelligence import inspect_repository
-from .repository import snapshot
+from .repository import first_parent_changed_paths, snapshot
 from .sarif import render_audit_sarif
 from .stateful import stateful_witnesses
 from .witness import witnesses
@@ -30,7 +30,8 @@ def _seal(payload: dict) -> str:
 
 
 def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
-                     include_composition: bool = True, include_history: bool = True) -> dict:
+                     include_composition: bool = True, include_history: bool = True,
+                     contract: dict | None = None) -> dict:
     """Run a complete zero-execution behavioral audit over committed Git HEAD."""
     started = time.perf_counter()
     repo_dir = Path(repo_path).absolute()
@@ -47,6 +48,8 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
     revision = committed.head["commit"]
     intelligence = inspect_repository(committed)
     py_sources = tuple(src for src in committed.sources if src.path.endswith(".py"))
+    changed_info = first_parent_changed_paths(repo_spec, authorized_root=auth_dir) if include_history else None
+    changed_paths = changed_info[2] if changed_info else frozenset()
 
     boundaries = []
     stateful = []
@@ -101,7 +104,7 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
                         "explored_transitions": finding.explored_transitions,
                         "evidence": list(finding.evidence),
                     })
-            if include_history:
+            if include_history and src.path in changed_paths:
                 hist = analyze_history(repo_spec, src.path, authorized_root=auth_dir)
                 if hist.status == "analyzed":
                     for item in hist.findings:
@@ -148,6 +151,11 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
                 "evidence": list(cw.evidence_refs),
             })
 
+    contract_violations = []
+    if contract:
+        c_rep = check_contract(committed.sources, revision, repo_dir.name, contract)
+        contract_violations = [v for v in c_rep.verdicts if v["status"] == "violated"]
+
     elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
     idem_violations = sum(1 for item in idempotence if item["status"] == "counterexample")
     comm_violations = sum(1 for item in commutativity if item["status"] == "counterexample")
@@ -168,6 +176,7 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
             "commutativity_counterexamples": comm_violations,
             "dead_state_functions": dead_state_fns,
             "historical_regressions": len(regressions),
+            "contract_violations": len(contract_violations),
             "exportable_test_files": len(exported_tests),
         },
         "scorecard": {
@@ -183,6 +192,7 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
         "commutativity_findings": commutativity,
         "reachability_findings": reachability,
         "historical_regressions": regressions,
+        "contract_violations": contract_violations,
         "exported_tests": exported_tests,
     }
     payload["audit_sha256"] = _seal(payload)
@@ -195,8 +205,9 @@ POLICY_GATE_KEYS = {
     "idempotence": ("idempotence_counterexamples",),
     "commutativity": ("commutativity_counterexamples",),
     "dead_states": ("dead_state_functions",),
+    "contracts": ("contract_violations",),
     "invariants": ("idempotence_counterexamples", "commutativity_counterexamples", "dead_state_functions"),
-    "all": ("historical_regressions", "idempotence_counterexamples", "commutativity_counterexamples", "dead_state_functions"),
+    "all": ("historical_regressions", "idempotence_counterexamples", "commutativity_counterexamples", "dead_state_functions", "contract_violations"),
 }
 
 
@@ -364,6 +375,14 @@ def render_audit_html(report: dict) -> str:
                 f'(reachable: <code>{esc(repr(rf["reachable_states"]))}</code>)</p>',
                 rf,
             )
+    for cv in report.get("contract_violations", []):
+        _add_card(
+            "regression", f"{cv.get('path', '')} {cv.get('function', '')} {cv.get('rule_id', '')} contract", "regression",
+            "Contract Violation",
+            f'{esc(str(cv.get("rule_id", "")))} <span class="muted">in {esc(str(cv.get("path", "")))}</span>',
+            f'<p>{esc(str(cv.get("reason", "")))}</p>',
+            cv,
+        )
     for bw in report.get("boundary_witnesses", []):
         _add_card(
             "boundary", f"{bw['path']} {bw['function']} {bw['language']}", "boundary",
@@ -881,9 +900,14 @@ def main():
     parser.add_argument("--format", choices=("json", "html", "sarif", "intoto"), default="json")
     parser.add_argument("--out", type=Path, help="optional output path")
     parser.add_argument(
+        "--contracts",
+        type=Path,
+        help="optional JSON behavioral contract file to model-check during the audit",
+    )
+    parser.add_argument(
         "--fail-on",
         default="",
-        help="comma-separated CI policy gates that exit 2 if triggered: regressions,idempotence,commutativity,dead_states,invariants,all",
+        help="comma-separated CI policy gates that exit 2 if triggered: regressions,idempotence,commutativity,dead_states,contracts,invariants,all",
     )
     parser.add_argument(
         "--sign-key-env",
@@ -891,7 +915,8 @@ def main():
         help="optional env var holding HMAC-SHA256 key to wrap --format intoto in a signed DSSE envelope",
     )
     args = parser.parse_args()
-    report = audit_repository(args.repository, authorized_root=args.authorized_root)
+    contract_obj = json.loads(args.contracts.read_text(encoding="utf-8")) if args.contracts else None
+    report = audit_repository(args.repository, authorized_root=args.authorized_root, contract=contract_obj)
     if args.format == "html":
         output = render_audit_html(report)
     elif args.format == "sarif":

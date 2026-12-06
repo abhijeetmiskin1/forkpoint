@@ -85,7 +85,7 @@ def read_text(path, limit=512 * 1024, *, authorized_root=None):
         return ""
 
 
-def _git(view, objects, *args, limit, timeout):
+def _git(view, objects, *args, limit, timeout, input_bytes=None):
     env = {
         "PATH": os.defpath + os.pathsep + os.environ.get("PATH", ""),
         "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
@@ -93,6 +93,17 @@ def _git(view, objects, *args, limit, timeout):
         "GIT_ALLOW_PROTOCOL": "", "GIT_OPTIONAL_LOCKS": "0", "LC_ALL": "C",
         "GIT_OBJECT_DIRECTORY": str(objects),
     }
+    if input_bytes is not None:
+        completed = subprocess.run(
+            ["git", "--no-pager", "--git-dir", str(view), *args],
+            cwd=view, env=env, input=input_bytes, stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL, timeout=max(0.1, timeout), check=False,
+        )
+        if completed.returncode != 0:
+            raise ValueError("Git could not read the repository object")
+        if len(completed.stdout) > limit:
+            raise ValueError("Git output exceeded the snapshot limit")
+        return completed.stdout
     with subprocess.Popen(
         ["git", "--no-pager", "--git-dir", str(view), *args],
         cwd=view, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
@@ -219,18 +230,36 @@ def _snapshot(view, objects, repo, head, deadline):
         if _object_id(identifier) and path.isprintable() and _eligible(path):
             entries.append((path, identifier))
 
+    selected = sorted(entries, key=_source_order)[:MAX_SOURCES]
+    if not selected:
+        return Snapshot(evidence, ())
     sources = []
-    deadline = time.monotonic() + _remaining(deadline, 5)
-    for path, oid in sorted(entries, key=_source_order)[:MAX_SOURCES]:
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            break
-        try:
-            raw = _git(view, objects, "cat-file", "blob", oid, limit=MAX_BLOB, timeout=remaining)
-            if b"\0" not in raw:
-                sources.append(Source(repo["name"], path, raw.decode("utf-8")))
-        except (OSError, ValueError, subprocess.SubprocessError):
-            continue
+    batch_input = "".join(f"{oid}\n" for _, oid in selected).encode("ascii")
+    batch_limit = MAX_SOURCES * (MAX_BLOB + 128)
+    try:
+        stream = _git(
+            view, objects, "cat-file", "--batch",
+            limit=batch_limit, timeout=_remaining(deadline, 5), input_bytes=batch_input,
+        )
+        cursor = 0
+        for path, _oid in selected:
+            nl = stream.find(b"\n", cursor)
+            if nl == -1:
+                break
+            header = stream[cursor:nl].decode("ascii", errors="replace").split()
+            cursor = nl + 1
+            if len(header) != 3 or header[1] != "blob" or not header[2].isdigit():
+                continue
+            size = int(header[2])
+            raw = stream[cursor:cursor + size]
+            cursor += size + 1  # trailing LF
+            if len(raw) == size and size <= MAX_BLOB and b"\0" not in raw:
+                try:
+                    sources.append(Source(repo["name"], path, raw.decode("utf-8")))
+                except UnicodeDecodeError:
+                    continue
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return Snapshot(evidence, tuple(sources))
     return Snapshot(evidence, tuple(sources))
 
 
@@ -289,6 +318,32 @@ def _committed_file(view, objects, revision, repo_name, path, deadline):
         return None
     raw = _git(view, objects, "cat-file", "blob", identifier, limit=MAX_BLOB, timeout=_remaining(deadline, 3))
     return Source(repo_name, path, raw.decode("utf-8")) if b"\0" not in raw else None
+
+
+def first_parent_changed_paths(repo, *, authorized_root, deadline=None):
+    """Return (previous_revision, current_revision, changed_paths) between main~1 and main in one Git view."""
+    if authorized_root is None:
+        return None
+    try:
+        with _committed_view(repo, authorized_root, deadline) as (view, objects, head):
+            current = _git(view, objects, "rev-parse", "--verify", f"{head}^{{commit}}",
+                           limit=100, timeout=_remaining(deadline, 2)).strip().decode("ascii")
+            if current != head:
+                return None
+            parent = _git(view, objects, "rev-parse", "--verify", f"{head}^1^{{commit}}",
+                          limit=100, timeout=_remaining(deadline, 2)).strip().decode("ascii")
+            if not _object_id(parent):
+                return None
+            raw = _git(view, objects, "diff-tree", "--no-commit-id", "--name-only", "-r", "-z", parent, head,
+                       limit=MAX_TREE, timeout=_remaining(deadline, 3))
+            changed = frozenset(
+                part.decode("utf-8")
+                for part in raw.split(b"\0")
+                if part and _eligible(part.decode("utf-8", errors="ignore"))
+            )
+            return parent, head, changed
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+        return None
 
 
 def first_parent_sources(repo, path, *, authorized_root, deadline=None):

@@ -43,6 +43,11 @@ RULES = [
         "shortDescription": {"text": "Declared literal return state is unreachable within bounded BFS"},
         "defaultConfiguration": {"level": "warning"},
     },
+    {
+        "id": "FP008", "name": "BehavioralContractViolation",
+        "shortDescription": {"text": "Committed code violated a declarative safety, liveness, monotonicity, or boundary contract"},
+        "defaultConfiguration": {"level": "error"},
+    },
 ]
 
 
@@ -99,6 +104,10 @@ def render_audit_sarif(report: dict) -> dict:
             line = rf["evidence"][0]["start_line"] if rf.get("evidence") else 1
             _add("FP007", "warning", rf["path"], line,
                  f"Function `{rf['function']}` has unreachable declared states: {rf['unreachable_declared_states']!r}.")
+    for cv in report.get("contract_violations", []):
+        line = cv["evidence"][0]["start_line"] if cv.get("evidence") else 1
+        _add("FP008", "error", cv.get("path", "unknown"), line,
+             f"Contract `{cv['rule_id']}` ({cv['kind']}) violated in `{cv['function']}`: {cv['reason']}")
 
     return {
         "$schema": SARIF_SCHEMA,

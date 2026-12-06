@@ -71,25 +71,27 @@ The native two-turn witness run reached 17.9 MiB peak RSS for the Forkpoint Pyth
 
 In addition to the Asysment AI Interviewer harness (`A4` legacy production default preserved), Forkpoint includes an offline, zero-execution behavioral verification suite built purely on Python 3.11 stdlib + Git:
 
-- **7-language static boundary matrix (`forkpoint/language_semantics.py`)**: Extracts oracle-verified boundary witnesses for Python (including single-line ternary `IfExp`), JavaScript, TypeScript, Java, C, Go, and Rust, with strict abstention on `unsafe`, Rust macros (`!`), Go raw strings, and unmodeled constructs.
-- **Stateful invariants & cross-file composition (`forkpoint/invariants.py`, `forkpoint/composition.py`, `forkpoint/differential.py`, `forkpoint/chronograph.py`)**: Detects idempotence violations, non-commutative event pairs, dead/unreachable literal states, cross-module composed boundaries, differential mismatches, and historical Git commit behavioral regressions.
-- **Shannon EIG adaptive questioning (`forkpoint/frontier.py`)**: Computes exact `expected_information_gain` (bits) per candidate question in `DiscriminationRow.snapshot()`.
-- **Content-addressed analysis cache (`forkpoint/cache.py`)**: Bounded LRU `BlobAnalysisCache` (512 entries, keyed by SHA-256 blob digest and oracle binding) delivering a measured 176.3x warm speedup (87.82 ms cold vs. 0.50 ms warm over 200x runs).
-- **AI-agent claim firewall & regression export (`forkpoint/export.py`)**: Verifies agent claims (`boundary_return`, `state_trace`, `idempotent`) into SHA-256-sealed `ClaimCertificate` bundles and exports standalone `unittest` regression suites.
-- **SARIF 2.1.0, in-toto v1 attestation & offline HTML dashboard (`forkpoint/audit.py`, `forkpoint/sarif.py`, `forkpoint/attestation.py`)**: Audits full Git repositories into JSON, interactive offline HTML, GitHub Code Scanning SARIF 2.1.0 (`FP001`–`FP007`), and in-toto Statement v1 attestations with tamper verification.
-- **Zero-dependency MCP server (`forkpoint/mcp_server.py`)**: Exposes `forkpoint_audit_repo`, `forkpoint_verify_claim`, `forkpoint_export_tests`, `forkpoint_diff_history`, and `forkpoint_export_selfplay` over stdio JSON-RPC 2.0.
-- **Machine-verified self-play preference exporter (`forkpoint/selfplay.py`)**: Synthesizes DPO/GRPO JSONL preference pairs grounded in exact static witnesses.
-- **CI/CD behavioral gate (`.github/workflows/forkpoint-ci.yml`)**: Runs compilation, the 115-test suite, Directive 06 semantic audit, SARIF upload, and in-toto attestation artifacts on every push and pull request.
+- **7-language static boundary matrix (`forkpoint/language_semantics.py`)**: Extracts oracle-verified boundary witnesses for Python (including single-line ternary `IfExp`), JavaScript, TypeScript, Java, C, and token-lexed Go and Rust (multi-parameter headers, block comments, reversed comparisons, idiomatic Rust `if/else`), with strict abstention on `unsafe`, Rust macros, and unmodeled constructs.
+- **Unbounded fixed-point temporal contract model checker (`forkpoint/contracts.py`)**: Statically verifies safety (`always_not_reachable`), liveness (`eventually_reachable`), monotonicity (`never_transition`), scenarios (`must_trace`), 7-language boundaries, and algebraic invariants, emitting `"unbounded_fixed_point"` proofs when BFS reaches inductive closure or shortest counterexample traces on violation (SARIF `FP008`).
+- **Deterministic CEGIS repair synthesizer (`forkpoint/repair.py`)**: Synthesizes and formally verifies minimal 1-line surgical unified-diff patches for violated Python boundary and temporal safety/monotonicity contracts without executing code.
+- **Pre-commit patch equivalence firewall (`forkpoint/patch_gate.py`)**: Compares proposed candidate refactors against committed Git HEAD across 7 languages with FALCON-style static faithfulness checks (`verification_evasion`) and invariant regression deltas.
+- **Stateful invariants, cross-file composition & Git history (`forkpoint/invariants.py`, `forkpoint/composition.py`, `forkpoint/differential.py`, `forkpoint/chronograph.py`)**: Detects idempotence violations, non-commutative event pairs, dead/unreachable literal states, cross-module composed boundaries, differential mismatches, and historical Git commit behavioral regressions.
+- **Batched Git I/O & content-addressed cache (`forkpoint/repository.py`, `forkpoint/cache.py`)**: Single-view `git diff-tree` + `git cat-file --batch` + bounded LRU `BlobAnalysisCache` (512 entries) delivering 6.45x faster cold repo audits and 176.3x warm analysis speedups.
+- **7-language regression export & 5-class claim firewall (`forkpoint/export.py`)**: Verifies agent claims (`boundary_return`, `state_trace`, `idempotent`, `commutative`, `reachable`) into SHA-256-sealed `ClaimCertificate` bundles and exports idiomatic regression tests for Python, Go, Rust, JS/TS, Java, and C.
+- **SARIF 2.1.0, DSSE-signed in-toto v1 attestation & offline HTML dashboard (`forkpoint/audit.py`, `forkpoint/sarif.py`, `forkpoint/attestation.py`, `forkpoint/demo.py`)**: Audits full Git repositories into JSON, interactive offline HTML, GitHub Code Scanning SARIF 2.1.0 (`FP001`–`FP008`), and optional HMAC-SHA256 DSSE-signed in-toto Statement v1 attestations with CLI tamper verification.
+- **Zero-dependency 9-tool MCP server (`forkpoint/mcp_server.py`)**: Exposes `forkpoint_audit_repo`, `forkpoint_verify_claim`, `forkpoint_export_tests`, `forkpoint_diff_history`, `forkpoint_export_selfplay`, `forkpoint_verify_integrity`, `forkpoint_verify_patch`, `forkpoint_check_contract`, and `forkpoint_synthesize_repair` over stdio JSON-RPC 2.0 (with `--print-config`).
+- **Machine-verified self-play preference exporter (`forkpoint/selfplay.py`) & CI/CD behavioral gate (`.github/workflows/forkpoint-ci.yml`)**: Synthesizes DPO/GRPO JSONL preference pairs and runs compilation, the 128-test suite, Directive 06 semantic audit, `--fail-on` policy gate, SARIF upload, and attestation verification in CI.
 
 ### Platform CLI quick reference
 
 ```sh
 python3.11 -m forkpoint.demo --out /tmp/forkpoint-showcase.html
 python3.11 -m forkpoint.audit . --authorized-root .. --format json --out /tmp/forkpoint-audit.json --fail-on regressions,invariants
+python3.11 -m forkpoint.audit . --authorized-root .. --format intoto --sign-key-env FORKPOINT_SIGNING_KEY --out /tmp/forkpoint.dsse.json
 python3.11 -m forkpoint.attestation /tmp/forkpoint-audit.json
-python3.11 -m forkpoint.audit . --authorized-root .. --format html --out /tmp/forkpoint-audit.html
-python3.11 -m forkpoint.audit . --authorized-root .. --format sarif --out /tmp/forkpoint-audit.sarif
-python3.11 -m forkpoint.audit . --authorized-root .. --format intoto --out /tmp/forkpoint-attestation.intoto.json
+python3.11 -m forkpoint.contracts . contract.json --authorized-root ..
+python3.11 -m forkpoint.repair . contract.json --authorized-root ..
+python3.11 -m forkpoint.patch_gate . path/to/file.py /tmp/candidate.py --authorized-root ..
 python3.11 -m forkpoint.export . forkpoint/witness.py --authorized-root .. --format unittest
 python3.11 -m forkpoint.selfplay . --authorized-root .. --out /tmp/forkpoint-selfplay.jsonl
 python3.11 -m forkpoint.mcp_server --authorized-root .. --print-config

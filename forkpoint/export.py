@@ -8,13 +8,13 @@ from pathlib import Path
 
 from . import oracle
 from .invariants import (
-    IdempotenceFinding, transition_commutativity, transition_idempotence, transition_reachability,
+    transition_commutativity, transition_idempotence, transition_reachability,
 )
-from .language_semantics import LanguageWitness, language_witnesses
+from .language_semantics import language_witnesses
 from .repository import Source, snapshot
 from .semantics import compile_transitions, key
-from .stateful import StatefulWitness, stateful_witnesses
-from .witness import Witness, witnesses
+from .stateful import stateful_witnesses
+from .witness import witnesses
 
 
 @dataclass(frozen=True)

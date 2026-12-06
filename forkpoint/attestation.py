@@ -121,14 +121,56 @@ def verify_intoto_dsse(envelope: dict, key: bytes) -> dict:
     }
 
 
+def verify_patch_certificate_integrity(cert: dict) -> dict:
+    """Recompute the canonical SHA-256 digest of a PatchCertificate dict."""
+    recorded = cert.get("patch_certificate_sha256", "")
+    body = {k: v for k, v in cert.items() if k != "patch_certificate_sha256"}
+    expected = _canonical_sha256(body)
+    return {
+        "valid": bool(recorded) and hmac.compare_digest(str(recorded), expected),
+        "recorded_sha256": recorded,
+        "expected_sha256": expected,
+    }
+
+
+def verify_contract_report_integrity(report: dict) -> dict:
+    """Recompute the canonical SHA-256 digest of a ContractReport dict."""
+    recorded = report.get("contract_report_sha256", "")
+    body = {k: v for k, v in report.items() if k != "contract_report_sha256"}
+    expected = _canonical_sha256(body)
+    return {
+        "valid": bool(recorded) and hmac.compare_digest(str(recorded), expected),
+        "recorded_sha256": recorded,
+        "expected_sha256": expected,
+    }
+
+
+def verify_repair_certificate_integrity(cert: dict) -> dict:
+    """Recompute the canonical SHA-256 digest of a RepairCertificate dict."""
+    recorded = cert.get("repair_certificate_sha256", "")
+    body = {k: v for k, v in cert.items() if k != "repair_certificate_sha256"}
+    expected = _canonical_sha256(body)
+    return {
+        "valid": bool(recorded) and hmac.compare_digest(str(recorded), expected),
+        "recorded_sha256": recorded,
+        "expected_sha256": expected,
+    }
+
+
 def verify_payload_integrity(payload: dict, *, signing_key: bytes | None = None) -> dict:
-    """Auto-detect and verify an audit report, ClaimCertificate, or DSSE-signed in-toto envelope."""
+    """Auto-detect and verify an audit report, ClaimCertificate, PatchCertificate, ContractReport, RepairCertificate, or DSSE envelope."""
     if payload.get("payloadType") == INTOTO_DSSE_PAYLOAD_TYPE and "signatures" in payload:
         return {"kind": "intoto_dsse", **verify_intoto_dsse(payload, signing_key or b"")}
     if "audit_sha256" in payload:
         return {"kind": "audit_report", **verify_audit_integrity(payload)}
     if "certificate_sha256" in payload:
         return {"kind": "claim_certificate", **verify_certificate_integrity(payload)}
+    if "patch_certificate_sha256" in payload:
+        return {"kind": "patch_certificate", **verify_patch_certificate_integrity(payload)}
+    if "contract_report_sha256" in payload:
+        return {"kind": "contract_report", **verify_contract_report_integrity(payload)}
+    if "repair_certificate_sha256" in payload:
+        return {"kind": "repair_certificate", **verify_repair_certificate_integrity(payload)}
     return {"kind": "unknown", "valid": False, "recorded_sha256": "", "expected_sha256": ""}
 
 

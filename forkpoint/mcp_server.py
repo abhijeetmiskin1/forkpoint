@@ -10,7 +10,10 @@ from . import __version__
 from .attestation import to_intoto_statement, verify_payload_integrity
 from .audit import audit_repository
 from .chronograph import analyze_history
+from .contracts import check_repository_contract
 from .export import export_regression_tests, verify_agent_claim
+from .patch_gate import verify_patch
+from .repair import synthesize_repository_repair
 from .repository import snapshot
 from .sarif import render_audit_sarif
 from .selfplay import export_repo_selfplay_jsonl
@@ -52,7 +55,7 @@ TOOLS = [
     },
     {
         "name": "forkpoint_export_tests",
-        "description": "Generate a standalone Python unittest regression suite from validated committed witnesses.",
+        "description": "Generate idiomatic regression test suites (Python, JS, TS, Java, C, Go, Rust) from validated committed witnesses.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -86,11 +89,48 @@ TOOLS = [
     },
     {
         "name": "forkpoint_verify_integrity",
-        "description": "Cryptographically verify the canonical SHA-256 digest of a Forkpoint audit report or ClaimCertificate.",
+        "description": "Cryptographically verify the canonical SHA-256 digest of an audit report, ClaimCertificate, PatchCertificate, ContractReport, RepairCertificate, or DSSE envelope.",
         "inputSchema": {
             "type": "object",
             "properties": {"payload": {"type": "object"}},
             "required": ["payload"],
+        },
+    },
+    {
+        "name": "forkpoint_verify_patch",
+        "description": "Zero-execution pre-commit behavioral equivalence & regression firewall comparing a proposed candidate patch against committed Git HEAD across 7 languages.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "repo_path": {"type": "string"},
+                "source_path": {"type": "string"},
+                "candidate_text": {"type": "string"},
+            },
+            "required": ["repo_path", "source_path", "candidate_text"],
+        },
+    },
+    {
+        "name": "forkpoint_check_contract",
+        "description": "Zero-execution temporal and behavioral contract model checker (safety, liveness, monotonicity, 7-language boundaries, algebraic invariants) against committed Git HEAD.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "repo_path": {"type": "string"},
+                "contract": {"type": "object"},
+            },
+            "required": ["repo_path", "contract"],
+        },
+    },
+    {
+        "name": "forkpoint_synthesize_repair",
+        "description": "Zero-execution deterministic CEGIS repair synthesizer that generates and formally verifies minimal unified-diff patches for violated behavioral contracts.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "repo_path": {"type": "string"},
+                "contract": {"type": "object"},
+            },
+            "required": ["repo_path", "contract"],
         },
     },
 ]
@@ -110,6 +150,17 @@ def _call_tool(name: str, arguments: dict, authorized_root: Path) -> dict:
         return {"status": "exported", "count": len(pairs), "pairs": pairs}
     if name == "forkpoint_verify_integrity":
         return verify_payload_integrity(arguments["payload"])
+    if name == "forkpoint_check_contract":
+        return check_repository_contract(arguments["repo_path"], arguments["contract"], authorized_root=authorized_root)
+    if name == "forkpoint_synthesize_repair":
+        return synthesize_repository_repair(arguments["repo_path"], arguments["contract"], authorized_root=authorized_root)
+    if name == "forkpoint_verify_patch":
+        repo = Path(arguments["repo_path"]).absolute()
+        committed = snapshot({"name": repo.name, "path": str(repo)}, authorized_root=authorized_root)
+        baseline = next((s for s in committed.sources if s.path == arguments["source_path"]), None)
+        if not committed.head or baseline is None:
+            return {"status": "abstained", "reason": "Committed baseline source file not found within authorized root."}
+        return verify_patch(baseline, arguments["candidate_text"], committed.head["commit"]).to_dict()
     if name == "forkpoint_verify_claim":
         repo = Path(arguments["repo_path"]).absolute()
         committed = snapshot({"name": repo.name, "path": str(repo)}, authorized_root=authorized_root)

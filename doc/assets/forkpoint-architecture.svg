@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 340" width="1120" height="340" role="img" aria-label="Forkpoint Zero-Execution Verification Pipeline">
+  <defs>
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f6f8fc"/>
+    </linearGradient>
+    <linearGradient id="accentGold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d4af37"/>
+      <stop offset="100%" stop-color="#a67c00"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a67c00"/>
+    </marker>
+    <filter id="cardShadow" x="-5%" y="-8%" width="110%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#111827" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect x="4" y="4" width="1112" height="332" rx="18" fill="#f8fafd" stroke="#dce2ee" stroke-width="1.5"/>
+  <text x="32" y="38" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#a67c00" letter-spacing="1.1">DETECT-TO-FIX ZERO-EXECUTION ARCHITECTURE</text>
+
+  <!-- Stage 1 -->
+  <g transform="translate(28, 60)" filter="url(#cardShadow)">
+    <rect width="230" height="240" rx="14" fill="url(#cardBg)" stroke="#dce2ee" stroke-width="1.5"/>
+    <rect width="230" height="5" rx="2.5" fill="url(#accentGold)"/>
+    <text x="18" y="34" font-family="-apple-system, sans-serif" font-size="11" font-weight="800" fill="#a67c00">1. SANDBOXED SNAPSHOT</text>
+    <text x="18" y="58" font-family="-apple-system, sans-serif" font-size="16" font-weight="800" fill="#0f172a">Committed Git Input</text>
+    <text x="18" y="88" font-family="ui-monospace, Menlo, monospace" font-size="11.5" fill="#334155">repository.py + cache.py</text>
+    <rect x="16" y="106" width="198" height="28" rx="7" fill="#f1f5f9"/><text x="26" y="124" font-family="-apple-system, sans-serif" font-size="12" fill="#1e293b">Read-only Git object store</text>
+    <rect x="16" y="142" width="198" height="28" rx="7" fill="#f1f5f9"/><text x="26" y="160" font-family="-apple-system, sans-serif" font-size="12" fill="#1e293b">Single-view diff-tree + batch</text>
+    <rect x="16" y="178" width="198" height="28" rx="7" fill="#fff9e6" stroke="#f3d778"/><text x="26" y="196" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#a67c00">176.3x LRU Blob Cache</text>
+  </g>
+
+  <line x1="262" y1="180" x2="296" y2="180" stroke="#a67c00" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+  <!-- Stage 2 -->
+  <g transform="translate(302, 60)" filter="url(#cardShadow)">
+    <rect width="250" height="240" rx="14" fill="url(#cardBg)" stroke="#dce2ee" stroke-width="1.5"/>
+    <rect width="250" height="5" rx="2.5" fill="#00b4ff"/>
+    <text x="18" y="34" font-family="-apple-system, sans-serif" font-size="11" font-weight="800" fill="#0369a1">2. FORMAL &amp; POLYGLOT CORE</text>
+    <text x="18" y="58" font-family="-apple-system, sans-serif" font-size="16" font-weight="800" fill="#0f172a">Static Oracles &amp; FSM</text>
+    <text x="18" y="88" font-family="ui-monospace, Menlo, monospace" font-size="11.5" fill="#334155">witness / semantics / contracts</text>
+    <rect x="16" y="106" width="218" height="28" rx="7" fill="#f1f5f9"/><text x="26" y="124" font-family="-apple-system, sans-serif" font-size="12" fill="#1e293b">Py, JS, TS, Java, C, Go, Rust</text>
+    <rect x="16" y="142" width="218" height="28" rx="7" fill="#f1f5f9"/><text x="26" y="160" font-family="-apple-system, sans-serif" font-size="12" fill="#1e293b">Idempotence, Order, Dead States</text>
+    <rect x="16" y="178" width="218" height="28" rx="7" fill="#eff6ff" stroke="#bfdbfe"/><text x="26" y="196" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">Unbounded Fixed-Point Proofs</text>
+  </g>
+
+  <line x1="556" y1="180" x2="590" y2="180" stroke="#a67c00" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+  <!-- Stage 3 -->
+  <g transform="translate(596, 60)" filter="url(#cardShadow)">
+    <rect width="240" height="240" rx="14" fill="url(#cardBg)" stroke="#dce2ee" stroke-width="1.5"/>
+    <rect width="240" height="5" rx="2.5" fill="#00d68f"/>
+    <text x="18" y="34" font-family="-apple-system, sans-serif" font-size="11" font-weight="800" fill="#047857">3. FIREWALL &amp; REPAIR</text>
+    <text x="18" y="58" font-family="-apple-system, sans-serif" font-size="16" font-weight="800" fill="#0f172a">Gate &amp; CEGIS Synthesis</text>
+    <text x="18" y="88" font-family="ui-monospace, Menlo, monospace" font-size="11.5" fill="#334155">patch_gate / repair / export</text>
+    <rect x="16" y="106" width="208" height="28" rx="7" fill="#f1f5f9"/><text x="26" y="124" font-family="-apple-system, sans-serif" font-size="12" fill="#1e293b">Pre-commit equivalence gate</text>
+    <rect x="16" y="142" width="208" height="28" rx="7" fill="#f1f5f9"/><text x="26" y="160" font-family="-apple-system, sans-serif" font-size="12" fill="#1e293b">5-class agent claim firewall</text>
+    <rect x="16" y="178" width="208" height="28" rx="7" fill="#ecfdf5" stroke="#a7f3d0"/><text x="26" y="196" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#047857">Verified Unified-Diff Repair</text>
+  </g>
+
+  <line x1="840" y1="180" x2="874" y2="180" stroke="#a67c00" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+  <!-- Stage 4 -->
+  <g transform="translate(880, 60)" filter="url(#cardShadow)">
+    <rect width="212" height="240" rx="14" fill="#111827" stroke="#d4af37" stroke-width="1.5"/>
+    <rect width="212" height="5" rx="2.5" fill="url(#accentGold)"/>
+    <text x="18" y="34" font-family="-apple-system, sans-serif" font-size="11" font-weight="800" fill="#f3d778">4. ECOSYSTEM OUTPUTS</text>
+    <text x="18" y="58" font-family="-apple-system, sans-serif" font-size="16" font-weight="800" fill="#ffffff">Attested Delivery</text>
+    <rect x="16" y="82" width="180" height="28" rx="7" fill="#1e293b"/><text x="26" y="100" font-family="-apple-system, sans-serif" font-size="12" fill="#e2e8f0">SARIF 2.1.0 (FP001-FP008)</text>
+    <rect x="16" y="118" width="180" height="28" rx="7" fill="#1e293b"/><text x="26" y="136" font-family="-apple-system, sans-serif" font-size="12" fill="#e2e8f0">in-toto v1 + DSSE HMAC</text>
+    <rect x="16" y="154" width="180" height="28" rx="7" fill="#1e293b"/><text x="26" y="172" font-family="-apple-system, sans-serif" font-size="12" fill="#e2e8f0">9-Tool Stdio MCP Server</text>
+    <rect x="16" y="190" width="180" height="28" rx="7" fill="#29200b" stroke="#d4af37"/><text x="26" y="208" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#f8e396">HTML UI &amp; DPO/GRPO</text>
+  </g>
+</svg>

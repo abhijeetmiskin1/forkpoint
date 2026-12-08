@@ -1,0 +1,115 @@
+<p align="center">
+  <img src="doc/assets/forkpoint-hero.svg" alt="Forkpoint Zero-Execution Behavioral Verification Platform" width="100%" />
+</p>
+
+<p align="center">
+  <strong>Zero-Execution Behavioral Verification · Temporal Contract Model Checking · Deterministic CEGIS Repair · AI-Agent Firewall</strong>
+</p>
+
+<p align="center">
+  <code>CI: GitHub Actions Behavioral Gate</code> ·
+  <code>Runtime: Python 3.11 Stdlib + Git</code> ·
+  <code>Tests: 128 / 128 PASS</code> ·
+  <code>Execution: Zero Candidate Code Run</code> ·
+  <code>Standards: SARIF 2.1.0 | DSSE in-toto v1 | MCP</code>
+</p>
+
+---
+
+**Forkpoint** is an offline, zero-execution behavioral verification engine and AI-interviewer platform built exclusively on the **Python 3.11 standard library and Git** — zero third-party packages, zero network calls, and zero candidate code execution.
+
+It preserves full `A4` legacy compatibility with the **Asysment AI Interviewer** harness while extending into a complete **detect-to-fix static verification suite**: 7-language boundary witnesses, unbounded fixed-point temporal contract checking, deterministic CEGIS repair synthesis, pre-commit patch equivalence gating, DSSE-signed in-toto v1 attestations, SARIF 2.1.0 code scanning, an interactive offline HTML audit dashboard, and a 9-tool MCP server for AI coding agents.
+
+## Architecture Overview
+
+<p align="center">
+  <img src="doc/assets/forkpoint-architecture.svg" alt="Forkpoint Detect-to-Fix Architecture" width="100%" />
+</p>
+
+## Key Highlights & Verified Benchmarks
+
+| Capability | Module(s) | Measured Result / Guarantee |
+| :--- | :--- | :--- |
+| **Asysment AI Interviewer (`A4`)** | `forkpoint/interview.py`, `frontier.py` | 29/29 Directive 06 semantic audit (5.62 µs/case); Shannon EIG adaptive questioning |
+| **7-Language Static Boundaries** | `forkpoint/witness.py`, `language_semantics.py` | Python, JS, TS, Java, C, token-lexed Go & Rust; strict abstention on `unsafe`/macros |
+| **Unbounded Temporal Contracts** | `forkpoint/contracts.py` | Proves safety, liveness & monotonicity via inductive fixed-point closure (`FP008`) |
+| **Deterministic CEGIS Repair** | `forkpoint/repair.py` | Synthesizes & proves minimal 1-line unified-diff fixes without running candidate code |
+| **Pre-Commit Patch Firewall** | `forkpoint/patch_gate.py` | Detects boundary shifts, stateful divergences, invariant deltas & `verification_evasion` |
+| **Batched Git I/O & LRU Cache** | `forkpoint/repository.py`, `cache.py` | **6.45x faster** cold repo audit (847 ms); **176.3x** warm analysis cache speedup |
+| **Supply-Chain Attestations** | `forkpoint/sarif.py`, `attestation.py` | SARIF 2.1.0 (`FP001`–`FP008`), in-toto Statement v1, DSSE HMAC-SHA256 verification |
+| **9-Tool Stdio MCP Server** | `forkpoint/mcp_server.py` | Ready-to-paste config (`--print-config`) for Claude Desktop, Cursor & Windsurf |
+| **Offline HTML Showcase** | `forkpoint/audit.py`, `demo.py` | Self-contained Pearl White / Gold / Silver / RGB dashboard with animated SVG traces |
+
+---
+
+## 7-Language Verification Matrix
+
+| Language | Static Parser | Boundary Guards | Regression Test Export | Strict Safety Abstention |
+| :--- | :--- | :--- | :--- | :--- |
+| **Python** (`.py`) | Stdlib `ast` + restricted oracle | Comparisons, ternary `IfExp`, FSMs, cross-file composition | `unittest` | Dynamic `eval`/`exec`, unmodeled calls |
+| **Go** (`.go`) | Comment-aware token lexer | Multi-param & grouped `int`/`int32`/`int64`/`bool` | `testing.T` | `import "unsafe"`, raw strings |
+| **Rust** (`.rs`) | Comment-aware token lexer | `fn`/`pub fn`, `if/else` expressions, `i32`/`i64`/`bool` | `#[cfg(test)]` | `unsafe`, `macro_rules!`, `macro!()` |
+| **TypeScript / JS** (`.ts`, `.mjs`, `.js`) | Token lexer | Typed & untyped functions, arrow functions, member guards | `node:test` | Non-primitive / lexically ambiguous code |
+| **Java** (`.java`) | Token lexer | Typed `int`/`boolean` boundary guards | JUnit 5 `@Test` | Unmodeled classes / dynamic dispatch |
+| **C** (`.c`) | Token lexer | Integer & comparison boundary guards | `<assert.h>` | Pointers / unsupported preprocessor logic |
+
+---
+
+## Quick Start
+
+Requires **Python 3.11+** and **Git** (zero `pip install` needed):
+
+```sh
+python3.11 -m unittest discover -s tests -v
+```
+
+### 1. Generate the Interactive Polyglot Visual Dashboard
+```sh
+python3.11 -m forkpoint.demo --out /tmp/forkpoint-showcase.html --sarif /tmp/forkpoint-showcase.sarif --intoto /tmp/forkpoint-showcase.intoto.json
+open /tmp/forkpoint-showcase.html
+```
+
+### 2. Run Full-Repo Audit, CI Policy Gate & Signed Attestation
+```sh
+python3.11 -m forkpoint.audit . --authorized-root .. --format json --out /tmp/forkpoint-audit.json --fail-on regressions,invariants
+python3.11 -m forkpoint.audit . --authorized-root .. --format html --out /tmp/forkpoint-audit.html
+python3.11 -m forkpoint.audit . --authorized-root .. --format intoto --sign-key-env FORKPOINT_SIGNING_KEY --out /tmp/forkpoint.dsse.json
+python3.11 -m forkpoint.attestation /tmp/forkpoint-audit.json
+```
+
+### 3. Temporal Contract Model Checking, CEGIS Repair & Patch Gate
+```sh
+python3.11 -m forkpoint.contracts . contract.json --authorized-root ..
+python3.11 -m forkpoint.repair . contract.json --authorized-root ..
+python3.11 -m forkpoint.patch_gate . path/to/file.py /tmp/candidate.py --authorized-root ..
+python3.11 -m forkpoint.selfplay . --authorized-root .. --out /tmp/forkpoint-selfplay.jsonl
+```
+
+### 4. Connect to Claude Desktop, Cursor, or Windsurf (MCP)
+```sh
+python3.11 -m forkpoint.mcp_server --authorized-root .. --print-config
+```
+
+<details>
+<summary><strong>Available 9 MCP Tools</strong></summary>
+
+1. `forkpoint_audit_repo` — Full-repo behavioral audit (`json`, `sarif`, or `intoto`)
+2. `forkpoint_verify_claim` — 5-class deterministic claim firewall (`boundary_return`, `state_trace`, `idempotent`, `commutative`, `reachable`)
+3. `forkpoint_verify_patch` — Pre-commit equivalence & faithfulness gate (`PatchCertificate`)
+4. `forkpoint_check_contract` — Unbounded fixed-point temporal & boundary contract checker
+5. `forkpoint_synthesize_repair` — Deterministic CEGIS verified unified-diff synthesizer
+6. `forkpoint_export_tests` — 7-language idiomatic regression test generator
+7. `forkpoint_diff_history` — Shortest behavioral regression sequence across Git commits
+8. `forkpoint_export_selfplay` — Machine-verified SEQ/SINQ DPO/GRPO JSONL exporter
+9. `forkpoint_verify_integrity` — Canonical SHA-256 & DSSE HMAC-SHA256 envelope verifier
+
+</details>
+
+---
+
+## Documentation & Benchmarks
+
+- [Development Build & Platform CLI Reference](doc/README.md)
+- [Completion Campaign Report](doc/CAMPAIGN.md)
+- [Directive 06 Semantic Audit](doc/DIRECTIVE_06.md) · [Directive 05](doc/DIRECTIVE_05.md) · [Directive 04](doc/DIRECTIVE_04.md) · [Directive 03](doc/DIRECTIVE_03.md) · [Directive 02](doc/DIRECTIVE_02.md)
+- [GitHub Actions Behavioral CI Workflow](.github/workflows/forkpoint-ci.yml)

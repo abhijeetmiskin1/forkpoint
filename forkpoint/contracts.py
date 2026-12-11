@@ -119,7 +119,7 @@ def _explore_fsm(compiled, *, max_depth: int = DEFAULT_MAX_DEPTH, max_states: in
     }
 
 
-def _evaluate_rule(rule: dict, sources_by_path: dict[str, Source], revision: str) -> RuleVerdict:
+def _evaluate_rule(rule: dict, sources_by_path: dict[str, Source], revision: str, fsm_cache: dict | None = None) -> RuleVerdict:
     rule_id = str(rule.get("id") or f"{rule.get('kind', 'rule')}:{rule.get('function', '')}")
     kind = str(rule.get("kind", ""))
     path = str(rule.get("path", ""))
@@ -186,7 +186,13 @@ def _evaluate_rule(rule: dict, sources_by_path: dict[str, Source], revision: str
 
     max_depth = max(1, min(int(rule.get("max_depth", DEFAULT_MAX_DEPTH)), 32))
     max_states = max(1, min(int(rule.get("max_states", DEFAULT_MAX_STATES)), 1024))
-    fsm = _explore_fsm(compiled, max_depth=max_depth, max_states=max_states)
+    cache_key = (path, fn, max_depth, max_states)
+    if fsm_cache is not None and cache_key in fsm_cache:
+        fsm = fsm_cache[cache_key]
+    else:
+        fsm = _explore_fsm(compiled, max_depth=max_depth, max_states=max_states)
+        if fsm_cache is not None:
+            fsm_cache[cache_key] = fsm
     if fsm is None:
         return RuleVerdict(rule_id, kind, path, fn, "abstained", "Transition lacks a bounded finite event alphabet.", "incomplete")
 
@@ -281,7 +287,8 @@ def check_contract(
     """Statically model-check a declarative behavioral contract against committed sources."""
     rules = contract.get("rules") or []
     sources_by_path = {s.path: s for s in sources}
-    verdicts = [_evaluate_rule(r, sources_by_path, revision).to_dict() for r in rules]
+    fsm_cache = {}
+    verdicts = [_evaluate_rule(r, sources_by_path, revision, fsm_cache).to_dict() for r in rules]
     satisfied = sum(1 for v in verdicts if v["status"] == "satisfied")
     violated = sum(1 for v in verdicts if v["status"] == "violated")
     abstained = sum(1 for v in verdicts if v["status"] == "abstained")

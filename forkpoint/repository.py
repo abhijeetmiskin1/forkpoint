@@ -320,6 +320,37 @@ def _committed_file(view, objects, revision, repo_name, path, deadline):
     return Source(repo_name, path, raw.decode("utf-8")) if b"\0" not in raw else None
 
 
+def _changed_paths_in_view(view, objects, head, deadline):
+    parent = _git(view, objects, "rev-parse", "--verify", f"{head}^1^{{commit}}",
+                  limit=100, timeout=_remaining(deadline, 2)).strip().decode("ascii")
+    if not _object_id(parent):
+        return None
+    raw = _git(view, objects, "diff-tree", "--no-commit-id", "--name-only", "-r", "-z", parent, head,
+               limit=MAX_TREE, timeout=_remaining(deadline, 3))
+    changed = frozenset(
+        part.decode("utf-8")
+        for part in raw.split(b"\0")
+        if part and _eligible(part.decode("utf-8", errors="ignore"))
+    )
+    return parent, head, changed
+
+
+def snapshot_with_changed_paths(repo, *, authorized_root=None, deadline=None):
+    """Read both Snapshot and first-parent changed paths inside a single _committed_view."""
+    try:
+        with _committed_view(repo, authorized_root, deadline) as (view, objects, head):
+            snap = _snapshot(view, objects, repo, head, deadline)
+            if snap.head is None:
+                return snap, frozenset()
+            try:
+                info = _changed_paths_in_view(view, objects, head, deadline)
+            except (OSError, ValueError, subprocess.SubprocessError):
+                info = None
+            return snap, (info[2] if info else frozenset())
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+        return Snapshot(), frozenset()
+
+
 def first_parent_changed_paths(repo, *, authorized_root, deadline=None):
     """Return (previous_revision, current_revision, changed_paths) between main~1 and main in one Git view."""
     if authorized_root is None:
@@ -330,18 +361,7 @@ def first_parent_changed_paths(repo, *, authorized_root, deadline=None):
                            limit=100, timeout=_remaining(deadline, 2)).strip().decode("ascii")
             if current != head:
                 return None
-            parent = _git(view, objects, "rev-parse", "--verify", f"{head}^1^{{commit}}",
-                          limit=100, timeout=_remaining(deadline, 2)).strip().decode("ascii")
-            if not _object_id(parent):
-                return None
-            raw = _git(view, objects, "diff-tree", "--no-commit-id", "--name-only", "-r", "-z", parent, head,
-                       limit=MAX_TREE, timeout=_remaining(deadline, 3))
-            changed = frozenset(
-                part.decode("utf-8")
-                for part in raw.split(b"\0")
-                if part and _eligible(part.decode("utf-8", errors="ignore"))
-            )
-            return parent, head, changed
+            return _changed_paths_in_view(view, objects, head, deadline)
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
         return None
 

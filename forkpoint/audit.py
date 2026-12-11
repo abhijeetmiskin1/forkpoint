@@ -18,7 +18,7 @@ from .export import export_regression_tests
 from .invariants import transition_commutativity, transition_idempotence, transition_reachability
 from .language_semantics import language_witnesses
 from .repo_intelligence import inspect_repository
-from .repository import first_parent_changed_paths, snapshot
+from .repository import snapshot, snapshot_with_changed_paths
 from .sarif import render_audit_sarif
 from .stateful import stateful_witnesses
 from .witness import witnesses
@@ -37,7 +37,10 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
     repo_dir = Path(repo_path).absolute()
     auth_dir = Path(authorized_root).absolute()
     repo_spec = {"name": repo_dir.name, "path": str(repo_dir)}
-    committed = snapshot(repo_spec, authorized_root=auth_dir)
+    if include_history:
+        committed, changed_paths = snapshot_with_changed_paths(repo_spec, authorized_root=auth_dir)
+    else:
+        committed, changed_paths = snapshot(repo_spec, authorized_root=auth_dir), frozenset()
     if committed.head is None:
         return {
             "status": "unsupported",
@@ -48,8 +51,6 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
     revision = committed.head["commit"]
     intelligence = inspect_repository(committed)
     py_sources = tuple(src for src in committed.sources if src.path.endswith(".py"))
-    changed_info = first_parent_changed_paths(repo_spec, authorized_root=auth_dir) if include_history else None
-    changed_paths = changed_info[2] if changed_info else frozenset()
 
     boundaries = []
     stateful = []

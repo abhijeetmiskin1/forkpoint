@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 import re
 
+from .cache import ANALYSIS_CACHE
 from .repository import CONFIG_NAMES, LANGUAGES, READMES, Snapshot, Source
 
 
@@ -245,9 +246,15 @@ def inspect_repository(snapshot: Snapshot) -> RepositoryIntelligence:
         if suffix not in LANGUAGES:
             continue
         if suffix == ".py":
-            found, source_signals = _python(source)
+            cache_key = ANALYSIS_CACHE.key("repo_intel_py", source.repo, source.path, "", source.text)
+            found, source_signals = ANALYSIS_CACHE.get_or_compute(
+                cache_key, lambda: _python(source),
+            )
         elif suffix in _JS or suffix in _C or suffix == ".java":
-            found, source_signals = _non_python(source, suffix)
+            cache_key = ANALYSIS_CACHE.key("repo_intel_nonpy", source.repo, source.path, "", source.text, suffix)
+            found, source_signals = ANALYSIS_CACHE.get_or_compute(
+                cache_key, lambda: _non_python(source, suffix),
+            )
         else:
             found, source_signals = [], {}
         symbols.extend(found)

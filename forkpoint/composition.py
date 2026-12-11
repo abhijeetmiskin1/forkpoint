@@ -10,6 +10,7 @@ from pathlib import PurePosixPath
 import re
 from time import monotonic
 
+from .cache import ANALYSIS_CACHE
 from .composition_proof import confirm_calls
 from .repository import Source
 from .witness import COMPARE, SYMBOL, Scalar, Witness
@@ -156,7 +157,7 @@ def _module(source, revision):
             or any(not part.isidentifier() for part in (*path.parts[:-1], path.stem))):
         raise Unsupported("unmodeled module path")
     tree = ast.parse(source.text)
-    if sum(1 for _ in ast.walk(tree)) > MAX_MODULE_NODES:
+    if len(list(islice(ast.walk(tree), MAX_MODULE_NODES + 1))) > MAX_MODULE_NODES:
         raise Unsupported("module too large")
     # The parser allows some invalid bindings and control flow. Check syntax
     # without importing the module or executing the discarded code object.
@@ -485,15 +486,29 @@ def composition_witnesses(sources, revision):
     if (not isinstance(revision, str)
             or not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", revision)):
         return ()
-    deadline = monotonic() + MAX_TIME_S
     sources = tuple(islice(sources, MAX_SNAPSHOT_SOURCES + 1))
     if len(sources) > MAX_SNAPSHOT_SOURCES or len({source.repo for source in sources}) != 1:
         return ()
-    modules = {}
     paths = {source.path for source in sources}
     if len(paths) != len(sources):
         return ()
-    for source in sorted(sources, key=lambda item: item.path):
+    ordered_sources = sorted(sources, key=lambda item: item.path)
+    bundle_digest = sha256(
+        "\0".join(f"{s.path}:{sha256(s.text.encode('utf-8')).hexdigest()}" for s in ordered_sources).encode("utf-8")
+    ).hexdigest()
+    cache_key = ANALYSIS_CACHE.key(
+        "composition_witnesses", ordered_sources[0].repo, ordered_sources[0].path,
+        revision, ordered_sources[0].text, bundle_digest,
+    )
+    return ANALYSIS_CACHE.get_or_compute(
+        cache_key, lambda: _composition_witnesses_uncached(ordered_sources, paths, revision),
+    )
+
+
+def _composition_witnesses_uncached(ordered_sources, paths, revision):
+    deadline = monotonic() + MAX_TIME_S
+    modules = {}
+    for source in ordered_sources:
         if len(modules) >= MAX_MODULES or monotonic() >= deadline:
             break
         try:

@@ -8,7 +8,10 @@ from itertools import islice
 import json
 import operator
 
+from .cache import BlobAnalysisCache
 from .repository import Source
+
+_COMPILE_CACHE = BlobAnalysisCache(max_entries=256)
 
 
 Scalar = bool | int | str | None
@@ -344,15 +347,15 @@ def stable_id(*parts) -> str:
     return hashlib.sha256(canonical.encode("ascii")).hexdigest()
 
 
-def compile_transitions(source: Source, revision: str) -> list[CompiledTransition]:
+def _compile_transitions_uncached(source: Source, revision: str) -> tuple[CompiledTransition, ...]:
     if not source.path.endswith(".py") or len(source.text) > MAX_SOURCE_BYTES:
-        return []
+        return ()
     try:
         if len(source.text.encode("utf-8")) > MAX_SOURCE_BYTES:
-            return []
+            return ()
         tree = ast.parse(source.text)
     except (SyntaxError, ValueError, RecursionError):
-        return []
+        return ()
     names = {}
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
@@ -366,7 +369,18 @@ def compile_transitions(source: Source, revision: str) -> list[CompiledTransitio
             found.append(_compile_one(source, revision, tree, definitions[0]))
         except (Unsupported, RecursionError):
             continue
-    return found
+    return tuple(found)
+
+
+def compile_transitions(source: Source, revision: str) -> list[CompiledTransition]:
+    if not source.path.endswith(".py") or len(source.text) > MAX_SOURCE_BYTES:
+        return []
+    cache_key = _COMPILE_CACHE.key(
+        "compile_transitions", source.repo, source.path, revision, source.text,
+    )
+    return list(_COMPILE_CACHE.get_or_compute(
+        cache_key, lambda: _compile_transitions_uncached(source, revision),
+    ))
 
 
 def _matches(predicate, state, event) -> bool:

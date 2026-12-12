@@ -335,6 +335,57 @@ def _changed_paths_in_view(view, objects, head, deadline):
     return parent, head, changed
 
 
+def _committed_files_batch(view, objects, revision, repo_name, paths, deadline):
+    if not paths:
+        return {}
+    tree = _git(view, objects, "--literal-pathspecs", "ls-tree", "-rzl", revision, "--", *paths,
+                limit=MAX_TREE, timeout=_remaining(deadline, 3))
+    wanted = []
+    wanted_set = set(paths)
+    for item in tree.split(b"\0"):
+        meta, _, name = item.partition(b"\t")
+        fields = meta.split()
+        if len(fields) != 4:
+            continue
+        mode, kind, oid, size = fields
+        if mode not in (b"100644", b"100755") or kind != b"blob":
+            continue
+        if not size.isdigit() or not 0 < int(size) <= MAX_BLOB:
+            continue
+        try:
+            path = name.decode("utf-8")
+            identifier = oid.decode("ascii")
+        except UnicodeDecodeError:
+            continue
+        if path in wanted_set and _object_id(identifier):
+            wanted.append((path, identifier))
+    if not wanted:
+        return {}
+    batch_input = "".join(f"{oid}\n" for _, oid in wanted).encode("ascii")
+    batch_limit = len(wanted) * (MAX_BLOB + 128)
+    stream = _git(view, objects, "cat-file", "--batch", limit=batch_limit,
+                  timeout=_remaining(deadline, 5), input_bytes=batch_input)
+    result = {}
+    cursor = 0
+    for path, _oid in wanted:
+        nl = stream.find(b"\n", cursor)
+        if nl == -1:
+            break
+        header = stream[cursor:nl].decode("ascii", errors="replace").split()
+        cursor = nl + 1
+        if len(header) != 3 or header[1] != "blob" or not header[2].isdigit():
+            continue
+        size = int(header[2])
+        raw = stream[cursor:cursor + size]
+        cursor += size + 1
+        if len(raw) == size and size <= MAX_BLOB and b"\0" not in raw:
+            try:
+                result[path] = Source(repo_name, path, raw.decode("utf-8"))
+            except UnicodeDecodeError:
+                continue
+    return result
+
+
 def snapshot_with_changed_paths(repo, *, authorized_root=None, deadline=None):
     """Read both Snapshot and first-parent changed paths inside a single _committed_view."""
     try:
@@ -349,6 +400,36 @@ def snapshot_with_changed_paths(repo, *, authorized_root=None, deadline=None):
             return snap, (info[2] if info else frozenset())
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
         return Snapshot(), frozenset()
+
+
+def snapshot_with_history(repo, *, authorized_root=None, deadline=None):
+    """Read Snapshot, changed paths, and previous Python blobs inside a single _committed_view."""
+    try:
+        with _committed_view(repo, authorized_root, deadline) as (view, objects, head):
+            snap = _snapshot(view, objects, repo, head, deadline)
+            if snap.head is None:
+                return snap, frozenset(), {}
+            try:
+                info = _changed_paths_in_view(view, objects, head, deadline)
+            except (OSError, ValueError, subprocess.SubprocessError):
+                info = None
+            if not info:
+                return snap, frozenset(), {}
+            parent, current_rev, changed = info
+            current_py = {s.path: s for s in snap.sources if s.path.endswith(".py") and s.path in changed}
+            if not current_py:
+                return snap, changed, {}
+            try:
+                prev_py = _committed_files_batch(view, objects, parent, repo["name"], sorted(current_py), deadline)
+            except (OSError, ValueError, subprocess.SubprocessError):
+                prev_py = {}
+            preloaded = {
+                path: FirstParentSources(parent, current_rev, prev_py.get(path), current_src)
+                for path, current_src in current_py.items()
+            }
+            return snap, changed, preloaded
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+        return Snapshot(), frozenset(), {}
 
 
 def first_parent_changed_paths(repo, *, authorized_root, deadline=None):

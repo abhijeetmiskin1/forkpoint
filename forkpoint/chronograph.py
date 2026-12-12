@@ -7,6 +7,7 @@ from pathlib import Path
 import time
 
 from . import oracle
+from .cache import ANALYSIS_CACHE
 from .repository import first_parent_sources
 from .semantics import MAX_EVENT_VALUES, UNKNOWN, Hypothesis, Scalar, advance, compile_transitions, key
 from .stateful import SearchLimits, shortest_distinguishing
@@ -140,12 +141,15 @@ def compare_transitions(previous, current, limits, deadline):
     )
 
 
-def analyze_history(repo, path, *, authorized_root, function=None, limits=HISTORY_LIMITS):
+def analyze_history(repo, path, *, authorized_root, function=None, limits=HISTORY_LIMITS,
+                    preloaded_revisions=None):
     """Check the same path and defined function in the two committed revisions."""
     if not isinstance(path, str) or not path.endswith(".py"):
         return HistoryAnalysis("unsupported", "This comparison supports Python transition sources.", str(path), limits)
     deadline = time.monotonic() + HISTORY_SECONDS
-    revisions = first_parent_sources(repo, path, authorized_root=authorized_root, deadline=deadline)
+    revisions = preloaded_revisions if preloaded_revisions is not None else first_parent_sources(
+        repo, path, authorized_root=authorized_root, deadline=deadline,
+    )
     if revisions is None:
         return HistoryAnalysis("unsupported", "Authorized main and first-parent commits were unavailable.", path, limits)
     common = {"path": path, "limits": limits, "previous_revision": revisions.previous_revision,
@@ -153,23 +157,36 @@ def analyze_history(repo, path, *, authorized_root, function=None, limits=HISTOR
     if revisions.previous is None or revisions.current is None:
         return HistoryAnalysis(status="unsupported", reason="Readable regular source is required in both revisions.",
                                **common)
-    old = {item.atom.function: item for item in compile_transitions(revisions.previous, revisions.previous_revision)}
-    new = {item.atom.function: item for item in compile_transitions(revisions.current, revisions.current_revision)}
-    names = (function,) if function is not None else sorted(old.keys() | new.keys())
-    if not names:
+    cache_key = ANALYSIS_CACHE.key(
+        "chronograph_history", revisions.current.repo, path,
+        f"{revisions.previous_revision}:{revisions.current_revision}",
+        revisions.previous.text + "\0" + revisions.current.text,
+        function, limits.max_depth, limits.max_pairs, limits.max_steps,
+    )
+
+    def _compute():
+        old = {item.atom.function: item for item in compile_transitions(revisions.previous, revisions.previous_revision)}
+        new = {item.atom.function: item for item in compile_transitions(revisions.current, revisions.current_revision)}
+        names = (function,) if function is not None else sorted(old.keys() | new.keys())
+        if not names:
+            return ()
+        out = []
+        for name in names:
+            if name in old and name in new:
+                out.append(compare_transitions(old[name], new[name], limits, deadline))
+            else:
+                out.append(HistoricalFinding(
+                    name, "unsupported", "The named transition must be supported in both revisions.",
+                    _location(old[name]) if name in old else None, _location(new[name]) if name in new else None,
+                ))
+        return tuple(out)
+
+    findings = ANALYSIS_CACHE.get_or_compute(cache_key, _compute)
+    if not findings:
         return HistoryAnalysis(status="unsupported", reason="No supported transition was found in either revision.",
                                **common)
-    findings = []
-    for name in names:
-        if name in old and name in new:
-            findings.append(compare_transitions(old[name], new[name], limits, deadline))
-        else:
-            findings.append(HistoricalFinding(
-                name, "unsupported", "The named transition must be supported in both revisions.",
-                _location(old[name]) if name in old else None, _location(new[name]) if name in new else None,
-            ))
     return HistoryAnalysis(status="analyzed", reason="Findings apply to the reported domains and revisions.",
-                           findings=tuple(findings), **common)
+                           findings=findings, **common)
 
 
 def main():

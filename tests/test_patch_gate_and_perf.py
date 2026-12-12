@@ -148,3 +148,13 @@ class PatchGateAndPerfTests(unittest.TestCase):
                 "router.py", str(cand_ok), "--authorized-root", str(root),
             ], capture_output=True, text=True)
             self.assertEqual(proc_ok.returncode, 0)
+
+    def test_unequal_threshold_boundary_divergence_exact_values(self):
+        base = Source("svc", "limits.go", "package limits\nfunc Allow(count int) bool {\n    return count >= 10\n}\n")
+        cand = "package limits\nfunc Allow(count int) bool {\n    return count > 20\n}\n"
+        cert = verify_patch(base, cand, "c" * 40).to_dict()
+        self.assertEqual(cert["status"], "divergent")
+        div = cert["boundary_divergences"][0]
+        self.assertEqual(div["diverging_input"], 10)
+        self.assertEqual(div["baseline_expected"], True)
+        self.assertEqual(div["candidate_expected"], False)

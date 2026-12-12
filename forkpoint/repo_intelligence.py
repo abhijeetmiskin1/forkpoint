@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 import re
 
-from .cache import ANALYSIS_CACHE
+from .cache import ANALYSIS_CACHE, parsed_ast
 from .repository import CONFIG_NAMES, LANGUAGES, READMES, Snapshot, Source
 
 
@@ -78,6 +78,7 @@ _PYTHON_VERBS = {
     "command-line interface": ("argparse.ArgumentParser",),
     "concurrency": ("threading.Thread", "asyncio.create_task", "concurrent.futures.ThreadPoolExecutor"),
 }
+_PYTHON_VERB_MAP = {verb: label for label, verbs in _PYTHON_VERBS.items() for verb in verbs}
 _CONFIG_KEYS = {
     "package.json": r'"(scripts|dependencies|devDependencies|main|bin|exports)"\s*:',
     "pyproject.toml": r'\s*(\[(?:project(?:\.scripts)?|build-system)\]|(?:dependencies|requires-python)\s*=)',
@@ -117,7 +118,7 @@ def _has_assertion(node):
 
 def _python(source):
     try:
-        tree = ast.parse(source.text)
+        tree = parsed_ast(source.text)
     except (SyntaxError, ValueError, RecursionError):
         return [], {}
     symbols = []
@@ -165,9 +166,9 @@ def _python(source):
             function = _path(node.func)
             root, separator, rest = function.partition(".")
             qualified = aliases.get(root, root) + separator + rest
-            for label, verbs in _PYTHON_VERBS.items():
-                if qualified in verbs:
-                    signals.setdefault(label, _symbol(source, "call", qualified, node.lineno))
+            label = _PYTHON_VERB_MAP.get(qualified)
+            if label is not None:
+                signals.setdefault(label, _symbol(source, "call", qualified, node.lineno))
     return symbols, signals
 
 

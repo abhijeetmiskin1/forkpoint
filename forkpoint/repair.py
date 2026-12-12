@@ -99,6 +99,13 @@ def _candidate_patches_for_violation(source: Source, violation: dict) -> list[st
                         patched = lines.copy()
                         patched[idx] = new_line
                         candidates.append("".join(patched))
+                    arg_str = str(w.argument)
+                    for delta in (-1, 1):
+                        shifted = lines[idx].replace(arg_str, str(w.argument + delta), 1)
+                        if shifted != lines[idx]:
+                            patched = lines.copy()
+                            patched[idx] = shifted
+                            candidates.append("".join(patched))
         return candidates
 
     if kind in {"never_transition", "always_not_reachable"}:
@@ -113,7 +120,7 @@ def _candidate_patches_for_violation(source: Source, violation: dict) -> list[st
         if fn_node is None or not fn_node.args.args:
             return []
         state_param = fn_node.args.args[0].arg
-        # Identify offending return literals from the violation rule or witness trace.
+        # Identify offending return literals from the witness trace.
         bad_states = set()
         if violation.get("witness_trace"):
             bad_states.add(violation["witness_trace"][-1])
@@ -138,7 +145,7 @@ def synthesize_repair(
     repo_name: str,
     contract: dict,
 ) -> RepairCertificate:
-    """Synthesize and verify a minimal zero-execution repair for a violated behavioral contract."""
+    """Synthesize and verify a minimal zero-execution repair for violated behavioral contracts."""
     baseline = check_contract(sources, revision, repo_name, contract)
     if baseline.violated == 0:
         scopes = sorted({v["proof_scope"] for v in baseline.verdicts})
@@ -150,58 +157,85 @@ def synthesize_repair(
             unified_diff="", repaired_source="",
         )
 
-    sources_by_path = {s.path: s for s in sources}
-    violations = [v for v in baseline.verdicts if v["status"] == "violated"]
+    orig_by_path = {s.path: s for s in sources}
+    current_sources = tuple(sources)
+    current_report = baseline
     evaluated = 0
-    seen_texts = set()
+    seen_states = set()
+    edited_paths: list[str] = []
 
-    for viol in violations:
-        path = viol.get("path", "")
-        src = sources_by_path.get(path)
-        if src is None:
-            continue
-        for cand_text in _candidate_patches_for_violation(src, viol):
-            if (path, cand_text) in seen_texts:
+    for _round in range(4):
+        violations = [v for v in current_report.verdicts if v["status"] == "violated"]
+        if not violations:
+            break
+        improved = False
+        for viol in violations:
+            path = viol.get("path", "")
+            src = next((s for s in current_sources if s.path == path), None)
+            if src is None:
                 continue
-            seen_texts.add((path, cand_text))
-            evaluated += 1
-            cand_sources = tuple(
-                Source(s.repo, s.path, cand_text) if s.path == path else s
-                for s in sources
-            )
-            checked = check_contract(cand_sources, f"repair-{evaluated}", repo_name, contract)
-            if checked.violated == 0 and checked.satisfied >= baseline.satisfied:
-                diff = "".join(difflib.unified_diff(
-                    src.text.splitlines(keepends=True),
-                    cand_text.splitlines(keepends=True),
-                    fromfile=f"a/{path}",
-                    tofile=f"b/{path}",
-                ))
-                scopes = sorted({v["proof_scope"] for v in checked.verdicts})
-                return _make_certificate(
-                    status="repaired",
-                    repo=repo_name,
-                    revision=revision,
-                    target_path=path,
-                    candidates_evaluated=evaluated,
-                    before_violated=baseline.violated,
-                    after_violated=checked.violated,
-                    after_satisfied=checked.satisfied,
-                    proof_scopes=scopes,
-                    unified_diff=diff,
-                    repaired_source=cand_text,
+            for cand_text in _candidate_patches_for_violation(src, viol):
+                if (path, cand_text) in seen_states:
+                    continue
+                seen_states.add((path, cand_text))
+                evaluated += 1
+                cand_sources = tuple(
+                    Source(s.repo, s.path, cand_text) if s.path == path else s
+                    for s in current_sources
                 )
+                checked = check_contract(cand_sources, f"repair-{evaluated}", repo_name, contract)
+                if checked.violated == 0 and checked.satisfied >= baseline.satisfied:
+                    if path not in edited_paths:
+                        edited_paths.append(path)
+                    target_path = edited_paths[0] if len(edited_paths) == 1 else ",".join(edited_paths)
+                    diff_parts = []
+                    for ep in edited_paths:
+                        orig_src = orig_by_path[ep]
+                        new_src = next(s for s in cand_sources if s.path == ep)
+                        diff_parts.append("".join(difflib.unified_diff(
+                            orig_src.text.splitlines(keepends=True),
+                            new_src.text.splitlines(keepends=True),
+                            fromfile=f"a/{ep}",
+                            tofile=f"b/{ep}",
+                        )))
+                    final_src = next(s.text for s in cand_sources if s.path == edited_paths[0])
+                    scopes = sorted({v["proof_scope"] for v in checked.verdicts})
+                    return _make_certificate(
+                        status="repaired",
+                        repo=repo_name,
+                        revision=revision,
+                        target_path=target_path,
+                        candidates_evaluated=evaluated,
+                        before_violated=baseline.violated,
+                        after_violated=checked.violated,
+                        after_satisfied=checked.satisfied,
+                        proof_scopes=scopes,
+                        unified_diff="".join(diff_parts),
+                        repaired_source=final_src,
+                    )
+                if checked.violated < current_report.violated and checked.satisfied >= current_report.satisfied:
+                    current_sources = cand_sources
+                    current_report = checked
+                    if path not in edited_paths:
+                        edited_paths.append(path)
+                    improved = True
+                    break
+            if improved:
+                break
+        if not improved:
+            break
 
+    first_viol = next((v for v in baseline.verdicts if v["status"] == "violated"), {})
     return _make_certificate(
         status="unrepaired",
         repo=repo_name,
         revision=revision,
-        target_path=violations[0].get("path", ""),
+        target_path=first_viol.get("path", ""),
         candidates_evaluated=evaluated,
         before_violated=baseline.violated,
-        after_violated=baseline.violated,
-        after_satisfied=baseline.satisfied,
-        proof_scopes=sorted({v["proof_scope"] for v in baseline.verdicts}),
+        after_violated=current_report.violated,
+        after_satisfied=current_report.satisfied,
+        proof_scopes=sorted({v["proof_scope"] for v in current_report.verdicts}),
         unified_diff="",
         repaired_source="",
     )

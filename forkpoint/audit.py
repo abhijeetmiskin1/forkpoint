@@ -18,7 +18,7 @@ from .export import export_regression_tests
 from .invariants import transition_commutativity, transition_idempotence, transition_reachability
 from .language_semantics import language_witnesses
 from .repo_intelligence import inspect_repository
-from .repository import snapshot, snapshot_with_changed_paths
+from .repository import snapshot, snapshot_with_history
 from .sarif import render_audit_sarif
 from .stateful import stateful_witnesses
 from .witness import witnesses
@@ -38,9 +38,9 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
     auth_dir = Path(authorized_root).absolute()
     repo_spec = {"name": repo_dir.name, "path": str(repo_dir)}
     if include_history:
-        committed, changed_paths = snapshot_with_changed_paths(repo_spec, authorized_root=auth_dir)
+        committed, changed_paths, preloaded_history = snapshot_with_history(repo_spec, authorized_root=auth_dir)
     else:
-        committed, changed_paths = snapshot(repo_spec, authorized_root=auth_dir), frozenset()
+        committed, changed_paths, preloaded_history = snapshot(repo_spec, authorized_root=auth_dir), frozenset(), {}
     if committed.head is None:
         return {
             "status": "unsupported",
@@ -106,7 +106,10 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
                         "evidence": list(finding.evidence),
                     })
             if include_history and src.path in changed_paths:
-                hist = analyze_history(repo_spec, src.path, authorized_root=auth_dir)
+                hist = analyze_history(
+                    repo_spec, src.path, authorized_root=auth_dir,
+                    preloaded_revisions=preloaded_history.get(src.path),
+                )
                 if hist.status == "analyzed":
                     for item in hist.findings:
                         if item.status == "changed":

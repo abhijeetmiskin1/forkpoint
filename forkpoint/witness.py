@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import operator
 import re
 
-from .cache import ANALYSIS_CACHE
+from .cache import ANALYSIS_CACHE, parsed_ast
 from .repository import Source
 
 
@@ -153,7 +153,7 @@ def witnesses(source):
 
 def _extract_witnesses(source):
     try:
-        tree = ast.parse(source.text)
+        tree = parsed_ast(source.text)
     except (SyntaxError, ValueError, RecursionError):
         return []
     definitions = {}

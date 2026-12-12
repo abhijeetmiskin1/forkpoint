@@ -10,7 +10,7 @@ from pathlib import PurePosixPath
 import re
 from time import monotonic
 
-from .cache import ANALYSIS_CACHE
+from .cache import ANALYSIS_CACHE, parsed_ast
 from .composition_proof import confirm_calls
 from .repository import Source
 from .witness import COMPARE, SYMBOL, Scalar, Witness
@@ -156,7 +156,7 @@ def _module(source, revision):
     if (path.is_absolute() or path.as_posix() != source.path
             or any(not part.isidentifier() for part in (*path.parts[:-1], path.stem))):
         raise Unsupported("unmodeled module path")
-    tree = ast.parse(source.text)
+    tree = parsed_ast(source.text)
     if len(list(islice(ast.walk(tree), MAX_MODULE_NODES + 1))) > MAX_MODULE_NODES:
         raise Unsupported("module too large")
     # The parser allows some invalid bindings and control flow. Check syntax

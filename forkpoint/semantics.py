@@ -8,7 +8,7 @@ from itertools import islice
 import json
 import operator
 
-from .cache import BlobAnalysisCache
+from .cache import BlobAnalysisCache, parsed_ast
 from .repository import Source
 
 _COMPILE_CACHE = BlobAnalysisCache(max_entries=256)
@@ -353,7 +353,7 @@ def _compile_transitions_uncached(source: Source, revision: str) -> tuple[Compil
     try:
         if len(source.text.encode("utf-8")) > MAX_SOURCE_BYTES:
             return ()
-        tree = ast.parse(source.text)
+        tree = parsed_ast(source.text)
     except (SyntaxError, ValueError, RecursionError):
         return ()
     names = {}

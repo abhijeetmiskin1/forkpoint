@@ -46,6 +46,34 @@ def _seal(payload: dict) -> str:
     return hashlib.sha256(canonical.encode("ascii")).hexdigest()
 
 
+def _eval_boundary_witness(w, value: int):
+    """Evaluate a boundary witness deterministically at an exact integer input."""
+    if value == w.argument:
+        return w.expected
+    on_true = w.expected if w.comparison in {"<=", ">="} else w.alternative
+    on_false = w.alternative if w.comparison in {"<=", ">="} else w.expected
+    if w.comparison == "<":
+        cond = value < w.argument
+    elif w.comparison == "<=":
+        cond = value <= w.argument
+    elif w.comparison == ">":
+        cond = value > w.argument
+    else:
+        cond = value >= w.argument
+    return on_true if cond else on_false
+
+
+def _diverging_boundary_input(bw, cw) -> tuple[int, object, object]:
+    """Find a concrete integer where baseline and candidate boundary witnesses disagree."""
+    probes = (bw.argument, cw.argument, bw.argument - 1, bw.argument + 1, cw.argument - 1, cw.argument + 1)
+    for probe in probes:
+        b_val = _eval_boundary_witness(bw, probe)
+        c_val = _eval_boundary_witness(cw, probe)
+        if type(b_val) is not type(c_val) or b_val != c_val:
+            return probe, b_val, c_val
+    return bw.argument, bw.expected, _eval_boundary_witness(cw, bw.argument)
+
+
 def _boundary_map(source: Source) -> dict[tuple[str, str], object]:
     items = witnesses(source) if source.path.endswith(".py") else language_witnesses(source)
     result = {}
@@ -94,15 +122,16 @@ def verify_patch(
         ):
             equivalent_fns.append(fn)
         else:
+            div_input, base_val, cand_val = _diverging_boundary_input(bw, cw)
             boundary_divs.append({
                 "function": fn,
                 "parameter": param,
                 "language": getattr(bw, "language", "Python"),
                 "baseline_guard": f"{param} {bw.comparison} {bw.argument}",
                 "candidate_guard": f"{param} {cw.comparison} {cw.argument}",
-                "diverging_input": bw.argument,
-                "baseline_expected": bw.expected,
-                "candidate_expected": cw.expected if bw.argument == cw.argument else cw.alternative,
+                "diverging_input": div_input,
+                "baseline_expected": base_val,
+                "candidate_expected": cand_val,
                 "baseline_evidence": bw.evidence,
                 "candidate_evidence": cw.evidence,
             })

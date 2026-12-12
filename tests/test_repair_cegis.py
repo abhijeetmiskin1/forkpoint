@@ -113,3 +113,24 @@ class RepairCegisTests(unittest.TestCase):
             ], capture_output=True, text=True)
             self.assertEqual(proc.returncode, 0)
             self.assertEqual(json.loads(proc.stdout)["status"], "repaired")
+
+    def test_multi_violation_cegis_repairs_boundary_and_transition_together(self):
+        sources = (
+            Source("svc", "tier.py", BUGGY_TIER),
+            Source("svc", "order.py", BUGGY_ORDER),
+        )
+        contract = {
+            "rules": [
+                {"id": "gold-at-90", "kind": "boundary_must_return", "path": "tier.py",
+                 "function": "tier", "argument": 90, "expected": "gold"},
+                {"id": "no-reopen-after-refund", "kind": "never_transition", "path": "order.py",
+                 "function": "transition", "from_state": "refunded", "to_state": "paid"},
+            ]
+        }
+        cert = synthesize_repair(sources, "d" * 40, "svc", contract).to_dict()
+        self.assertEqual(cert["status"], "repaired")
+        self.assertEqual(cert["before_violated"], 2)
+        self.assertEqual(cert["after_violated"], 0)
+        self.assertEqual(cert["after_satisfied"], 2)
+        self.assertIn("+    if score >= 90:", cert["unified_diff"])
+        self.assertIn("+        return state", cert["unified_diff"])

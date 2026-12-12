@@ -1,10 +1,27 @@
 """Bounded content-addressed cache for immutable source-blob static analysis."""
 
+import ast
 from collections import OrderedDict
 import hashlib
 
 
 MAX_ENTRIES = 512
+_AST_CACHE_MAX = 256
+_AST_CACHE: OrderedDict[str, ast.AST] = OrderedDict()
+
+
+def parsed_ast(text: str) -> ast.AST:
+    """Return a cached read-only AST for immutable source text."""
+    digest = hashlib.sha256(text.encode("utf-8", errors="surrogatepass")).hexdigest()
+    tree = _AST_CACHE.get(digest)
+    if tree is not None:
+        _AST_CACHE.move_to_end(digest)
+        return tree
+    tree = ast.parse(text)
+    _AST_CACHE[digest] = tree
+    if len(_AST_CACHE) > _AST_CACHE_MAX:
+        _AST_CACHE.popitem(last=False)
+    return tree
 
 
 class BlobAnalysisCache:
@@ -63,3 +80,4 @@ def cache_stats() -> dict:
 
 def clear_cache() -> None:
     ANALYSIS_CACHE.clear()
+    _AST_CACHE.clear()

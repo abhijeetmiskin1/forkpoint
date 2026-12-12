@@ -78,14 +78,30 @@ def verify_agent_claim(
     """
     if claim_kind == "boundary_return":
         candidates = witnesses(source) if source.path.endswith(".py") else language_witnesses(source)
+        is_int_arg = type(argument) is int
         for item in candidates:
-            if not item.branch_only and item.function == function and item.argument == argument:
-                matches = type(claimed_output) is type(item.expected) and claimed_output == item.expected
+            if not item.branch_only and item.function == function and (item.argument == argument or is_int_arg):
+                if item.argument == argument:
+                    expected_val = item.expected
+                else:
+                    lang_name = getattr(item, "language", "Python")
+                    max_abs = 2**53 - 1 if lang_name in {"JavaScript", "TypeScript"} else (10**12 if lang_name == "Python" else 2**31 - 1)
+                    if abs(argument) > max_abs:
+                        continue
+                    on_true = item.expected if item.comparison in {"<=", ">="} else item.alternative
+                    on_false = item.alternative if item.comparison in {"<=", ">="} else item.expected
+                    comp = item.comparison
+                    cond = (argument < item.argument if comp == "<" else
+                            argument <= item.argument if comp == "<=" else
+                            argument > item.argument if comp == ">" else
+                            argument >= item.argument)
+                    expected_val = on_true if cond else on_false
+                matches = type(claimed_output) is type(expected_val) and claimed_output == expected_val
                 lang = getattr(item, "language", "Python")
                 return _make_certificate(
                     status="verified" if matches else "refuted",
                     claim_kind=claim_kind, function=function, repo=source.repo,
-                    path=source.path, revision=revision, expected=item.expected,
+                    path=source.path, revision=revision, expected=expected_val,
                     observed=claimed_output, evidence=(item.evidence,),
                     assumptions=(f"Evaluated statically on committed {lang} source without executing candidate code.",),
                     counterexample=() if matches else (argument,),

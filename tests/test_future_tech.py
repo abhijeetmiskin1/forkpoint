@@ -136,3 +136,22 @@ class FutureTechTests(unittest.TestCase):
             parsed = json.loads(out)
             self.assertEqual(parsed["path"], "state.py")
             self.assertTrue(parsed["stateful_witnesses"])
+
+    def test_off_boundary_claim_verification_and_reversed_python_guard(self):
+        rev_src = Source("repo", "rev.py", "def tier(score):\n    if 90 <= score:\n        return 'gold'\n    return 'standard'\n")
+        ok_above = verify_agent_claim(
+            rev_src, REVISION, function="tier", claim_kind="boundary_return",
+            argument=95, claimed_output="gold",
+        )
+        self.assertEqual(ok_above.status, "verified")
+        ok_below = verify_agent_claim(
+            rev_src, REVISION, function="tier", claim_kind="boundary_return",
+            argument=89, claimed_output="standard",
+        )
+        self.assertEqual(ok_below.status, "verified")
+        refuted = verify_agent_claim(
+            rev_src, REVISION, function="tier", claim_kind="boundary_return",
+            argument=90, claimed_output="standard",
+        )
+        self.assertEqual(refuted.status, "refuted")
+        self.assertEqual(refuted.expected, "gold")

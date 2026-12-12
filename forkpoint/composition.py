@@ -157,17 +157,22 @@ def _module(source, revision):
             or any(not part.isidentifier() for part in (*path.parts[:-1], path.stem))):
         raise Unsupported("unmodeled module path")
     tree = parsed_ast(source.text)
+    body = tree.body[1:] if ast.get_docstring(tree, clean=False) is not None else tree.body
+    if body and _future_annotations(body[0]):
+        body = body[1:]
+    for statement in body:
+        if not (isinstance(statement, ast.FunctionDef)
+                or (isinstance(statement, ast.ImportFrom) and statement.level == 1 and statement.module
+                    and statement.module.isidentifier() and path.parent.parts)):
+            raise Unsupported("module has executable or unresolved top-level bindings")
     if len(list(islice(ast.walk(tree), MAX_MODULE_NODES + 1))) > MAX_MODULE_NODES:
         raise Unsupported("module too large")
     # The parser allows some invalid bindings and control flow. Check syntax
     # without importing the module or executing the discarded code object.
     compile(tree, source.path, "exec", dont_inherit=True)
-    body = tree.body[1:] if ast.get_docstring(tree, clean=False) is not None else tree.body
     module = _Module({}, {}, not body)
     names = set()
     annotation_names = set()
-    if body and _future_annotations(body[0]):
-        body = body[1:]
     digest = sha256(source.text.encode("utf-8")).hexdigest()
     for statement in body:
         if isinstance(statement, ast.FunctionDef):

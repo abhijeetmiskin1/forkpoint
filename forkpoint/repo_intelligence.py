@@ -139,36 +139,52 @@ def _python(source):
                     aliases[imported.asname or imported.name] = qualified
                 symbols.append(_symbol(source, "import", qualified, node.lineno))
     is_test_file = any(part.lower().startswith("test") for part in PurePosixPath(source.path).parts)
-    for node in ast.walk(tree):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+    skip_types = (ast.Load, ast.Store, ast.Del, ast.arg, ast.Name, ast.Constant)
+    stack = [tree]
+    pop = stack.pop
+    append = stack.append
+    while stack:
+        node = pop()
+        cls = type(node)
+        if cls is ast.FunctionDef or cls is ast.AsyncFunctionDef:
             kind = "test" if is_test_file and node.name.startswith("test") else "function"
             if node.name == "main":
                 kind = "entry-point declaration"
             symbols.append(_symbol(source, kind, node.name, node.lineno))
             if kind == "test" and _has_assertion(node):
                 signals.setdefault("automated tests", symbols[-1])
-        elif isinstance(node, ast.ClassDef):
+        elif cls is ast.ClassDef:
             symbols.append(_symbol(source, "class", node.name, node.lineno))
-        elif isinstance(node, (ast.If, ast.While)):
+        elif cls is ast.If or cls is ast.While:
             # Report only structure. Whether it executes requires a semantic oracle.
-            symbols.append(_symbol(source, "guard", type(node).__name__.lower(),
+            symbols.append(_symbol(source, "guard", cls.__name__.lower(),
                                    node.lineno, node.test.end_lineno))
-        elif isinstance(node, ast.Raise):
+        elif cls is ast.Raise:
             symbols.append(_symbol(source, "error path", "raise", node.lineno, node.end_lineno))
-        elif isinstance(node, (ast.Assign, ast.AnnAssign)):
-            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+        elif cls is ast.Assign or cls is ast.AnnAssign:
+            targets = node.targets if cls is ast.Assign else [node.target]
             for target in targets:
-                if isinstance(target, ast.Name) and target.id.isupper() and isinstance(node.value, ast.Constant):
+                t_cls = type(target)
+                if t_cls is ast.Name and target.id.isupper() and type(node.value) is ast.Constant:
                     symbols.append(_symbol(source, "constant", target.id, node.lineno, node.end_lineno))
-                elif isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name) and target.value.id == "self":
+                elif t_cls is ast.Attribute and type(target.value) is ast.Name and target.value.id == "self":
                     symbols.append(_symbol(source, "state field", target.attr, node.lineno))
-        elif isinstance(node, ast.Call):
+        elif cls is ast.Call:
             function = _path(node.func)
             root, separator, rest = function.partition(".")
             qualified = aliases.get(root, root) + separator + rest
             label = _PYTHON_VERB_MAP.get(qualified)
             if label is not None:
                 signals.setdefault(label, _symbol(source, "call", qualified, node.lineno))
+        for field in node._fields:
+            val = getattr(node, field, None)
+            if isinstance(val, ast.AST):
+                if type(val) not in skip_types:
+                    append(val)
+            elif type(val) is list:
+                for item in val:
+                    if isinstance(item, ast.AST) and type(item) not in skip_types:
+                        append(item)
     return symbols, signals
 
 

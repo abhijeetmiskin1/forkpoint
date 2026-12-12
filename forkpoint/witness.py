@@ -66,15 +66,23 @@ def _integer(node):
     return None
 
 
+_FLIP_COMPARE = {ast.Lt: ast.Gt, ast.LtE: ast.GtE, ast.Gt: ast.Lt, ast.GtE: ast.LtE}
+
+
 def _condition(node):
     if not isinstance(node, ast.Compare) or len(node.ops) != 1:
         return None
-    if not isinstance(node.left, ast.Name):
-        return None
     comparison = type(node.ops[0])
-    boundary = _integer(node.comparators[0])
-    if comparison in COMPARE and boundary is not None and abs(boundary) <= 10**12:
-        return node.left.id, comparison, boundary
+    if comparison not in COMPARE:
+        return None
+    if isinstance(node.left, ast.Name):
+        boundary = _integer(node.comparators[0])
+        if boundary is not None and abs(boundary) <= 10**12:
+            return node.left.id, comparison, boundary
+    elif isinstance(node.comparators[0], ast.Name):
+        boundary = _integer(node.left)
+        if boundary is not None and abs(boundary) <= 10**12:
+            return node.comparators[0].id, _FLIP_COMPARE[comparison], boundary
     return None
 
 

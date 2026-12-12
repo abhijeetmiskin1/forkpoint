@@ -183,7 +183,7 @@ def synthesize_repair(
                     Source(s.repo, s.path, cand_text) if s.path == path else s
                     for s in current_sources
                 )
-                checked = check_contract(cand_sources, f"repair-{evaluated}", repo_name, contract)
+                checked = check_contract(cand_sources, revision, repo_name, contract)
                 if checked.violated == 0 and checked.satisfied >= baseline.satisfied:
                     if path not in edited_paths:
                         edited_paths.append(path)

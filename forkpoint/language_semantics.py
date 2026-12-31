@@ -194,18 +194,44 @@ def _integer(tokens):
     return sign * int(digits) if _DECIMAL.fullmatch(digits) else None
 
 
+def _length_operand(tokens):
+    if (len(tokens) == 4 and tokens[0] == "len" and tokens[1] == "(" and tokens[3] == ")"
+            and _IDENTIFIER.fullmatch(tokens[2]) and tokens[2] not in _RESERVED_OPERANDS):
+        return f"len({tokens[2]})"
+    if (len(tokens) == 5 and tokens[1:] == [".", "len", "(", ")"]
+            and _IDENTIFIER.fullmatch(tokens[0]) and tokens[0] not in _RESERVED_OPERANDS):
+        return f"{tokens[0]}.len()"
+    if (len(tokens) == 3 and tokens[1:] == [".", "length"]
+            and _IDENTIFIER.fullmatch(tokens[0]) and tokens[0] not in _RESERVED_OPERANDS):
+        return f"{tokens[0]}.length"
+    return None
+
+
 def _comparison(tokens):
-    if len(tokens) not in {3, 4}:
-        return None
-    if _IDENTIFIER.fullmatch(tokens[0]) and tokens[1] in _RELATIONS:
-        operand, operation, literal = tokens[0], tokens[1], _integer(tokens[2:])
-    elif _IDENTIFIER.fullmatch(tokens[-1]) and tokens[-2] in _RELATIONS:
-        operand, operation, literal = tokens[-1], REVERSED[tokens[-2]], _integer(tokens[:-2])
-    else:
-        return None
-    if operand in _RESERVED_OPERANDS or literal is None:
-        return None
-    return operand, operation, literal
+    if len(tokens) in {3, 4}:
+        if _IDENTIFIER.fullmatch(tokens[0]) and tokens[1] in _RELATIONS:
+            operand, operation, literal = tokens[0], tokens[1], _integer(tokens[2:])
+            if operand not in _RESERVED_OPERANDS and literal is not None:
+                return operand, operation, literal
+        if _IDENTIFIER.fullmatch(tokens[-1]) and tokens[-2] in _RELATIONS:
+            operand, operation, literal = tokens[-1], REVERSED[tokens[-2]], _integer(tokens[:-2])
+            if operand not in _RESERVED_OPERANDS and literal is not None:
+                return operand, operation, literal
+    if 5 <= len(tokens) <= 8:
+        for idx, tok in enumerate(tokens):
+            if tok not in _RELATIONS:
+                continue
+            left_len = _length_operand(tokens[:idx])
+            if left_len is not None:
+                literal = _integer(tokens[idx + 1:])
+                if literal is not None and literal >= 0:
+                    return left_len, tok, literal
+            right_len = _length_operand(tokens[idx + 1:])
+            if right_len is not None:
+                literal = _integer(tokens[:idx])
+                if literal is not None and literal >= 0:
+                    return right_len, REVERSED[tok], literal
+    return None
 
 
 def _matched_delimiters(tokens):
@@ -266,7 +292,9 @@ def _function_parameters(tokens, brace, pairs, language):
 
     declarations = [[]]
     for token in tokens[start + 1:close]:
-        if token.text in {"(", ")", "[", "]", "{", "}", "..."}:
+        if token.text in {"(", ")", "{", "}", "..."}:
+            return None
+        if token.text in {"[", "]"} and language != "TypeScript":
             return None
         if token.text == ",":
             declarations.append([])
@@ -278,6 +306,15 @@ def _function_parameters(tokens, brace, pairs, language):
             name = parts[0]
         elif language == "TypeScript" and len(parts) == 3 and parts[1:] == [":", "number"]:
             name = parts[0]
+        elif (language == "TypeScript" and len(parts) == 3 and parts[1:] == [":", "string"]
+              and _IDENTIFIER.fullmatch(parts[0]) and parts[0] not in _RESERVED_OPERANDS):
+            allowed.add(f"{parts[0]}.length")
+            continue
+        elif (language == "TypeScript" and len(parts) == 5 and parts[1] == ":"
+              and parts[2] in {"number", "string", "boolean"} and parts[3:] == ["[", "]"]
+              and _IDENTIFIER.fullmatch(parts[0]) and parts[0] not in _RESERVED_OPERANDS):
+            allowed.add(f"{parts[0]}.length")
+            continue
         elif language == "Java" and len(parts) == 2 and parts[0] == "int":
             name = parts[1]
         elif language == "C" and parts[:-1] in (["int"], ["signed"], ["signed", "int"]):
@@ -303,7 +340,7 @@ def _pure_return(tokens, index, scope, language):
     )
     if not type_matches:
         return None
-    for width in (3, 4):
+    for width in (3, 4, 5, 6):
         end = index + 1 + width
         if [token.text for token in tokens[end:end + 2]] == [";", "}"]:
             condition = _comparison([token.text for token in tokens[index + 1:end]])
@@ -315,7 +352,7 @@ def _pure_return(tokens, index, scope, language):
 def _branch(tokens, index):
     if tokens[index + 1].text != "(":
         return None
-    for end in (index + 5, index + 6):
+    for end in (index + 5, index + 6, index + 7, index + 8):
         if end + 1 < len(tokens) and tokens[end].text == ")" and tokens[end + 1].text == "{":
             condition = _comparison([item.text for item in tokens[index + 2:end]])
             if condition:
@@ -438,7 +475,7 @@ def _go_rust_header(tokens, brace, pairs, language):
 
     declarations = [[]]
     for token in tokens[open_p + 1:close]:
-        if token.text in {"(", ")", "[", "]", "{", "}", "..."}:
+        if token.text in {"(", ")", "{", "}", "..."}:
             return None
         if token.text == ",":
             declarations.append([])
@@ -446,7 +483,7 @@ def _go_rust_header(tokens, brace, pairs, language):
             declarations[-1].append(token.text)
     allowed = set()
     if language == "Go":
-        # Handle Go grouped params like `a, b int` as well as `count int`.
+        # Handle Go grouped params (`a, b int`), scalars (`count int`), strings, and slices (`items []int`).
         pending_names = []
         for parts in declarations:
             if len(parts) == 1 and _IDENTIFIER.fullmatch(parts[0]):
@@ -454,6 +491,12 @@ def _go_rust_header(tokens, brace, pairs, language):
             elif len(parts) == 2 and _IDENTIFIER.fullmatch(parts[0]):
                 if parts[1] in {"int", "int32", "int64"}:
                     allowed.update(n for n in (*pending_names, parts[0]) if n not in _RESERVED_OPERANDS)
+                elif parts[1] == "string":
+                    allowed.update(f"len({n})" for n in (*pending_names, parts[0]) if n not in _RESERVED_OPERANDS)
+                pending_names.clear()
+            elif (len(parts) == 4 and _IDENTIFIER.fullmatch(parts[0])
+                  and parts[1:3] == ["[", "]"] and parts[3] in {"int", "int32", "int64", "string", "byte"}):
+                allowed.update(f"len({n})" for n in (*pending_names, parts[0]) if n not in _RESERVED_OPERANDS)
                 pending_names.clear()
             else:
                 pending_names.clear()
@@ -463,6 +506,14 @@ def _go_rust_header(tokens, brace, pairs, language):
                     and parts[1] == ":" and parts[2] in {"i32", "i64"}
                     and parts[0] not in _RESERVED_OPERANDS):
                 allowed.add(parts[0])
+            elif (len(parts) == 4 and _IDENTIFIER.fullmatch(parts[0])
+                  and parts[1:] == [":", "&", "str"] and parts[0] not in _RESERVED_OPERANDS):
+                allowed.add(f"{parts[0]}.len()")
+            elif (len(parts) == 6 and _IDENTIFIER.fullmatch(parts[0])
+                  and parts[1:4] == [":", "&", "["] and parts[5] == "]"
+                  and parts[4] in {"i32", "i64", "u8", "usize"}
+                  and parts[0] not in _RESERVED_OPERANDS):
+                allowed.add(f"{parts[0]}.len()")
     if not allowed:
         return None
     return FunctionScope(fn_name, brace, frozenset(allowed), ret_type), tokens[open_p - 2].line
@@ -529,12 +580,18 @@ def _go_rust_witnesses(source: Source, language: str) -> list[LanguageWitness]:
         return []
     if language == "Go" and '"unsafe"' in text:
         return []
-    # Strict safety abstention on unsafe code or Rust macro invocations.
+    # Strict safety abstention on unsafe code, Rust macros, or Go builtin `len` shadowing.
+    go_shadows_len = False
     for idx, tok in enumerate(tokens):
         if tok.text == "unsafe":
             return []
         if language == "Rust" and tok.text == "!" and idx > 0 and _IDENTIFIER.fullmatch(tokens[idx - 1].text):
             return []
+        if language == "Go" and tok.text == "len":
+            prev_t = tokens[idx - 1].text if idx > 0 else ""
+            next_t = tokens[idx + 1].text if idx + 1 < len(tokens) else ""
+            if prev_t in {"func", "var"} or next_t in {":=", "=", "int", "int32", "int64", "string"}:
+                go_shadows_len = True
 
     closes = {opening: close for close, opening in pairs.items()}
     domain = "a signed 32-bit int" if language == "Go" else "a signed 32-bit i32"
@@ -563,7 +620,8 @@ def _go_rust_witnesses(source: Source, language: str) -> list[LanguageWitness]:
             elif language == "Go":
                 pure = []
             cond = _comparison(pure)
-            if cond and cond[0] in scope.parameters and abs(cond[2]) <= maximum:
+            if (cond and cond[0] in scope.parameters and abs(cond[2]) <= maximum
+                    and not (go_shadows_len and cond[0].startswith("len("))):
                 param, comp, bound = cond
                 expected = comp in {"<=", ">="}
                 found.append(LanguageWitness(
@@ -578,7 +636,8 @@ def _go_rust_witnesses(source: Source, language: str) -> list[LanguageWitness]:
         branch = _parse_go_rust_branch_body(body, scope.return_type, language)
         if branch:
             (param, comp, bound), on_true, on_false = branch
-            if param in scope.parameters and abs(bound) <= maximum:
+            if (param in scope.parameters and abs(bound) <= maximum
+                    and not (go_shadows_len and param.startswith("len("))):
                 expected, alternative = (on_true, on_false) if comp in {"<=", ">="} else (on_false, on_true)
                 found.append(LanguageWitness(
                     source, scope.name, param, start_line, end_line, bound,

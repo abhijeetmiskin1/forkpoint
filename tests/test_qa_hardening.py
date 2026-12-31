@@ -272,6 +272,87 @@ class TestQAHardening(unittest.TestCase):
         )
         self.assertEqual(witnesses(neg_bound), [])
 
+    def test_go_rust_typescript_collection_length_witnesses(self):
+        from forkpoint.language_semantics import language_witnesses
+        from forkpoint.repository import Source
+
+        go_src = Source(
+            repo="demo",
+            path="batch.go",
+            text=(
+                "package batch\n"
+                "func CanFlush(items []int) bool {\n"
+                "    return len(items) >= 8\n"
+                "}\n"
+            ),
+        )
+        go_w = language_witnesses(go_src)
+        self.assertEqual(len(go_w), 1)
+        self.assertEqual(go_w[0].parameter, "len(items)")
+        self.assertEqual(go_w[0].argument, 8)
+        self.assertEqual(go_w[0].expected, True)
+        self.assertTrue(go_w[0].check_guard("len(items) >= 8"))
+        self.assertTrue(go_w[0].check_guard("8 <= len(items)"))
+
+        rust_src = Source(
+            repo="demo",
+            path="batch.rs",
+            text=(
+                "pub fn is_full(items: &[i32]) -> bool {\n"
+                "    items.len() >= 16\n"
+                "}\n"
+            ),
+        )
+        rust_w = language_witnesses(rust_src)
+        self.assertEqual(len(rust_w), 1)
+        self.assertEqual(rust_w[0].parameter, "items.len()")
+        self.assertEqual(rust_w[0].argument, 16)
+        self.assertTrue(rust_w[0].check_guard("items.len() >= 16"))
+
+        ts_src = Source(
+            repo="demo",
+            path="batch.ts",
+            text=(
+                "function hasCapacity(items: number[]): boolean {\n"
+                "    return items.length < 32;\n"
+                "}\n"
+            ),
+        )
+        ts_w = language_witnesses(ts_src)
+        self.assertEqual(len(ts_w), 1)
+        self.assertEqual(ts_w[0].parameter, "items.length")
+        self.assertEqual(ts_w[0].argument, 32)
+        self.assertEqual(ts_w[0].expected, False)
+        self.assertTrue(ts_w[0].check_guard("items.length < 32"))
+
+    def test_go_len_shadowing_and_negative_length_abstain(self):
+        from forkpoint.language_semantics import language_witnesses
+        from forkpoint.repository import Source
+
+        go_shadow = Source(
+            repo="demo",
+            path="shadow.go",
+            text=(
+                "package batch\n"
+                "func len(x []int) int { return 0 }\n"
+                "func Check(items []int) bool {\n"
+                "    return len(items) >= 4\n"
+                "}\n"
+            ),
+        )
+        self.assertEqual(language_witnesses(go_shadow), [])
+
+        rust_neg = Source(
+            repo="demo",
+            path="neg.rs",
+            text=(
+                "pub fn check(items: &[i32]) -> bool {\n"
+                "    items.len() >= -1\n"
+                "}\n"
+            ),
+        )
+        self.assertEqual(language_witnesses(rust_neg), [])
+
 
 if __name__ == "__main__":
     unittest.main()

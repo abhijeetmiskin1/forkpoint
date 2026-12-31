@@ -116,6 +116,25 @@ def _has_assertion(node):
                for part in ast.walk(node))
 
 
+_SKIP_TYPES = frozenset({
+    ast.Load, ast.Store, ast.Del, ast.arg, ast.Name, ast.Constant,
+    ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Mod, ast.Eq, ast.NotEq,
+    ast.Lt, ast.LtE, ast.Gt, ast.GtE, ast.And, ast.Or, ast.Not,
+})
+_GO = frozenset({".go"})
+_RS = frozenset({".rs"})
+_GO_FUNC = re.compile(rf"^\s*func\s+(?:\([^)]*\)\s*)?({_IDENTIFIER})\s*\(")
+_GO_TYPE = re.compile(rf"^\s*type\s+({_IDENTIFIER})\s+(struct|interface)\b")
+_RS_FUNC = re.compile(rf"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?fn\s+({_IDENTIFIER})\s*(?:<[^>]*>)?\s*\(")
+_RS_TYPE = re.compile(rf"^\s*(?:pub(?:\([^)]*\))?\s+)?(struct|enum|trait)\s+({_IDENTIFIER})\b")
+_GO_RS_SIGNALS = {
+    "HTTP APIs": r"\b(?:http\.ListenAndServe|http\.HandleFunc|axum::Router|actix_web::HttpServer)\b",
+    "SQL": r"\b(?:sql\.Open|sqlx::query|rusqlite::Connection)\b",
+    "storage": r"\b(?:os\.WriteFile|std::fs::write|sql\.Open)\b",
+    "concurrency": r"\b(?:go\s+func|tokio::spawn|std::thread::spawn)\b",
+}
+
+
 def _python(source):
     try:
         tree = parsed_ast(source.text)
@@ -125,13 +144,12 @@ def _python(source):
     signals = {}
     aliases = {}
     for node in tree.body:
-        if isinstance(node, ast.Import):
+        if type(node) is ast.Import:
             for imported in node.names:
-                # Unaliased dotted imports bind only the root name in Python.
                 root = imported.name.split(".", 1)[0]
                 aliases[imported.asname or root] = imported.name if imported.asname else root
                 symbols.append(_symbol(source, "import", imported.name, node.lineno))
-        elif isinstance(node, ast.ImportFrom):
+        elif type(node) is ast.ImportFrom:
             module = "." * node.level + (node.module or "")
             for imported in node.names:
                 qualified = f"{module}.{imported.name}" if node.module else f"{module}{imported.name}"
@@ -139,7 +157,7 @@ def _python(source):
                     aliases[imported.asname or imported.name] = qualified
                 symbols.append(_symbol(source, "import", qualified, node.lineno))
     is_test_file = any(part.lower().startswith("test") for part in PurePosixPath(source.path).parts)
-    skip_types = (ast.Load, ast.Store, ast.Del, ast.arg, ast.Name, ast.Constant)
+    skip = _SKIP_TYPES
     stack = [tree]
     pop = stack.pop
     append = stack.append
@@ -156,13 +174,12 @@ def _python(source):
         elif cls is ast.ClassDef:
             symbols.append(_symbol(source, "class", node.name, node.lineno))
         elif cls is ast.If or cls is ast.While:
-            # Report only structure. Whether it executes requires a semantic oracle.
             symbols.append(_symbol(source, "guard", cls.__name__.lower(),
                                    node.lineno, node.test.end_lineno))
         elif cls is ast.Raise:
             symbols.append(_symbol(source, "error path", "raise", node.lineno, node.end_lineno))
         elif cls is ast.Assign or cls is ast.AnnAssign:
-            targets = node.targets if cls is ast.Assign else [node.target]
+            targets = node.targets if cls is ast.Assign else (node.target,)
             for target in targets:
                 t_cls = type(target)
                 if t_cls is ast.Name and target.id.isupper() and type(node.value) is ast.Constant:
@@ -176,15 +193,14 @@ def _python(source):
             label = _PYTHON_VERB_MAP.get(qualified)
             if label is not None:
                 signals.setdefault(label, _symbol(source, "call", qualified, node.lineno))
-        for field in node._fields:
-            val = getattr(node, field, None)
-            if isinstance(val, ast.AST):
-                if type(val) not in skip_types:
-                    append(val)
-            elif type(val) is list:
+        for val in node.__dict__.values():
+            v_cls = type(val)
+            if v_cls is list:
                 for item in val:
-                    if isinstance(item, ast.AST) and type(item) not in skip_types:
+                    if isinstance(item, ast.AST) and type(item) not in skip:
                         append(item)
+            elif isinstance(val, ast.AST) and v_cls not in skip:
+                append(val)
     return symbols, signals
 
 
@@ -196,8 +212,52 @@ def _non_python(source, suffix):
     lines = _NONCODE.sub(mask, source.text).split("\n")
     symbols = []
     signals = {}
-    is_test_file = any(part.lower().startswith("test") for part in PurePosixPath(source.path).parts)
+    is_test_file = any(part.lower().startswith("test") for part in PurePosixPath(source.path).parts) or source.path.endswith("_test.go")
+    is_go = suffix in _GO
+    is_rs = suffix in _RS
     for number, line in enumerate(lines, 1):
+        if is_go:
+            if match := _GO_TYPE.match(line):
+                symbols.append(_symbol(source, match[2], match[1], number))
+            if match := _GO_FUNC.match(line):
+                name = match[1]
+                kind = "entry-point declaration" if name == "main" else ("test" if is_test_file and name.startswith("Test") else "function")
+                symbols.append(_symbol(source, kind, name, number))
+                if kind == "test":
+                    signals.setdefault("automated tests", symbols[-1])
+            if re.match(r"\s*(?:if|for|switch)\b", line):
+                symbols.append(_symbol(source, "guard", line.strip().split()[0], number))
+            if re.search(r"\bpanic\s*\(", line):
+                symbols.append(_symbol(source, "error path", "panic", number))
+            if re.match(r"\s*import\b", line):
+                imported = re.search(r'"([\w./@-]+)"', raw_lines[number - 1])
+                if imported:
+                    symbols.append(_symbol(source, "import", imported[1], number))
+            for label, pattern in _GO_RS_SIGNALS.items():
+                if re.search(pattern, line) and label not in signals:
+                    signals[label] = _symbol(source, "call", label, number)
+            continue
+        if is_rs:
+            if match := _RS_TYPE.match(line):
+                symbols.append(_symbol(source, match[1], match[2], number))
+            if match := _RS_FUNC.match(line):
+                name = match[1]
+                kind = "entry-point declaration" if name == "main" else "function"
+                symbols.append(_symbol(source, kind, name, number))
+            if re.search(r"#\[(?:tokio::)?test\]", line):
+                test = _symbol(source, "test", "#[test]", number)
+                symbols.append(test)
+                signals.setdefault("automated tests", test)
+            if re.match(r"\s*(?:if|while|match|for)\b", line):
+                symbols.append(_symbol(source, "guard", line.strip().split()[0], number))
+            if re.search(r"\b(?:panic!|unwrap_err)\s*\(", line):
+                symbols.append(_symbol(source, "error path", "panic", number))
+            if match := re.match(r"\s*use\s+([\w:]+)", line):
+                symbols.append(_symbol(source, "import", match[1], number))
+            for label, pattern in _GO_RS_SIGNALS.items():
+                if re.search(pattern, line) and label not in signals:
+                    signals[label] = _symbol(source, "call", label, number)
+            continue
         if match := _CLASS.match(line):
             symbols.append(_symbol(source, match[1], match[2], number))
         function = ((_JS_FUNCTION.match(line) or _JS_BOUND_FUNCTION.match(line)) if suffix in _JS
@@ -267,7 +327,7 @@ def inspect_repository(snapshot: Snapshot) -> RepositoryIntelligence:
             found, source_signals = ANALYSIS_CACHE.get_or_compute(
                 cache_key, lambda: _python(source),
             )
-        elif suffix in _JS or suffix in _C or suffix == ".java":
+        elif suffix in _JS or suffix in _C or suffix == ".java" or suffix in _GO or suffix in _RS:
             cache_key = ANALYSIS_CACHE.key("repo_intel_nonpy", source.repo, source.path, "", source.text, suffix)
             found, source_signals = ANALYSIS_CACHE.get_or_compute(
                 cache_key, lambda: _non_python(source, suffix),

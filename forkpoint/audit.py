@@ -164,7 +164,10 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
     idem_violations = sum(1 for item in idempotence if item["status"] == "counterexample")
     comm_violations = sum(1 for item in commutativity if item["status"] == "counterexample")
     dead_state_fns = sum(1 for item in reachability if item["status"] == "dead_states_detected")
-    languages_verified = sorted({bw["language"] for bw in boundaries} | ({"Python"} if stateful or composed else set()))
+    languages_verified = sorted(
+        {bw["language"] for bw in boundaries}
+        | ({"Python"} if (stateful or composed or idempotence or commutativity or reachability) else set())
+    )
     payload = {
         "status": "audited",
         "repo": repo_dir.name,

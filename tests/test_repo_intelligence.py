@@ -135,6 +135,26 @@ class RepositoryIntelligenceTest(unittest.TestCase):
         alternates.write_text(str(unrelated))
         self.assertEqual(snapshot(project), Snapshot())
 
+    def test_go_and_rust_symbols_tests_and_signals(self):
+        index = Snapshot(sources=(
+            Source("poly", "srv/main.go",
+                   'package main\nimport "net/http"\ntype Server struct {}\nfunc main() {\n  http.ListenAndServe(":8080", nil)\n}\n'),
+            Source("poly", "srv/main_test.go",
+                   'package main\nfunc TestAllow(t *testing.T) {\n  if true {}\n}\n'),
+            Source("poly", "core/lib.rs",
+                   'use std::fs;\npub struct Engine {}\npub fn run() {\n  std::fs::write("x", "y");\n}\n#[test]\nfn works() {}\n'),
+        ))
+        result = inspect_repository(index)
+        symbols = {(s.kind, s.name) for s in result.symbols}
+        sigs = {label for label, _ in result.signals}
+        self.assertIn(("struct", "Server"), symbols)
+        self.assertIn(("entry-point declaration", "main"), symbols)
+        self.assertIn(("test", "TestAllow"), symbols)
+        self.assertIn(("struct", "Engine"), symbols)
+        self.assertIn(("function", "run"), symbols)
+        self.assertIn(("test", "#[test]"), symbols)
+        self.assertTrue({"HTTP APIs", "storage", "automated tests"}.issubset(sigs))
+
 
 if __name__ == "__main__":
     unittest.main()

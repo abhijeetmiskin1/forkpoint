@@ -149,8 +149,11 @@ def _source_order(entry):
     return is_readme, is_test, file.name.lower() not in CONFIG_NAMES, len(file.parts), path
 
 
+_HEX_CHARS = frozenset("0123456789abcdef")
+
+
 def _object_id(value):
-    return len(value) in {40, 64} and all(character in "0123456789abcdef" for character in value)
+    return len(value) in {40, 64} and all(character in _HEX_CHARS for character in value)
 
 
 def _main_revision(git):
@@ -173,17 +176,21 @@ def _safe_objects(objects):
     if any(os.path.lexists(objects / "info" / name) for name in ("alternates", "http-alternates")):
         return False
     # The harness normally materializes one pack; bound validation of larger clones too.
+    # Use os.scandir() to inspect d_type without issuing lstat() per loose object file.
     entries = 0
-    for item in objects.iterdir():
-        if item.is_symlink():
-            return False
-        if item.name not in {"pack", "info"} and (
-                len(item.name) != 2 or not stat.S_ISDIR(item.lstat().st_mode)):
-            return False
-        for child in item.iterdir():
-            entries += 1
-            if entries > 40_000 or not stat.S_ISREG(child.lstat().st_mode):
+    with os.scandir(objects) as top_iter:
+        for item in top_iter:
+            if item.is_symlink():
                 return False
+            name = item.name
+            if name not in {"pack", "info"} and (
+                    len(name) != 2 or not item.is_dir(follow_symlinks=False)):
+                return False
+            with os.scandir(item.path) as child_iter:
+                for child in child_iter:
+                    entries += 1
+                    if entries > 40_000 or not child.is_file(follow_symlinks=False):
+                        return False
     return True
 
 
@@ -196,15 +203,16 @@ def _remaining(deadline, limit):
     return seconds
 
 
-def _snapshot(view, objects, repo, head, deadline):
+def _snapshot(view, objects, repo, head, deadline, *, head_verified=False):
     evidence = {"type": "commit", "repo": repo["name"], "commit": head}
-    try:
-        verified = _git(view, objects, "rev-parse", "--verify", f"{head}^{{commit}}",
-                        limit=100, timeout=_remaining(deadline, 2)).strip().decode("ascii")
-        if verified != head:
+    if not head_verified:
+        try:
+            verified = _git(view, objects, "rev-parse", "--verify", f"{head}^{{commit}}",
+                            limit=100, timeout=_remaining(deadline, 2)).strip().decode("ascii")
+            if verified != head:
+                return Snapshot()
+        except (OSError, ValueError, subprocess.SubprocessError):
             return Snapshot()
-    except (OSError, ValueError, subprocess.SubprocessError):
-        return Snapshot()
     try:
         tree = _git(view, objects, "ls-tree", "-rzl", head,
                     limit=MAX_TREE, timeout=_remaining(deadline, 3))
@@ -320,9 +328,10 @@ def _committed_file(view, objects, revision, repo_name, path, deadline):
     return Source(repo_name, path, raw.decode("utf-8")) if b"\0" not in raw else None
 
 
-def _changed_paths_in_view(view, objects, head, deadline):
-    parent = _git(view, objects, "rev-parse", "--verify", f"{head}^1^{{commit}}",
-                  limit=100, timeout=_remaining(deadline, 2)).strip().decode("ascii")
+def _changed_paths_in_view(view, objects, head, deadline, *, parent=None):
+    if parent is None:
+        parent = _git(view, objects, "rev-parse", "--verify", f"{head}^1^{{commit}}",
+                      limit=100, timeout=_remaining(deadline, 2)).strip().decode("ascii")
     if not _object_id(parent):
         return None
     raw = _git(view, objects, "diff-tree", "--no-commit-id", "--name-only", "-r", "-z", parent, head,
@@ -406,11 +415,24 @@ def snapshot_with_history(repo, *, authorized_root=None, deadline=None):
     """Read Snapshot, changed paths, and previous Python blobs inside a single _committed_view."""
     try:
         with _committed_view(repo, authorized_root, deadline) as (view, objects, head):
-            snap = _snapshot(view, objects, repo, head, deadline)
-            if snap.head is None:
+            check_in = f"{head}^{{commit}}\n{head}^1^{{commit}}\n".encode("ascii")
+            check_out = _git(
+                view, objects, "cat-file", "--batch-check",
+                limit=512, timeout=_remaining(deadline, 2), input_bytes=check_in,
+            ).decode("ascii", errors="replace").splitlines()
+            head_parts = check_out[0].split() if len(check_out) >= 1 else []
+            if len(head_parts) != 3 or head_parts[0] != head or head_parts[1] != "commit":
+                return Snapshot(), frozenset(), {}
+            parent = None
+            if len(check_out) >= 2:
+                parent_parts = check_out[1].split()
+                if len(parent_parts) == 3 and parent_parts[1] == "commit" and _object_id(parent_parts[0]):
+                    parent = parent_parts[0]
+            snap = _snapshot(view, objects, repo, head, deadline, head_verified=True)
+            if snap.head is None or parent is None:
                 return snap, frozenset(), {}
             try:
-                info = _changed_paths_in_view(view, objects, head, deadline)
+                info = _changed_paths_in_view(view, objects, head, deadline, parent=parent)
             except (OSError, ValueError, subprocess.SubprocessError):
                 info = None
             if not info:

@@ -210,3 +210,25 @@ def step(state, event):
                 "--fail-on", "contracts",
             ], capture_output=True, text=True)
             self.assertEqual(proc.returncode, 2)
+
+    def test_exact_diameter_fsm_proves_unbounded_fixed_point(self):
+        # 3 states (s0 -> s1 -> s2 -> s2) has diameter exactly 2; with max_depth=2
+        # checking frontier edges proves no unseen state exists (unbounded_fixed_point).
+        exact_py = '''\
+INITIAL_STATE = "s0"
+EVENTS = ("next",)
+
+def step(state, event):
+    if state == "s0":
+        return "s1"
+    if state == "s1":
+        return "s2"
+    return "s2"
+'''
+        rep = check_contract((Source("svc", "exact.py", exact_py),), "e" * 40, "svc", {"rules": [
+            {"id": "exact-diameter", "kind": "always_not_reachable", "path": "exact.py",
+             "function": "step", "forbidden_state": "s9", "max_depth": 2},
+        ]}).to_dict()
+        verdict = rep["verdicts"][0]
+        self.assertEqual(verdict["status"], "satisfied")
+        self.assertEqual(verdict["proof_scope"], "unbounded_fixed_point")

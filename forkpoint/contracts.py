@@ -80,10 +80,7 @@ def _explore_fsm(compiled, *, max_depth: int = DEFAULT_MAX_DEPTH, max_states: in
         state, evs, trace = queue.popleft()
         if len(evs) > max_reached_depth:
             max_reached_depth = len(evs)
-        if len(evs) >= max_depth:
-            # Check whether expanding this frontier state would discover any unseen transition/state.
-            truncated_at_depth = True
-            continue
+        at_depth_limit = len(evs) >= max_depth
         for ev in atom.alphabet:
             modeled = advance(atom, state, ev, Hypothesis.RETAIN_STATE)
             direct = oracle.validate(compiled.original, state, (ev,))
@@ -97,6 +94,9 @@ def _explore_fsm(compiled, *, max_depth: int = DEFAULT_MAX_DEPTH, max_states: in
             edges.append((state, ev, nxt, new_evs, new_trace))
             k = key(nxt)
             if k not in visited:
+                if at_depth_limit:
+                    truncated_at_depth = True
+                    continue
                 if len(visited) >= max_states:
                     hit_state_cap = True
                     break

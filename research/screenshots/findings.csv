@@ -1,0 +1,12 @@
+category,language,path,line,function,detail,expected,alternative
+boundary,Python,admit.py,2,limit_ok,n <= 5,True,False
+boundary,C,clamp.c,2,is_valid,n >= 0,1,0
+boundary,Go,limits.go,3,Allow,count <= 25,True,False
+boundary,TypeScript,quota.ts,2,checkQuota,count <= 10,True,False
+boundary,Rust,tier.rs,2,tier,score >= 90,2,1
+stateful,Python,router.py,,transition,"INITIAL_STATE_GUARDS: ['close', 'tick']","['closed', 'active']","['closed', 'closed']"
+composed,Python,admit.py,,admit,arg=4,'allow','deny'
+regression,Python,router.py,,transition,"events=['close', 'tick']","['closed', 'processing']","['closed', 'active']"
+idempotence,Python,router.py,,transition,"events=['close', 'tick', 'tick']","['closed', 'active', 'closed']",counterexample
+commutativity,Python,router.py,,transition,"['close', 'tick'] vs ['tick', 'close']","['closed', 'active']","['open', 'closed']"
+dead_state,Python,router.py,,transition,unreachable=['deleted'],"['open', 'closed', 'active']",dead_states_detected

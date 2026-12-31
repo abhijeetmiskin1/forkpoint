@@ -1,0 +1,27 @@
+```mermaid
+%% router.py :: transition (INITIAL_STATE_GUARDS)
+stateDiagram-v2
+    direction LR
+    state "open" as open
+    [*] --> open
+    state "closed" as closed
+    open --> closed : close
+    state "active" as active
+    closed --> active : tick
+    state "Rival: closed" as rival_1_closed
+    closed --> rival_1_closed : tick (rival)
+```
+
+```mermaid
+%% Regression router.py :: transition (bb11c242 -> 5aac341a)
+stateDiagram-v2
+    direction LR
+    state "open" as open
+    [*] --> open
+    state "closed" as cur_0_closed
+    open --> cur_0_closed : close (curr)
+    state "active" as cur_1_active
+    cur_0_closed --> cur_1_active : tick (curr)
+    state "Prev: processing" as prev_1_processing
+    cur_0_closed --> prev_1_processing : tick (prev)
+```

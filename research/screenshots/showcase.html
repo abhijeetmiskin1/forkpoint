@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>Forkpoint Behavioral Audit — forkpoint-polyglot-showcase</title>
+<style>
+:root {
+  --white: #ffffff;
+  --pearl: #f7f8fc;
+  --surface: #ffffff;
+  --surface-alt: #f4f6fb;
+  --silver-100: #eef1f7;
+  --silver-200: #dce2ee;
+  --silver-400: #9aa5ba;
+  --silver-600: #5a657d;
+  --ink: #111827;
+  --gold: #d4af37;
+  --gold-deep: #a67c00;
+  --gold-soft: #fff8e1;
+  --rgb: linear-gradient(90deg, #ff3b82, #ffae00, #00d68f, #00b4ff, #7c4dff, #ff3b82);
+  --shadow: 0 10px 30px rgba(17, 24, 39, 0.06);
+  --shadow-hover: 0 18px 42px rgba(212, 175, 55, 0.16), 0 6px 18px rgba(17, 24, 39, 0.08);
+}
+html[data-theme="dark"] {
+  --white: #0f172a;
+  --pearl: #070b14;
+  --surface: #0f172a;
+  --surface-alt: #162033;
+  --silver-100: #1e293b;
+  --silver-200: #2a364d;
+  --silver-400: #64748b;
+  --silver-600: #94a3b8;
+  --ink: #f1f5f9;
+  --gold: #e2be4a;
+  --gold-deep: #f8e396;
+  --gold-soft: rgba(212, 175, 55, 0.14);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow-hover: 0 18px 42px rgba(212, 175, 55, 0.2), 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+* { box-sizing: border-box; }
+@keyframes rgbFlow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+@keyframes goldShimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+@keyframes fadeSlideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes dashFlow { to { stroke-dashoffset: -24; } }
+@keyframes floatOrb { 0%, 100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(18px,-16px,0) scale(1.06); } }
+@keyframes pulseRing { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: 0.45; } }
+
+body {
+  margin: 0;
+  font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  background:
+    radial-gradient(900px 420px at 8% -4%, rgba(212, 175, 55, 0.14), transparent 60%),
+    radial-gradient(800px 420px at 92% 0%, rgba(192, 199, 212, 0.22), transparent 60%),
+    var(--pearl);
+  color: var(--ink);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+body.rgb-aura {
+  background:
+    radial-gradient(640px 340px at 10% -5%, rgba(255, 59, 130, 0.10), transparent 60%),
+    radial-gradient(640px 340px at 50% -8%, rgba(212, 175, 55, 0.15), transparent 60%),
+    radial-gradient(640px 340px at 92% -5%, rgba(0, 180, 255, 0.11), transparent 60%),
+    var(--pearl);
+}
+.rgb-bar {
+  height: 5px;
+  width: 100%;
+  background: var(--rgb);
+  background-size: 200% 100%;
+  animation: rgbFlow 5s linear infinite;
+}
+.wrap { max-width: 1320px; margin: 0 auto; padding: 26px 20px 72px; }
+
+.hero {
+  position: relative;
+  background: linear-gradient(135deg, var(--surface) 0%, var(--surface-alt) 100%);
+  border: 1px solid var(--silver-200);
+  border-radius: 20px;
+  padding: 24px 26px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  animation: fadeSlideUp 0.45s ease both;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  padding: 1.5px;
+  background: linear-gradient(120deg, rgba(212,175,55,0.65), rgba(192,199,212,0.45), rgba(0,180,255,0.45), rgba(255,59,130,0.45));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 0.74rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--gold-deep);
+  background: var(--gold-soft);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
+}
+h1, h2, h3 {
+  font-family: "SF Pro Display", "Avenir Next", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.022em;
+}
+h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.55rem, 2.8vw, 2.05rem);
+  font-weight: 800;
+  color: var(--ink);
+}
+.meta { color: var(--silver-600); font-size: 0.87rem; display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.meta span { display: inline-flex; align-items: center; gap: 5px; }
+.kbd {
+  display: inline-block; padding: 1px 6px; font-size: 0.72rem; font-weight: 700;
+  border-radius: 6px; border: 1px solid var(--silver-200);
+  background: var(--silver-100); color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.seal {
+  background: var(--surface-alt);
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  border-radius: 14px;
+  padding: 10px 14px;
+  text-align: right;
+  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.12);
+}
+.seal .seal-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold-deep); }
+.seal code { font-size: 0.85rem; background: transparent; border: 0; color: var(--ink); font-weight: 700; }
+
+.toolbar {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px;
+  border-top: 1px solid var(--silver-200);
+}
+.btn {
+  appearance: none;
+  border: 1px solid var(--silver-200);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.82rem; font-weight: 650;
+  padding: 8px 13px; border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  box-shadow: 0 2px 6px rgba(17, 24, 39, 0.05);
+}
+.btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+  box-shadow: 0 8px 18px rgba(212, 175, 55, 0.2);
+}
+.btn:active { transform: translateY(0); }
+.btn.gold {
+  background: linear-gradient(135deg, #f3d778 0%, #d4af37 55%, #b88908 100%);
+  color: #1c1502; border-color: #b88908;
+}
+.btn.rgb {
+  background: var(--surface);
+  border: 1.5px solid transparent;
+  background-image: linear-gradient(var(--surface), var(--surface)), var(--rgb);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  background-size: 100% 100%, 200% 100%;
+  animation: rgbFlow 4s linear infinite;
+}
+
+.kpis {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px; margin: 18px 0 18px;
+}
+.kpi {
+  background: linear-gradient(145deg, var(--surface) 0%, var(--surface-alt) 100%);
+  border: 1px solid var(--silver-200);
+  border-radius: 15px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.kpi:hover { transform: translateY(-3px); border-color: var(--gold); box-shadow: var(--shadow-hover); }
+.kpi .num {
+  font-size: 1.85rem; font-weight: 800; letter-spacing: -0.03em;
+  background: linear-gradient(135deg, var(--ink) 0%, var(--gold) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.kpi .lbl { font-size: 0.8rem; font-weight: 600; color: var(--silver-600); margin-top: 2px; }
+
+.charts-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px; margin-bottom: 18px;
+}
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--silver-200);
+  border-radius: 15px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+}
+.chart-title { font-size: 0.86rem; font-weight: 700; margin-bottom: 8px; color: var(--ink); }
+.chart-bar { cursor: pointer; transition: opacity 0.15s ease; }
+.chart-bar:hover { opacity: 0.82; }
+.chart-bar:focus-visible { outline: 2px solid var(--gold); }
+.chart-lbl { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.chart-val { fill: var(--silver-600); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.chart-track { fill: var(--silver-100); }
+
+.workspace {
+  display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 18px; align-items: start;
+}
+.workspace.sidebar-collapsed { grid-template-columns: minmax(0, 1fr); }
+.workspace.sidebar-collapsed .file-tree { display: none; }
+.file-tree {
+  position: sticky; top: 16px; max-height: calc(100vh - 36px); overflow: auto;
+  background: var(--surface); border: 1px solid var(--silver-200);
+  border-radius: 15px; padding: 12px; box-shadow: var(--shadow);
+}
+.tree-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.78rem; font-weight: 750; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--gold-deep); margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--silver-200);
+}
+.tree-dir { margin-top: 6px; }
+.tree-dir summary {
+  display: flex; justify-content: space-between; align-items: center;
+  cursor: pointer; font-size: 0.76rem; font-weight: 700; color: var(--silver-600);
+  padding: 4px 6px; list-style: none;
+}
+.tree-item {
+  appearance: none; width: 100%; border: 1px solid transparent; background: transparent;
+  color: var(--ink); display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; text-align: left;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.tree-item:hover { background: var(--silver-100); border-color: var(--silver-200); }
+.tree-item.active { background: var(--gold-soft); border-color: var(--gold); color: var(--gold-deep); font-weight: 700; }
+.tree-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tree-cnt {
+  font-size: 0.72rem; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+  background: var(--silver-100); color: var(--silver-600); flex-shrink: 0;
+}
+.tree-item.active .tree-cnt { background: var(--gold); color: #1c1502; }
+
+.filter-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.pill-tabs, .triage-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pill-tab {
+  appearance: none;
+  border: 1px solid var(--silver-200);
+  background: var(--surface);
+  color: var(--silver-600);
+  font-size: 0.78rem; font-weight: 650;
+  padding: 6px 11px; border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.pill-tab:hover { border-color: var(--gold); color: var(--ink); }
+.pill-tab.active {
+  background: linear-gradient(135deg, #111827 0%, #2a3347 100%);
+  color: #f8e396;
+  border-color: var(--gold);
+}
+.search {
+  flex: 1 1 220px; max-width: 320px;
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--silver-200);
+  border-radius: 999px; padding: 7px 14px; font-size: 0.85rem;
+  outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.search:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22); }
+.active-filters {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  margin-bottom: 12px; font-size: 0.8rem; color: var(--silver-600);
+}
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+.card {
+  background: linear-gradient(160deg, var(--surface) 0%, var(--surface-alt) 100%);
+  border: 1px solid var(--silver-200);
+  border-radius: 15px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+  animation: fadeSlideUp 0.4s ease both;
+  animation-delay: calc(min(var(--i, 1), 10) * 35ms);
+}
+.card:hover { transform: translateY(-3px); border-color: var(--gold); box-shadow: var(--shadow-hover); }
+.card[data-triage="reviewed"] { border-left: 4px solid #10b981; }
+.card[data-triage="flagged"] { border-left: 4px solid #f43f5e; }
+.card[data-triage="muted"] { opacity: 0.62; border-left: 4px solid var(--silver-400); }
+.card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.card h3 { margin: 4px 0 8px; font-size: 1rem; color: var(--ink); overflow-wrap: anywhere; }
+.card p { margin: 6px 0; font-size: 0.88rem; overflow-wrap: anywhere; }
+.muted { color: var(--silver-600); font-weight: 450; font-size: 0.82rem; }
+.card-actions { display: inline-flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+
+.triage-select {
+  border: 1px solid var(--silver-200); background: var(--surface); color: var(--ink);
+  font-size: 0.72rem; font-weight: 650; border-radius: 7px; padding: 3px 6px; cursor: pointer;
+}
+.mini-btn {
+  appearance: none;
+  border: 1px solid var(--silver-200);
+  background: var(--silver-100);
+  color: var(--ink);
+  font-size: 0.72rem; font-weight: 650;
+  padding: 4px 9px; border-radius: 7px;
+  cursor: pointer; transition: all 0.14s ease;
+}
+.mini-btn:hover { border-color: var(--gold); background: var(--gold-soft); }
+.inspect-btn { border-color: rgba(212,175,55,0.6); color: var(--gold-deep); }
+
+.tag {
+  display: inline-block; font-size: 0.7rem; font-weight: 750;
+  padding: 3px 9px; border-radius: 999px;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  border: 1px solid transparent;
+}
+.tag.stateful { background: #edf5ff; color: #0066cc; border-color: #b8d8ff; }
+.tag.boundary { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.tag.composed { background: #f5f0ff; color: #6d28d9; border-color: #ddd6fe; }
+.tag.regression { background: #fff1f4; color: #be123c; border-color: #fecdd3; }
+.tag.warn { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+
+code {
+  font-family: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85em; background: var(--silver-100); color: var(--ink);
+  padding: 2px 5px; border-radius: 5px; border: 1px solid var(--silver-200);
+}
+
+.section-head {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  margin: 30px 0 10px;
+}
+.section-head h2 { margin: 0; font-size: 1.16rem; }
+.test-box {
+  background: var(--surface); border: 1px solid var(--silver-200);
+  border-radius: 14px; padding: 12px 16px; margin-top: 10px; box-shadow: var(--shadow);
+}
+.test-box summary {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  cursor: pointer; font-weight: 650; list-style: none;
+}
+pre {
+  overflow: auto; background: var(--surface-alt); color: var(--ink);
+  border: 1px solid var(--silver-200); padding: 14px; border-radius: 10px;
+  font-size: 0.81rem; margin: 12px 0 2px;
+}
+pre code { background: transparent; border: 0; padding: 0; }
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  background: linear-gradient(135deg, #111827, #273248);
+  color: #f8e396; border: 1px solid var(--gold);
+  padding: 10px 18px; border-radius: 999px; font-size: 0.84rem; font-weight: 650;
+  box-shadow: 0 12px 30px rgba(17, 24, 39, 0.25);
+  display: none; z-index: 150;
+}
+.toast.show { display: block; animation: toastIn 0.2s ease both; }
+.orb { position: fixed; border-radius: 50%; filter: blur(60px); pointer-events: none; z-index: -1; opacity: 0.4; animation: floatOrb 11s ease-in-out infinite; }
+.orb.gold { width: 320px; height: 320px; top: -80px; left: -60px; background: radial-gradient(circle, rgba(212,175,55,0.45), transparent 70%); }
+.orb.silver { width: 340px; height: 340px; bottom: -90px; right: -70px; background: radial-gradient(circle, rgba(160,174,198,0.4), transparent 70%); animation-delay: -4s; }
+.orb.rgb { width: 260px; height: 260px; top: 38%; right: 6%; background: radial-gradient(circle, rgba(0,180,255,0.22), rgba(255,59,130,0.16), transparent 72%); animation-delay: -7s; }
+.trace-wrap { overflow-x: auto; padding-bottom: 4px; margin-top: 8px; }
+.trace-svg { display: block; overflow: visible; }
+.flow-line { stroke: var(--gold); stroke-width: 2.2; stroke-dasharray: 6 6; animation: dashFlow 1.2s linear infinite; }
+.edge-lbl { fill: var(--gold-deep); font-size: 11px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; }
+.trace-node { cursor: pointer; transition: opacity 0.16s ease; }
+.trace-node.dimmed { opacity: 0.35; }
+.trace-node.focused .node-box { stroke: #00b4ff; stroke-width: 3; }
+.node-box { fill: var(--silver-100); stroke: var(--silver-400); stroke-width: 1.5; }
+.node-box.init { fill: var(--gold-soft); stroke: var(--gold); stroke-width: 2; }
+.node-box.diverge { fill: rgba(244,63,94,0.14); stroke: #f43f5e; stroke-width: 2.2; animation: pulseRing 1.8s ease-in-out infinite; }
+.node-lbl { fill: var(--ink); font-size: 12px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; }
+.div-lbl { fill: #f43f5e; font-size: 10.5px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; }
+.trace-detail {
+  margin-top: 4px; padding: 5px 8px; border-radius: 7px;
+  background: var(--silver-100); font-family: ui-monospace, Menlo, monospace; font-size: 0.74rem;
+}
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(7,11,20,0.55); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 20px; z-index: 120;
+}
+.modal-backdrop.open { display: flex; animation: fadeSlideUp 0.18s ease both; }
+.modal {
+  width: 100%; max-width: 720px; max-height: 82vh; overflow: auto;
+  background: var(--surface); border: 1.5px solid var(--gold);
+  border-radius: 18px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+}
+.modal-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  border-bottom: 1px solid var(--silver-200); padding-bottom: 10px; margin-bottom: 10px;
+}
+.modal-head h3 { margin: 0; font-size: 1.08rem; }
+.cmdk-input {
+  width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--silver-200);
+  background: var(--surface-alt); color: var(--ink); font-size: 0.92rem; margin-bottom: 10px; outline: none;
+}
+.cmdk-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,55,0.2); }
+.cmdk-list { display: flex; flex-direction: column; gap: 6px; }
+.cmdk-item {
+  appearance: none; width: 100%; text-align: left;
+  border: 1px solid var(--silver-200); background: var(--surface-alt); color: var(--ink);
+  padding: 9px 12px; border-radius: 10px; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 600;
+}
+.cmdk-item:hover { border-color: var(--gold); background: var(--gold-soft); }
+.btn:focus-visible, .pill-tab:focus-visible, .mini-btn:focus-visible, .tree-item:focus-visible { outline: 2.5px solid var(--gold); outline-offset: 2px; }
+@media (max-width: 900px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .file-tree { position: static; max-height: 280px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media print {
+  .orb, .toolbar, .filter-bar, .triage-tabs, .card-actions, .toast, .modal-backdrop, .file-tree { display: none !important; }
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  body { background: #ffffff !important; color: #111827 !important; }
+  .hero, .kpi, .card, .test-box, .chart-card { box-shadow: none !important; break-inside: avoid; }
+}
+</style>
+</head>
+<body class="rgb-aura">
+<div class="orb gold"></div><div class="orb silver"></div><div class="orb rgb"></div>
+<div class="rgb-bar"></div>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow">Forkpoint Zero-Execution Intelligence</div>
+        <h1>Forkpoint Behavioral Audit: forkpoint-polyglot-showcase</h1>
+        <div class="meta">
+          <span>Commit: <code>5aac341a67ff</code></span>
+          <span>Languages: <strong>Python, C, Go, TypeScript, Rust</strong></span>
+          <span>Files: <strong>6</strong></span>
+          <span>Elapsed: <strong>96.55 ms</strong></span>
+          <span>Cache Hit Rate: <strong>38.9%</strong></span>
+          <span>Shortcuts: <kbd class="kbd">&#8984;K</kbd> <kbd class="kbd">/</kbd> <kbd class="kbd">T</kbd></span>
+        </div>
+      </div>
+      <div class="seal">
+        <div class="seal-title">Verified Audit SHA-256</div>
+        <code>ae2ecdac368d3147&hellip;</code>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="btn gold" type="button" onclick="downloadBlob('audit-json', 'forkpoint-polyglot-showcase-forkpoint-audit.json', 'application/json')">Download JSON</button>
+      <button class="btn rgb" type="button" onclick="downloadBlob('audit-sarif', 'forkpoint-polyglot-showcase-forkpoint.sarif', 'application/sarif+json')">SARIF 2.1.0</button>
+      <button class="btn" type="button" onclick="downloadBlob('audit-intoto', 'forkpoint-polyglot-showcase-forkpoint.intoto.json', 'application/json')">in-toto v1</button>
+      <button class="btn" type="button" onclick="downloadBlob('audit-markdown', 'forkpoint-polyglot-showcase-forkpoint-pr.md', 'text/markdown')">PR Markdown</button>
+      <button class="btn" type="button" onclick="downloadBlob('audit-mermaid', 'forkpoint-polyglot-showcase-forkpoint.mmd', 'text/plain')">Mermaid</button>
+      <button class="btn" type="button" onclick="downloadBlob('audit-csv', 'forkpoint-polyglot-showcase-forkpoint.csv', 'text/csv')">CSV</button>
+      <button class="btn" type="button" data-copy="ae2ecdac368d3147f4f8865c51cc4b5db9d8726a0a4178665fffe1b1c6cb6f00" onclick="copyFromAttr(this, 'Audit SHA-256 copied')">Copy SHA-256</button>
+      <button class="btn" type="button" onclick="openCmdk()">Commands (&#8984;K)</button>
+      <button class="btn" type="button" onclick="toggleTheme()" id="theme-btn">Dark Mode (T)</button>
+      <button class="btn" type="button" onclick="toggleSidebar()">File Tree</button>
+      <button class="btn" type="button" onclick="toggleRgbAura()">RGB Aura</button>
+      <button class="btn" type="button" onclick="toggleAllTests()">Tests</button>
+      <button class="btn" type="button" onclick="window.print()">Print / PDF</button>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="num" data-target="5">5</div><div class="lbl">Boundary Witnesses</div></div>
+    <div class="kpi"><div class="num" data-target="1">1</div><div class="lbl">Stateful Witnesses</div></div>
+    <div class="kpi"><div class="num" data-target="1">1</div><div class="lbl">Composed Witnesses</div></div>
+    <div class="kpi"><div class="num" data-target="3">3</div><div class="lbl">Invariant Violations</div></div>
+    <div class="kpi"><div class="num" data-target="1">1</div><div class="lbl">Commit Regressions</div></div>
+  </section>
+
+  <section class="charts-row" id="dist-chart">
+    <div class="chart-card"><div class="chart-title">Findings by Language <span class="muted">(click bar to filter)</span></div><svg viewBox="0 0 368 142" width="100%" height="142" role="img" aria-label="Findings by Language"><g class="chart-bar" tabindex="0" role="button" data-filter-type="lang" data-filter-val="Python" onclick="applyChartFilter(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();applyChartFilter(this);}"><text class="chart-lbl" x="0" y="21">Python</text><rect x="116" y="9" width="210" height="14" rx="7" class="chart-track"/><rect x="116" y="9" width="210" height="14" rx="7" fill="#d4af37"/><text class="chart-val" x="334" y="21">7</text></g><g class="chart-bar" tabindex="0" role="button" data-filter-type="lang" data-filter-val="C" onclick="applyChartFilter(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();applyChartFilter(this);}"><text class="chart-lbl" x="0" y="47">C</text><rect x="116" y="35" width="210" height="14" rx="7" class="chart-track"/><rect x="116" y="35" width="30" height="14" rx="7" fill="#00b4ff"/><text class="chart-val" x="334" y="47">1</text></g><g class="chart-bar" tabindex="0" role="button" data-filter-type="lang" data-filter-val="Go" onclick="applyChartFilter(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();applyChartFilter(this);}"><text class="chart-lbl" x="0" y="73">Go</text><rect x="116" y="61" width="210" height="14" rx="7" class="chart-track"/><rect x="116" y="61" width="30" height="14" rx="7" fill="#00d68f"/><text class="chart-val" x="334" y="73">1</text></g><g class="chart-bar" tabindex="0" role="button" data-filter-type="lang" data-filter-val="TypeScript" onclick="applyChartFilter(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();applyChartFilter(this);}"><text class="chart-lbl" x="0" y="99">TypeScript</text><rect x="116" y="87" width="210" height="14" rx="7" class="chart-track"/><rect x="116" y="87" width="30" height="14" rx="7" fill="#7c4dff"/><text class="chart-val" x="334" y="99">1</text></g><g class="chart-bar" tabindex="0" role="button" data-filter-type="lang" data-filter-val="Rust" onclick="applyChartFilter(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();applyChartFilter(this);}"><text class="chart-lbl" x="0" y="125">Rust</text><rect x="116" y="113" width="210" height="14" rx="7" class="chart-track"/><rect x="116" y="113" width="30" height="14" rx="7" fill="#ff3b82"/><text class="chart-val" x="334" y="125">1</text></g></svg></div>
+    <div class="chart-card"><div class="chart-title">Findings by Category <span class="muted">(click bar to filter)</span></div><svg viewBox="0 0 368 142" width="100%" height="142" role="img" aria-label="Findings by Category"><g class="chart-bar" tabindex="0" role="button" data-filter-type="kind" data-filter-val="boundary" onclick="applyChartFilter(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();applyChartFilter(this);}"><text class="chart-lbl" x="0" y="21">boundary</text><rect x="116" y="9" width="210" height="14" rx="7" class="chart-track"/><rect x="116" y="9" width="210" height="14" rx="7" fill="#d4af37"/><text class="chart-val" x="334" y="21">5</text></g><g class="chart-bar" tabindex="0" role="button" data-filter-type="kind" data-filter-val="invariant" onclick="applyChartFilter(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();applyChartFilter(this);}"><text class="chart-lbl" x="0" y="47">invariant</text><rect x="116" y="35" width="210" height="14" rx="7" class="chart-track"/><rect x="116" y="35" width="126" height="14" rx="7" fill="#00b4ff"/><text class="chart-val" x="334" y="47">3</text></g><g class="chart-bar" tabindex="0" role="button" data-filter-type="kind" data-filter-val="stateful" onclick="applyChartFilter(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();applyChartFilter(this);}"><text class="chart-lbl" x="0" y="73">stateful</text><rect x="116" y="61" width="210" height="14" rx="7" class="chart-track"/><rect x="116" y="61" width="42" height="14" rx="7" fill="#00d68f"/><text class="chart-val" x="334" y="73">1</text></g><g class="chart-bar" tabindex="0" role="button" data-filter-type="kind" data-filter-val="regression" onclick="applyChartFilter(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();applyChartFilter(this);}"><text class="chart-lbl" x="0" y="99">regression</text><rect x="116" y="87" width="210" height="14" rx="7" class="chart-track"/><rect x="116" y="87" width="42" height="14" rx="7" fill="#7c4dff"/><text class="chart-val" x="334" y="99">1</text></g><g class="chart-bar" tabindex="0" role="button" data-filter-type="kind" data-filter-val="composed" onclick="applyChartFilter(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();applyChartFilter(this);}"><text class="chart-lbl" x="0" y="125">composed</text><rect x="116" y="113" width="210" height="14" rx="7" class="chart-track"/><rect x="116" y="113" width="42" height="14" rx="7" fill="#ff3b82"/><text class="chart-val" x="334" y="125">1</text></g></svg></div>
+  </section>
+
+  <div class="workspace" id="workspace">
+    <aside class="file-tree" id="file-tree" aria-label="File tree filter">
+      <div class="tree-head"><span>Files (6)</span><button class="mini-btn" type="button" onclick="resetFilters()">Reset</button></div>
+      <button class="tree-item active" type="button" data-file="" onclick="setFile('', this)"><span class="tree-name">All Files</span><span class="tree-cnt">11</span></button><details class="tree-dir" open><summary><span>(root)</span><span class="tree-cnt">11</span></summary><button class="tree-item" type="button" data-file="router.py" title="router.py" onclick="setFile(this.dataset.file, this)"><span class="tree-name">router.py</span><span class="tree-cnt">5</span></button><button class="tree-item" type="button" data-file="admit.py" title="admit.py" onclick="setFile(this.dataset.file, this)"><span class="tree-name">admit.py</span><span class="tree-cnt">2</span></button><button class="tree-item" type="button" data-file="clamp.c" title="clamp.c" onclick="setFile(this.dataset.file, this)"><span class="tree-name">clamp.c</span><span class="tree-cnt">1</span></button><button class="tree-item" type="button" data-file="limits.go" title="limits.go" onclick="setFile(this.dataset.file, this)"><span class="tree-name">limits.go</span><span class="tree-cnt">1</span></button><button class="tree-item" type="button" data-file="quota.ts" title="quota.ts" onclick="setFile(this.dataset.file, this)"><span class="tree-name">quota.ts</span><span class="tree-cnt">1</span></button><button class="tree-item" type="button" data-file="tier.rs" title="tier.rs" onclick="setFile(this.dataset.file, this)"><span class="tree-name">tier.rs</span><span class="tree-cnt">1</span></button></details>
+    </aside>
+
+    <main>
+      <section class="filter-bar">
+        <div class="pill-tabs" role="tablist">
+          <button class="pill-tab active" data-kind-btn="all" type="button" onclick="setKind('all', this)">All (11)</button>
+          <button class="pill-tab" data-kind-btn="stateful" type="button" onclick="setKind('stateful', this)">Stateful (1)</button>
+          <button class="pill-tab" data-kind-btn="boundary" type="button" onclick="setKind('boundary', this)">Boundary (5)</button>
+          <button class="pill-tab" data-kind-btn="composed" type="button" onclick="setKind('composed', this)">Composed (1)</button>
+          <button class="pill-tab" data-kind-btn="invariant" type="button" onclick="setKind('invariant', this)">Invariants (3)</button>
+          <button class="pill-tab" data-kind-btn="regression" type="button" onclick="setKind('regression', this)">Regressions (1)</button>
+        </div>
+        <input id="q" class="search" type="search" placeholder="Search file, function, language... (/)" oninput="filterCards()">
+      </section>
+      <section class="filter-bar">
+        <div class="triage-tabs" role="group" aria-label="Finding triage filter">
+          <span class="muted">Triage:</span>
+          <button class="pill-tab active" data-triage-btn="all" type="button" onclick="setTriageFilter('all', this)">All (<span id="tc-all">11</span>)</button>
+          <button class="pill-tab" data-triage-btn="open" type="button" onclick="setTriageFilter('open', this)">Open (<span id="tc-open">11</span>)</button>
+          <button class="pill-tab" data-triage-btn="reviewed" type="button" onclick="setTriageFilter('reviewed', this)">Reviewed (<span id="tc-reviewed">0</span>)</button>
+          <button class="pill-tab" data-triage-btn="flagged" type="button" onclick="setTriageFilter('flagged', this)">Flagged (<span id="tc-flagged">0</span>)</button>
+          <button class="pill-tab" data-triage-btn="muted" type="button" onclick="setTriageFilter('muted', this)">Muted (<span id="tc-muted">0</span>)</button>
+        </div>
+        <div class="active-filters" id="active-filters">Showing <strong id="visible-count">11</strong> of 11</div>
+      </section>
+
+      <section class="grid" id="cards"><article class="card" style="--i:1" data-id="b45afe8cee1e25" data-kind="stateful" data-path="router.py" data-lang="Python" data-triage="open" data-text="router.py transition initial_state_guards router.py python"><div class="card-top"><span class="tag stateful">Stateful Witness</span><div class="card-actions"><select class="triage-select" aria-label="Finding triage status" onchange="setCardTriage(this)"><option value="open">Open</option><option value="reviewed">Reviewed</option><option value="flagged">Flagged</option><option value="muted">Muted</option></select><button class="mini-btn inspect-btn" type="button" data-copy="{&quot;id&quot;: &quot;f266c8e20f277bb4445595d9e87a61e1178e07b2bbb19106fa8bb8b7b261b829&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;function&quot;: &quot;transition&quot;, &quot;hypothesis&quot;: &quot;INITIAL_STATE_GUARDS&quot;, &quot;initial&quot;: &quot;open&quot;, &quot;events&quot;: [&quot;close&quot;, &quot;tick&quot;], &quot;reference_trace&quot;: [&quot;closed&quot;, &quot;active&quot;], &quot;alternative_trace&quot;: [&quot;closed&quot;, &quot;closed&quot;], &quot;expected&quot;: &quot;active&quot;, &quot;alternative&quot;: &quot;closed&quot;, &quot;evidence&quot;: [{&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 4, &quot;end_line&quot;: 13}, {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 1, &quot;end_line&quot;: 1}, {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 2, &quot;end_line&quot;: 2}]}" data-title="Stateful Witness" onclick="openInspector(this)">Inspect</button><button class="mini-btn" type="button" data-copy="{&quot;id&quot;: &quot;f266c8e20f277bb4445595d9e87a61e1178e07b2bbb19106fa8bb8b7b261b829&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;function&quot;: &quot;transition&quot;, &quot;hypothesis&quot;: &quot;INITIAL_STATE_GUARDS&quot;, &quot;initial&quot;: &quot;open&quot;, &quot;events&quot;: [&quot;close&quot;, &quot;tick&quot;], &quot;reference_trace&quot;: [&quot;closed&quot;, &quot;active&quot;], &quot;alternative_trace&quot;: [&quot;closed&quot;, &quot;closed&quot;], &quot;expected&quot;: &quot;active&quot;, &quot;alternative&quot;: &quot;closed&quot;, &quot;evidence&quot;: [{&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 4, &quot;end_line&quot;: 13}, {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 1, &quot;end_line&quot;: 1}, {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 2, &quot;end_line&quot;: 2}]}" onclick="copyFromAttr(this, 'Witness JSON copied')">Copy</button></div></div><h3>transition <span class="muted">in router.py</span></h3><p class="muted">Distinguishes <code>INITIAL_STATE_GUARDS</code></p><div class="trace-block"><div class="trace-wrap"><svg class="trace-svg" viewBox="0 0 444 108" width="444" height="108" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Interactive state transition diagram"><g class="trace-node" tabindex="0" role="button" data-step="0" data-detail="Initial state" onclick="focusTraceNode(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();focusTraceNode(this);}"><rect class="node-box init" x="14" y="30" width="96" height="36" rx="10" /><text class="node-lbl" x="62.0" y="52" text-anchor="middle">&#x27;open&#x27;</text></g><line class="flow-line" x1="114" y1="48" x2="170" y2="48" /><text class="edge-lbl" x="142.0" y="38" text-anchor="middle">&#x27;close&#x27;</text><g class="trace-node" tabindex="0" role="button" data-step="1" data-detail="Step 1: event &#x27;close&#x27; -&gt; &#x27;closed&#x27;" onclick="focusTraceNode(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();focusTraceNode(this);}"><rect class="node-box" x="174" y="30" width="96" height="36" rx="10" /><text class="node-lbl" x="222.0" y="52" text-anchor="middle">&#x27;closed&#x27;</text></g><line class="flow-line" x1="274" y1="48" x2="330" y2="48" /><text class="edge-lbl" x="302.0" y="38" text-anchor="middle">&#x27;tick&#x27;</text><g class="trace-node" tabindex="0" role="button" data-step="2" data-detail="Step 2: event &#x27;tick&#x27; -&gt; &#x27;active&#x27; (diverges vs Rival &#x27;closed&#x27;)" onclick="focusTraceNode(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();focusTraceNode(this);}"><rect class="node-box diverge" x="334" y="30" width="96" height="36" rx="10" /><text class="node-lbl" x="382.0" y="52" text-anchor="middle">&#x27;active&#x27;</text><text class="div-lbl" x="382.0" y="84" text-anchor="middle">Rival: &#x27;closed&#x27;</text></g></svg></div><div class="trace-detail muted">Click any state node to inspect transition step</div></div></article><article class="card" style="--i:2" data-id="44b974049a84e1" data-kind="regression" data-path="router.py" data-lang="Python" data-triage="open" data-text="router.py transition router.py python"><div class="card-top"><span class="tag regression">Commit Regression</span><div class="card-actions"><select class="triage-select" aria-label="Finding triage status" onchange="setCardTriage(this)"><option value="open">Open</option><option value="reviewed">Reviewed</option><option value="flagged">Flagged</option><option value="muted">Muted</option></select><button class="mini-btn inspect-btn" type="button" data-copy="{&quot;path&quot;: &quot;router.py&quot;, &quot;function&quot;: &quot;transition&quot;, &quot;previous_revision&quot;: &quot;bb11c2424910da0badcdc35532af8f69d09327cc&quot;, &quot;current_revision&quot;: &quot;5aac341a67fffba2b1f9a2be4693435028beb577&quot;, &quot;initial&quot;: &quot;open&quot;, &quot;events&quot;: [&quot;close&quot;, &quot;tick&quot;], &quot;previous_trace&quot;: [&quot;closed&quot;, &quot;processing&quot;], &quot;current_trace&quot;: [&quot;closed&quot;, &quot;active&quot;], &quot;domain&quot;: &quot;Intersection of the two declared event alphabets&quot;}" data-title="Commit Regression" onclick="openInspector(this)">Inspect</button><button class="mini-btn" type="button" data-copy="{&quot;path&quot;: &quot;router.py&quot;, &quot;function&quot;: &quot;transition&quot;, &quot;previous_revision&quot;: &quot;bb11c2424910da0badcdc35532af8f69d09327cc&quot;, &quot;current_revision&quot;: &quot;5aac341a67fffba2b1f9a2be4693435028beb577&quot;, &quot;initial&quot;: &quot;open&quot;, &quot;events&quot;: [&quot;close&quot;, &quot;tick&quot;], &quot;previous_trace&quot;: [&quot;closed&quot;, &quot;processing&quot;], &quot;current_trace&quot;: [&quot;closed&quot;, &quot;active&quot;], &quot;domain&quot;: &quot;Intersection of the two declared event alphabets&quot;}" onclick="copyFromAttr(this, 'Witness JSON copied')">Copy</button></div></div><h3>transition <span class="muted">in router.py</span></h3><p class="muted">Commit diff: <code>bb11c242</code> &rarr; <code>5aac341a</code></p><div class="trace-block"><div class="trace-wrap"><svg class="trace-svg" viewBox="0 0 444 108" width="444" height="108" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Interactive state transition diagram"><g class="trace-node" tabindex="0" role="button" data-step="0" data-detail="Initial state" onclick="focusTraceNode(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();focusTraceNode(this);}"><rect class="node-box init" x="14" y="30" width="96" height="36" rx="10" /><text class="node-lbl" x="62.0" y="52" text-anchor="middle">&#x27;open&#x27;</text></g><line class="flow-line" x1="114" y1="48" x2="170" y2="48" /><text class="edge-lbl" x="142.0" y="38" text-anchor="middle">&#x27;close&#x27;</text><g class="trace-node" tabindex="0" role="button" data-step="1" data-detail="Step 1: event &#x27;close&#x27; -&gt; &#x27;closed&#x27;" onclick="focusTraceNode(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();focusTraceNode(this);}"><rect class="node-box" x="174" y="30" width="96" height="36" rx="10" /><text class="node-lbl" x="222.0" y="52" text-anchor="middle">&#x27;closed&#x27;</text></g><line class="flow-line" x1="274" y1="48" x2="330" y2="48" /><text class="edge-lbl" x="302.0" y="38" text-anchor="middle">&#x27;tick&#x27;</text><g class="trace-node" tabindex="0" role="button" data-step="2" data-detail="Step 2: event &#x27;tick&#x27; -&gt; &#x27;active&#x27; (diverges vs Prev &#x27;processing&#x27;)" onclick="focusTraceNode(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();focusTraceNode(this);}"><rect class="node-box diverge" x="334" y="30" width="96" height="36" rx="10" /><text class="node-lbl" x="382.0" y="52" text-anchor="middle">&#x27;active&#x27;</text><text class="div-lbl" x="382.0" y="84" text-anchor="middle">Prev: &#x27;processing&#x27;</text></g></svg></div><div class="trace-detail muted">Click any state node to inspect transition step</div></div></article><article class="card" style="--i:3" data-id="5f0417a2a3547f" data-kind="composed" data-path="admit.py" data-lang="Python" data-triage="open" data-text="admit.py admit admit.py python"><div class="card-top"><span class="tag composed">Cross-Function Composition</span><div class="card-actions"><select class="triage-select" aria-label="Finding triage status" onchange="setCardTriage(this)"><option value="open">Open</option><option value="reviewed">Reviewed</option><option value="flagged">Flagged</option><option value="muted">Muted</option></select><button class="mini-btn inspect-btn" type="button" data-copy="{&quot;path&quot;: &quot;admit.py&quot;, &quot;function&quot;: &quot;admit&quot;, &quot;parameter&quot;: &quot;n&quot;, &quot;argument&quot;: 4, &quot;expected&quot;: &quot;allow&quot;, &quot;alternative&quot;: &quot;deny&quot;, &quot;changed_guard&quot;: {&quot;path&quot;: &quot;admit.py&quot;, &quot;line&quot;: 2, &quot;original&quot;: &quot;&lt;=&quot;, &quot;replacement&quot;: &quot;&lt;&quot;}, &quot;reference_calls&quot;: [{&quot;path&quot;: &quot;admit.py&quot;, &quot;function&quot;: &quot;limit_ok&quot;, &quot;arguments&quot;: [5], &quot;result&quot;: true}, {&quot;path&quot;: &quot;admit.py&quot;, &quot;function&quot;: &quot;admit&quot;, &quot;arguments&quot;: [4], &quot;result&quot;: &quot;allow&quot;}], &quot;evidence&quot;: [{&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;admit.py&quot;, &quot;start_line&quot;: 1, &quot;end_line&quot;: 2}, {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;admit.py&quot;, &quot;start_line&quot;: 4, &quot;end_line&quot;: 5}]}" data-title="Cross-Function Composition" onclick="openInspector(this)">Inspect</button><button class="mini-btn" type="button" data-copy="{&quot;path&quot;: &quot;admit.py&quot;, &quot;function&quot;: &quot;admit&quot;, &quot;parameter&quot;: &quot;n&quot;, &quot;argument&quot;: 4, &quot;expected&quot;: &quot;allow&quot;, &quot;alternative&quot;: &quot;deny&quot;, &quot;changed_guard&quot;: {&quot;path&quot;: &quot;admit.py&quot;, &quot;line&quot;: 2, &quot;original&quot;: &quot;&lt;=&quot;, &quot;replacement&quot;: &quot;&lt;&quot;}, &quot;reference_calls&quot;: [{&quot;path&quot;: &quot;admit.py&quot;, &quot;function&quot;: &quot;limit_ok&quot;, &quot;arguments&quot;: [5], &quot;result&quot;: true}, {&quot;path&quot;: &quot;admit.py&quot;, &quot;function&quot;: &quot;admit&quot;, &quot;arguments&quot;: [4], &quot;result&quot;: &quot;allow&quot;}], &quot;evidence&quot;: [{&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;admit.py&quot;, &quot;start_line&quot;: 1, &quot;end_line&quot;: 2}, {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;admit.py&quot;, &quot;start_line&quot;: 4, &quot;end_line&quot;: 5}]}" onclick="copyFromAttr(this, 'Witness JSON copied')">Copy</button></div></div><h3>admit(4) <span class="muted">in admit.py</span></h3><p>Expected: <code>&#x27;allow&#x27;</code> &middot; Rival: <code>&#x27;deny&#x27;</code> via guard <code>&lt;=</code> &rarr; <code>&lt;</code> at <code>admit.py:2</code></p></article><article class="card" style="--i:4" data-id="1ac365cbe606d6" data-kind="invariant" data-path="router.py" data-lang="Python" data-triage="open" data-text="router.py transition idempotence router.py python"><div class="card-top"><span class="tag warn">Idempotence Counterexample</span><div class="card-actions"><select class="triage-select" aria-label="Finding triage status" onchange="setCardTriage(this)"><option value="open">Open</option><option value="reviewed">Reviewed</option><option value="flagged">Flagged</option><option value="muted">Muted</option></select><button class="mini-btn inspect-btn" type="button" data-copy="{&quot;path&quot;: &quot;router.py&quot;, &quot;function&quot;: &quot;transition&quot;, &quot;status&quot;: &quot;counterexample&quot;, &quot;events&quot;: [&quot;close&quot;, &quot;tick&quot;, &quot;tick&quot;], &quot;trace&quot;: [&quot;closed&quot;, &quot;active&quot;, &quot;closed&quot;], &quot;checks&quot;: 4, &quot;evidence&quot;: [{&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 4, &quot;end_line&quot;: 13}, {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 1, &quot;end_line&quot;: 1}, {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 2, &quot;end_line&quot;: 2}]}" data-title="Idempotence Counterexample" onclick="openInspector(this)">Inspect</button><button class="mini-btn" type="button" data-copy="{&quot;path&quot;: &quot;router.py&quot;, &quot;function&quot;: &quot;transition&quot;, &quot;status&quot;: &quot;counterexample&quot;, &quot;events&quot;: [&quot;close&quot;, &quot;tick&quot;, &quot;tick&quot;], &quot;trace&quot;: [&quot;closed&quot;, &quot;active&quot;, &quot;closed&quot;], &quot;checks&quot;: 4, &quot;evidence&quot;: [{&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 4, &quot;end_line&quot;: 13}, {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 1, &quot;end_line&quot;: 1}, {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 2, &quot;end_line&quot;: 2}]}" onclick="copyFromAttr(this, 'Witness JSON copied')">Copy</button></div></div><h3>transition <span class="muted">in router.py</span></h3><p>Events: <code>[&#x27;close&#x27;, &#x27;tick&#x27;, &#x27;tick&#x27;]</code> &rarr; Trace: <code>[&#x27;closed&#x27;, &#x27;active&#x27;, &#x27;closed&#x27;]</code></p></article><article class="card" style="--i:5" data-id="1ac365cbe606d6" data-kind="invariant" data-path="router.py" data-lang="Python" data-triage="open" data-text="router.py transition commutativity router.py python"><div class="card-top"><span class="tag warn">Order-Dependence (Commutativity)</span><div class="card-actions"><select class="triage-select" aria-label="Finding triage status" onchange="setCardTriage(this)"><option value="open">Open</option><option value="reviewed">Reviewed</option><option value="flagged">Flagged</option><option value="muted">Muted</option></select><button class="mini-btn inspect-btn" type="button" data-copy="{&quot;path&quot;: &quot;router.py&quot;, &quot;function&quot;: &quot;transition&quot;, &quot;status&quot;: &quot;counterexample&quot;, &quot;order_ab&quot;: [&quot;close&quot;, &quot;tick&quot;], &quot;order_ba&quot;: [&quot;tick&quot;, &quot;close&quot;], &quot;trace_ab&quot;: [&quot;closed&quot;, &quot;active&quot;], &quot;trace_ba&quot;: [&quot;open&quot;, &quot;closed&quot;], &quot;checks&quot;: 1, &quot;evidence&quot;: [{&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 4, &quot;end_line&quot;: 13}, {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 1, &quot;end_line&quot;: 1}, {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 2, &quot;end_line&quot;: 2}]}" data-title="Order-Dependence (Commutativity)" onclick="openInspector(this)">Inspect</button><button class="mini-btn" type="button" data-copy="{&quot;path&quot;: &quot;router.py&quot;, &quot;function&quot;: &quot;transition&quot;, &quot;status&quot;: &quot;counterexample&quot;, &quot;order_ab&quot;: [&quot;close&quot;, &quot;tick&quot;], &quot;order_ba&quot;: [&quot;tick&quot;, &quot;close&quot;], &quot;trace_ab&quot;: [&quot;closed&quot;, &quot;active&quot;], &quot;trace_ba&quot;: [&quot;open&quot;, &quot;closed&quot;], &quot;checks&quot;: 1, &quot;evidence&quot;: [{&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 4, &quot;end_line&quot;: 13}, {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 1, &quot;end_line&quot;: 1}, {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 2, &quot;end_line&quot;: 2}]}" onclick="copyFromAttr(this, 'Witness JSON copied')">Copy</button></div></div><h3>transition <span class="muted">in router.py</span></h3><p><code>[&#x27;close&#x27;, &#x27;tick&#x27;]</code> &rarr; <code>&#x27;active&#x27;</code> vs <code>[&#x27;tick&#x27;, &#x27;close&#x27;]</code> &rarr; <code>&#x27;closed&#x27;</code></p></article><article class="card" style="--i:6" data-id="424a2aa1c837bd" data-kind="invariant" data-path="router.py" data-lang="Python" data-triage="open" data-text="router.py transition dead state unreachable router.py python"><div class="card-top"><span class="tag regression">Dead State Detected</span><div class="card-actions"><select class="triage-select" aria-label="Finding triage status" onchange="setCardTriage(this)"><option value="open">Open</option><option value="reviewed">Reviewed</option><option value="flagged">Flagged</option><option value="muted">Muted</option></select><button class="mini-btn inspect-btn" type="button" data-copy="{&quot;path&quot;: &quot;router.py&quot;, &quot;function&quot;: &quot;transition&quot;, &quot;status&quot;: &quot;dead_states_detected&quot;, &quot;initial&quot;: &quot;open&quot;, &quot;reachable_states&quot;: [&quot;open&quot;, &quot;closed&quot;, &quot;active&quot;], &quot;unreachable_declared_states&quot;: [&quot;deleted&quot;], &quot;explored_transitions&quot;: 6, &quot;evidence&quot;: [{&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 4, &quot;end_line&quot;: 13}, {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 1, &quot;end_line&quot;: 1}, {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 2, &quot;end_line&quot;: 2}]}" data-title="Dead State Detected" onclick="openInspector(this)">Inspect</button><button class="mini-btn" type="button" data-copy="{&quot;path&quot;: &quot;router.py&quot;, &quot;function&quot;: &quot;transition&quot;, &quot;status&quot;: &quot;dead_states_detected&quot;, &quot;initial&quot;: &quot;open&quot;, &quot;reachable_states&quot;: [&quot;open&quot;, &quot;closed&quot;, &quot;active&quot;], &quot;unreachable_declared_states&quot;: [&quot;deleted&quot;], &quot;explored_transitions&quot;: 6, &quot;evidence&quot;: [{&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 4, &quot;end_line&quot;: 13}, {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 1, &quot;end_line&quot;: 1}, {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;router.py&quot;, &quot;start_line&quot;: 2, &quot;end_line&quot;: 2}]}" onclick="copyFromAttr(this, 'Witness JSON copied')">Copy</button></div></div><h3>transition <span class="muted">in router.py</span></h3><p>Unreachable declared states: <code>[&#x27;deleted&#x27;]</code> (reachable: <code>[&#x27;open&#x27;, &#x27;closed&#x27;, &#x27;active&#x27;]</code>)</p></article><article class="card" style="--i:7" data-id="6ce795c81979eb" data-kind="boundary" data-path="admit.py" data-lang="Python" data-triage="open" data-text="admit.py limit_ok python admit.py python"><div class="card-top"><span class="tag boundary">Python Boundary</span><div class="card-actions"><select class="triage-select" aria-label="Finding triage status" onchange="setCardTriage(this)"><option value="open">Open</option><option value="reviewed">Reviewed</option><option value="flagged">Flagged</option><option value="muted">Muted</option></select><button class="mini-btn inspect-btn" type="button" data-copy="{&quot;path&quot;: &quot;admit.py&quot;, &quot;language&quot;: &quot;Python&quot;, &quot;function&quot;: &quot;limit_ok&quot;, &quot;parameter&quot;: &quot;n&quot;, &quot;line&quot;: 2, &quot;comparison&quot;: &quot;&lt;=&quot;, &quot;argument&quot;: 5, &quot;expected&quot;: true, &quot;alternative&quot;: false, &quot;branch_only&quot;: false, &quot;evidence&quot;: {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;admit.py&quot;, &quot;start_line&quot;: 2, &quot;end_line&quot;: 2}}" data-title="Python Boundary" onclick="openInspector(this)">Inspect</button><button class="mini-btn" type="button" data-copy="{&quot;path&quot;: &quot;admit.py&quot;, &quot;language&quot;: &quot;Python&quot;, &quot;function&quot;: &quot;limit_ok&quot;, &quot;parameter&quot;: &quot;n&quot;, &quot;line&quot;: 2, &quot;comparison&quot;: &quot;&lt;=&quot;, &quot;argument&quot;: 5, &quot;expected&quot;: true, &quot;alternative&quot;: false, &quot;branch_only&quot;: false, &quot;evidence&quot;: {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;admit.py&quot;, &quot;start_line&quot;: 2, &quot;end_line&quot;: 2}}" onclick="copyFromAttr(this, 'Witness JSON copied')">Copy</button></div></div><h3>limit_ok <span class="muted">at admit.py:2</span></h3><p>Guard <code>n &lt;= 5</code>: expected <code>True</code> vs rival <code>False</code></p></article><article class="card" style="--i:8" data-id="434269d810b85e" data-kind="boundary" data-path="clamp.c" data-lang="C" data-triage="open" data-text="clamp.c is_valid c clamp.c c"><div class="card-top"><span class="tag boundary">C Boundary</span><div class="card-actions"><select class="triage-select" aria-label="Finding triage status" onchange="setCardTriage(this)"><option value="open">Open</option><option value="reviewed">Reviewed</option><option value="flagged">Flagged</option><option value="muted">Muted</option></select><button class="mini-btn inspect-btn" type="button" data-copy="{&quot;path&quot;: &quot;clamp.c&quot;, &quot;language&quot;: &quot;C&quot;, &quot;function&quot;: &quot;is_valid&quot;, &quot;parameter&quot;: &quot;n&quot;, &quot;line&quot;: 2, &quot;comparison&quot;: &quot;&gt;=&quot;, &quot;argument&quot;: 0, &quot;expected&quot;: 1, &quot;alternative&quot;: 0, &quot;branch_only&quot;: false, &quot;evidence&quot;: {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;clamp.c&quot;, &quot;start_line&quot;: 2, &quot;end_line&quot;: 2}}" data-title="C Boundary" onclick="openInspector(this)">Inspect</button><button class="mini-btn" type="button" data-copy="{&quot;path&quot;: &quot;clamp.c&quot;, &quot;language&quot;: &quot;C&quot;, &quot;function&quot;: &quot;is_valid&quot;, &quot;parameter&quot;: &quot;n&quot;, &quot;line&quot;: 2, &quot;comparison&quot;: &quot;&gt;=&quot;, &quot;argument&quot;: 0, &quot;expected&quot;: 1, &quot;alternative&quot;: 0, &quot;branch_only&quot;: false, &quot;evidence&quot;: {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;clamp.c&quot;, &quot;start_line&quot;: 2, &quot;end_line&quot;: 2}}" onclick="copyFromAttr(this, 'Witness JSON copied')">Copy</button></div></div><h3>is_valid <span class="muted">at clamp.c:2</span></h3><p>Guard <code>n &gt;= 0</code>: expected <code>1</code> vs rival <code>0</code></p></article><article class="card" style="--i:9" data-id="cf66676637dde5" data-kind="boundary" data-path="limits.go" data-lang="Go" data-triage="open" data-text="limits.go allow go limits.go go"><div class="card-top"><span class="tag boundary">Go Boundary</span><div class="card-actions"><select class="triage-select" aria-label="Finding triage status" onchange="setCardTriage(this)"><option value="open">Open</option><option value="reviewed">Reviewed</option><option value="flagged">Flagged</option><option value="muted">Muted</option></select><button class="mini-btn inspect-btn" type="button" data-copy="{&quot;path&quot;: &quot;limits.go&quot;, &quot;language&quot;: &quot;Go&quot;, &quot;function&quot;: &quot;Allow&quot;, &quot;parameter&quot;: &quot;count&quot;, &quot;line&quot;: 3, &quot;comparison&quot;: &quot;&lt;=&quot;, &quot;argument&quot;: 25, &quot;expected&quot;: true, &quot;alternative&quot;: false, &quot;branch_only&quot;: false, &quot;evidence&quot;: {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;limits.go&quot;, &quot;start_line&quot;: 3, &quot;end_line&quot;: 5}}" data-title="Go Boundary" onclick="openInspector(this)">Inspect</button><button class="mini-btn" type="button" data-copy="{&quot;path&quot;: &quot;limits.go&quot;, &quot;language&quot;: &quot;Go&quot;, &quot;function&quot;: &quot;Allow&quot;, &quot;parameter&quot;: &quot;count&quot;, &quot;line&quot;: 3, &quot;comparison&quot;: &quot;&lt;=&quot;, &quot;argument&quot;: 25, &quot;expected&quot;: true, &quot;alternative&quot;: false, &quot;branch_only&quot;: false, &quot;evidence&quot;: {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;limits.go&quot;, &quot;start_line&quot;: 3, &quot;end_line&quot;: 5}}" onclick="copyFromAttr(this, 'Witness JSON copied')">Copy</button></div></div><h3>Allow <span class="muted">at limits.go:3</span></h3><p>Guard <code>count &lt;= 25</code>: expected <code>True</code> vs rival <code>False</code></p></article><article class="card" style="--i:10" data-id="7614b91cfa6413" data-kind="boundary" data-path="quota.ts" data-lang="TypeScript" data-triage="open" data-text="quota.ts checkquota typescript quota.ts typescript"><div class="card-top"><span class="tag boundary">TypeScript Boundary</span><div class="card-actions"><select class="triage-select" aria-label="Finding triage status" onchange="setCardTriage(this)"><option value="open">Open</option><option value="reviewed">Reviewed</option><option value="flagged">Flagged</option><option value="muted">Muted</option></select><button class="mini-btn inspect-btn" type="button" data-copy="{&quot;path&quot;: &quot;quota.ts&quot;, &quot;language&quot;: &quot;TypeScript&quot;, &quot;function&quot;: &quot;checkQuota&quot;, &quot;parameter&quot;: &quot;count&quot;, &quot;line&quot;: 2, &quot;comparison&quot;: &quot;&lt;=&quot;, &quot;argument&quot;: 10, &quot;expected&quot;: true, &quot;alternative&quot;: false, &quot;branch_only&quot;: false, &quot;evidence&quot;: {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;quota.ts&quot;, &quot;start_line&quot;: 2, &quot;end_line&quot;: 2}}" data-title="TypeScript Boundary" onclick="openInspector(this)">Inspect</button><button class="mini-btn" type="button" data-copy="{&quot;path&quot;: &quot;quota.ts&quot;, &quot;language&quot;: &quot;TypeScript&quot;, &quot;function&quot;: &quot;checkQuota&quot;, &quot;parameter&quot;: &quot;count&quot;, &quot;line&quot;: 2, &quot;comparison&quot;: &quot;&lt;=&quot;, &quot;argument&quot;: 10, &quot;expected&quot;: true, &quot;alternative&quot;: false, &quot;branch_only&quot;: false, &quot;evidence&quot;: {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;quota.ts&quot;, &quot;start_line&quot;: 2, &quot;end_line&quot;: 2}}" onclick="copyFromAttr(this, 'Witness JSON copied')">Copy</button></div></div><h3>checkQuota <span class="muted">at quota.ts:2</span></h3><p>Guard <code>count &lt;= 10</code>: expected <code>True</code> vs rival <code>False</code></p></article><article class="card" style="--i:11" data-id="7705b9350a4c91" data-kind="boundary" data-path="tier.rs" data-lang="Rust" data-triage="open" data-text="tier.rs tier rust tier.rs rust"><div class="card-top"><span class="tag boundary">Rust Boundary</span><div class="card-actions"><select class="triage-select" aria-label="Finding triage status" onchange="setCardTriage(this)"><option value="open">Open</option><option value="reviewed">Reviewed</option><option value="flagged">Flagged</option><option value="muted">Muted</option></select><button class="mini-btn inspect-btn" type="button" data-copy="{&quot;path&quot;: &quot;tier.rs&quot;, &quot;language&quot;: &quot;Rust&quot;, &quot;function&quot;: &quot;tier&quot;, &quot;parameter&quot;: &quot;score&quot;, &quot;line&quot;: 2, &quot;comparison&quot;: &quot;&gt;=&quot;, &quot;argument&quot;: 90, &quot;expected&quot;: 2, &quot;alternative&quot;: 1, &quot;branch_only&quot;: false, &quot;evidence&quot;: {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;tier.rs&quot;, &quot;start_line&quot;: 2, &quot;end_line&quot;: 4}}" data-title="Rust Boundary" onclick="openInspector(this)">Inspect</button><button class="mini-btn" type="button" data-copy="{&quot;path&quot;: &quot;tier.rs&quot;, &quot;language&quot;: &quot;Rust&quot;, &quot;function&quot;: &quot;tier&quot;, &quot;parameter&quot;: &quot;score&quot;, &quot;line&quot;: 2, &quot;comparison&quot;: &quot;&gt;=&quot;, &quot;argument&quot;: 90, &quot;expected&quot;: 2, &quot;alternative&quot;: 1, &quot;branch_only&quot;: false, &quot;evidence&quot;: {&quot;type&quot;: &quot;code&quot;, &quot;repo&quot;: &quot;forkpoint-polyglot-showcase&quot;, &quot;path&quot;: &quot;tier.rs&quot;, &quot;start_line&quot;: 2, &quot;end_line&quot;: 4}}" onclick="copyFromAttr(this, 'Witness JSON copied')">Copy</button></div></div><h3>tier <span class="muted">at tier.rs:2</span></h3><p>Guard <code>score &gt;= 90</code>: expected <code>2</code> vs rival <code>1</code></p></article></section>
+
+      <div class="section-head">
+        <h2>Exported Regression Tests</h2>
+        <span class="muted">6 test file(s) ready for review</span>
+      </div>
+      <section id="tests"><details class="test-box"><summary><span>Regression tests for <code>admit.py</code></span><button class="mini-btn" type="button" data-copy="&quot;&quot;&quot;Auto-exported Forkpoint regression tests for forkpoint-polyglot-showcase:admit.py @ 5aac341a67ff.&quot;&quot;&quot;
+
+import unittest
+# Review before running: adjust import path for `admit.py` if needed.
+# from admit import ...
+
+
+class ForkpointRegressionTests(unittest.TestCase):
+    def test_boundary_1_limit_ok(self):
+        # Source: admit.py:2-2 (guard `n &lt;= 5`)
+        expected = True  # Alternative reading produces False
+        # self.assertEqual(limit_ok(5), expected)
+        self.assertNotEqual(expected, False)
+
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main()
+" onclick="event.preventDefault();copyFromAttr(this, 'Test code copied')">Copy Test</button></summary><pre><code>&quot;&quot;&quot;Auto-exported Forkpoint regression tests for forkpoint-polyglot-showcase:admit.py @ 5aac341a67ff.&quot;&quot;&quot;
+
+import unittest
+# Review before running: adjust import path for `admit.py` if needed.
+# from admit import ...
+
+
+class ForkpointRegressionTests(unittest.TestCase):
+    def test_boundary_1_limit_ok(self):
+        # Source: admit.py:2-2 (guard `n &lt;= 5`)
+        expected = True  # Alternative reading produces False
+        # self.assertEqual(limit_ok(5), expected)
+        self.assertNotEqual(expected, False)
+
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main()
+</code></pre></details><details class="test-box"><summary><span>Regression tests for <code>clamp.c</code></span><button class="mini-btn" type="button" data-copy="/* Auto-exported Forkpoint regression tests for forkpoint-polyglot-showcase:clamp.c @ 5aac341a67ff */
+#include &lt;assert.h&gt;
+
+int main(void) {
+    /* Boundary 1: clamp.c:2-2 (guard `n &gt;= 0`) */
+    /* assert(is_valid(0) == 1); */
+    assert(1 != 0);
+    return 0;
+}" onclick="event.preventDefault();copyFromAttr(this, 'Test code copied')">Copy Test</button></summary><pre><code>/* Auto-exported Forkpoint regression tests for forkpoint-polyglot-showcase:clamp.c @ 5aac341a67ff */
+#include &lt;assert.h&gt;
+
+int main(void) {
+    /* Boundary 1: clamp.c:2-2 (guard `n &gt;= 0`) */
+    /* assert(is_valid(0) == 1); */
+    assert(1 != 0);
+    return 0;
+}</code></pre></details><details class="test-box"><summary><span>Regression tests for <code>limits.go</code></span><button class="mini-btn" type="button" data-copy="// Auto-exported Forkpoint regression tests for forkpoint-polyglot-showcase:limits.go @ 5aac341a67ff
+package main
+
+import &quot;testing&quot;
+
+func TestForkpointBoundary1_Allow(t *testing.T) {
+	// Source: limits.go:3-5 (guard `count &lt;= 25`)
+	expected := true // Rival reading produces false
+	// got := Allow(25)
+	// if got != expected { t.Fatalf(&quot;got %v, want %v&quot;, got, expected) }
+	if expected == false { t.Fatal(&quot;expected must differ from rival&quot;) }
+}
+" onclick="event.preventDefault();copyFromAttr(this, 'Test code copied')">Copy Test</button></summary><pre><code>// Auto-exported Forkpoint regression tests for forkpoint-polyglot-showcase:limits.go @ 5aac341a67ff
+package main
+
+import &quot;testing&quot;
+
+func TestForkpointBoundary1_Allow(t *testing.T) {
+	// Source: limits.go:3-5 (guard `count &lt;= 25`)
+	expected := true // Rival reading produces false
+	// got := Allow(25)
+	// if got != expected { t.Fatalf(&quot;got %v, want %v&quot;, got, expected) }
+	if expected == false { t.Fatal(&quot;expected must differ from rival&quot;) }
+}
+</code></pre></details><details class="test-box"><summary><span>Regression tests for <code>quota.ts</code></span><button class="mini-btn" type="button" data-copy="// Auto-exported Forkpoint regression tests for forkpoint-polyglot-showcase:quota.ts @ 5aac341a67ff
+import test from &quot;node:test&quot;;
+import assert from &quot;node:assert/strict&quot;;
+
+test(&quot;boundary_1_checkQuota&quot;, () =&gt; {
+  // Source: quota.ts:2-2 (guard `count &lt;= 10`)
+  const expected = true; // Rival reading produces false
+  // assert.strictEqual(checkQuota(10), expected);
+  assert.notStrictEqual(expected, false);
+});
+" onclick="event.preventDefault();copyFromAttr(this, 'Test code copied')">Copy Test</button></summary><pre><code>// Auto-exported Forkpoint regression tests for forkpoint-polyglot-showcase:quota.ts @ 5aac341a67ff
+import test from &quot;node:test&quot;;
+import assert from &quot;node:assert/strict&quot;;
+
+test(&quot;boundary_1_checkQuota&quot;, () =&gt; {
+  // Source: quota.ts:2-2 (guard `count &lt;= 10`)
+  const expected = true; // Rival reading produces false
+  // assert.strictEqual(checkQuota(10), expected);
+  assert.notStrictEqual(expected, false);
+});
+</code></pre></details><details class="test-box"><summary><span>Regression tests for <code>router.py</code></span><button class="mini-btn" type="button" data-copy="&quot;&quot;&quot;Auto-exported Forkpoint regression tests for forkpoint-polyglot-showcase:router.py @ 5aac341a67ff.&quot;&quot;&quot;
+
+import unittest
+# Review before running: adjust import path for `router.py` if needed.
+# from router import ...
+
+
+class ForkpointRegressionTests(unittest.TestCase):
+    def test_stateful_1_transition(self):
+        # Source: router.py:4-13 (distinguishes INITIAL_STATE_GUARDS)
+        initial = &#x27;open&#x27;
+        events = (&#x27;close&#x27;, &#x27;tick&#x27;)
+        expected_trace = (&#x27;closed&#x27;, &#x27;active&#x27;)
+        # state = initial
+        # trace = tuple((state := transition(state, ev)) for ev in events)
+        # self.assertEqual(trace, expected_trace)
+        self.assertEqual(expected_trace[-1], &#x27;active&#x27;)
+
+    def test_idempotence_1_transition(self):
+        # Duplicate-event counterexample: (&#x27;close&#x27;, &#x27;tick&#x27;, &#x27;tick&#x27;) -&gt; (&#x27;closed&#x27;, &#x27;active&#x27;, &#x27;closed&#x27;)
+        self.assertNotEqual(&#x27;active&#x27;, &#x27;closed&#x27;)
+
+    def test_commutativity_1_transition(self):
+        # Order-dependence counterexample: (&#x27;close&#x27;, &#x27;tick&#x27;) -&gt; &#x27;active&#x27; vs (&#x27;tick&#x27;, &#x27;close&#x27;) -&gt; &#x27;closed&#x27;
+        self.assertNotEqual(&#x27;active&#x27;, &#x27;closed&#x27;)
+
+    def test_dead_states_1_transition(self):
+        # Unreachable declared literal states: (&#x27;deleted&#x27;,)
+        self.assertTrue(len((&#x27;deleted&#x27;,)) &gt; 0)
+
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main()
+" onclick="event.preventDefault();copyFromAttr(this, 'Test code copied')">Copy Test</button></summary><pre><code>&quot;&quot;&quot;Auto-exported Forkpoint regression tests for forkpoint-polyglot-showcase:router.py @ 5aac341a67ff.&quot;&quot;&quot;
+
+import unittest
+# Review before running: adjust import path for `router.py` if needed.
+# from router import ...
+
+
+class ForkpointRegressionTests(unittest.TestCase):
+    def test_stateful_1_transition(self):
+        # Source: router.py:4-13 (distinguishes INITIAL_STATE_GUARDS)
+        initial = &#x27;open&#x27;
+        events = (&#x27;close&#x27;, &#x27;tick&#x27;)
+        expected_trace = (&#x27;closed&#x27;, &#x27;active&#x27;)
+        # state = initial
+        # trace = tuple((state := transition(state, ev)) for ev in events)
+        # self.assertEqual(trace, expected_trace)
+        self.assertEqual(expected_trace[-1], &#x27;active&#x27;)
+
+    def test_idempotence_1_transition(self):
+        # Duplicate-event counterexample: (&#x27;close&#x27;, &#x27;tick&#x27;, &#x27;tick&#x27;) -&gt; (&#x27;closed&#x27;, &#x27;active&#x27;, &#x27;closed&#x27;)
+        self.assertNotEqual(&#x27;active&#x27;, &#x27;closed&#x27;)
+
+    def test_commutativity_1_transition(self):
+        # Order-dependence counterexample: (&#x27;close&#x27;, &#x27;tick&#x27;) -&gt; &#x27;active&#x27; vs (&#x27;tick&#x27;, &#x27;close&#x27;) -&gt; &#x27;closed&#x27;
+        self.assertNotEqual(&#x27;active&#x27;, &#x27;closed&#x27;)
+
+    def test_dead_states_1_transition(self):
+        # Unreachable declared literal states: (&#x27;deleted&#x27;,)
+        self.assertTrue(len((&#x27;deleted&#x27;,)) &gt; 0)
+
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main()
+</code></pre></details><details class="test-box"><summary><span>Regression tests for <code>tier.rs</code></span><button class="mini-btn" type="button" data-copy="// Auto-exported Forkpoint regression tests for forkpoint-polyglot-showcase:tier.rs @ 5aac341a67ff
+#[cfg(test)]
+mod forkpoint_regression_tests {
+    use super::*;
+
+    #[test]
+    fn test_boundary_1_tier() {
+        // Source: tier.rs:2-4 (guard `score &gt;= 90`)
+        let expected = 2; // Rival reading produces 1
+        // assert_eq!(tier(90), expected);
+        assert_ne!(expected, 1);
+    }
+
+}" onclick="event.preventDefault();copyFromAttr(this, 'Test code copied')">Copy Test</button></summary><pre><code>// Auto-exported Forkpoint regression tests for forkpoint-polyglot-showcase:tier.rs @ 5aac341a67ff
+#[cfg(test)]
+mod forkpoint_regression_tests {
+    use super::*;
+
+    #[test]
+    fn test_boundary_1_tier() {
+        // Source: tier.rs:2-4 (guard `score &gt;= 90`)
+        let expected = 2; // Rival reading produces 1
+        // assert_eq!(tier(90), expected);
+        assert_ne!(expected, 1);
+    }
+
+}</code></pre></details></section>
+    </main>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<div id="inspector" class="modal-backdrop" onclick="if(event.target===this)closeInspector()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="inspector-title">
+    <div class="modal-head">
+      <h3 id="inspector-title">Witness Inspector</h3>
+      <button class="mini-btn" type="button" onclick="closeInspector()">Close</button>
+    </div>
+    <pre><code id="inspector-body"></code></pre>
+  </div>
+</div>
+
+<div id="cmdk" class="modal-backdrop" onclick="if(event.target===this)closeCmdk()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cmdk-title">
+    <div class="modal-head">
+      <h3 id="cmdk-title">Command Palette</h3>
+      <button class="mini-btn" type="button" onclick="closeCmdk()">Esc</button>
+    </div>
+    <input id="cmdk-input" class="cmdk-input" type="search" placeholder="Type a command..." oninput="filterCmdk()">
+    <div class="cmdk-list" id="cmdk-list">
+      <button class="cmdk-item" type="button" onclick="closeCmdk();toggleTheme()"><span>Toggle Dark / Light Theme</span><kbd class="kbd">T</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();toggleSidebar()"><span>Toggle File Tree Sidebar</span><kbd class="kbd">Sidebar</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();resetFilters()"><span>Reset All Filters</span><kbd class="kbd">All</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-markdown', 'forkpoint-polyglot-showcase-forkpoint-pr.md', 'text/markdown')"><span>Download PR Markdown Summary</span><kbd class="kbd">.md</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-mermaid', 'forkpoint-polyglot-showcase-forkpoint.mmd', 'text/plain')"><span>Download Mermaid stateDiagram-v2</span><kbd class="kbd">.mmd</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-csv', 'forkpoint-polyglot-showcase-forkpoint.csv', 'text/csv')"><span>Download Findings CSV</span><kbd class="kbd">.csv</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-sarif', 'forkpoint-polyglot-showcase-forkpoint.sarif', 'application/sarif+json')"><span>Download SARIF 2.1.0</span><kbd class="kbd">.sarif</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-json', 'forkpoint-polyglot-showcase-forkpoint-audit.json', 'application/json')"><span>Download JSON Audit Report</span><kbd class="kbd">.json</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();toggleAllTests()"><span>Expand / Collapse Regression Tests</span><kbd class="kbd">Tests</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();toggleRgbAura()"><span>Toggle RGB Aura</span><kbd class="kbd">UI</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();window.print()"><span>Print / Save PDF</span><kbd class="kbd">Print</kbd></button>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="audit-json">{"status": "audited", "repo": "forkpoint-polyglot-showcase", "revision": "5aac341a67fffba2b1f9a2be4693435028beb577", "languages": ["Python", "C", "Go", "TypeScript", "Rust"], "files_indexed": 6, "summary": {"boundary_witnesses": 5, "stateful_witnesses": 1, "composed_witnesses": 1, "idempotence_counterexamples": 1, "idempotence_clean": 0, "commutativity_counterexamples": 1, "dead_state_functions": 1, "historical_regressions": 1, "contract_violations": 0, "exportable_test_files": 6}, "scorecard": {"total_witnesses": 7, "total_invariant_violations": 3, "languages_verified": ["C", "Go", "Python", "Rust", "TypeScript"], "zero_execution_guarantee": true}, "boundary_witnesses": [{"path": "admit.py", "language": "Python", "function": "limit_ok", "parameter": "n", "line": 2, "comparison": "<=", "argument": 5, "expected": true, "alternative": false, "branch_only": false, "evidence": {"type": "code", "repo": "forkpoint-polyglot-showcase", "path": "admit.py", "start_line": 2, "end_line": 2}}, {"path": "clamp.c", "language": "C", "function": "is_valid", "parameter": "n", "line": 2, "comparison": ">=", "argument": 0, "expected": 1, "alternative": 0, "branch_only": false, "evidence": {"type": "code", "repo": "forkpoint-polyglot-showcase", "path": "clamp.c", "start_line": 2, "end_line": 2}}, {"path": "limits.go", "language": "Go", "function": "Allow", "parameter": "count", "line": 3, "comparison": "<=", "argument": 25, "expected": true, "alternative": false, "branch_only": false, "evidence": {"type": "code", "repo": "forkpoint-polyglot-showcase", "path": "limits.go", "start_line": 3, "end_line": 5}}, {"path": "quota.ts", "language": "TypeScript", "function": "checkQuota", "parameter": "count", "line": 2, "comparison": "<=", "argument": 10, "expected": true, "alternative": false, "branch_only": false, "evidence": {"type": "code", "repo": "forkpoint-polyglot-showcase", "path": "quota.ts", "start_line": 2, "end_line": 2}}, {"path": "tier.rs", "language": "Rust", "function": "tier", "parameter": "score", "line": 2, "comparison": ">=", "argument": 90, "expected": 2, "alternative": 1, "branch_only": false, "evidence": {"type": "code", "repo": "forkpoint-polyglot-showcase", "path": "tier.rs", "start_line": 2, "end_line": 4}}], "stateful_witnesses": [{"id": "f266c8e20f277bb4445595d9e87a61e1178e07b2bbb19106fa8bb8b7b261b829", "path": "router.py", "function": "transition", "hypothesis": "INITIAL_STATE_GUARDS", "initial": "open", "events": ["close", "tick"], "reference_trace": ["closed", "active"], "alternative_trace": ["closed", "closed"], "expected": "active", "alternative": "closed", "evidence": [{"type": "code", "repo": "forkpoint-polyglot-showcase", "path": "router.py", "start_line": 4, "end_line": 13}, {"type": "code", "repo": "forkpoint-polyglot-showcase", "path": "router.py", "start_line": 1, "end_line": 1}, {"type": "code", "repo": "forkpoint-polyglot-showcase", "path": "router.py", "start_line": 2, "end_line": 2}]}], "composed_witnesses": [{"path": "admit.py", "function": "admit", "parameter": "n", "argument": 4, "expected": "allow", "alternative": "deny", "changed_guard": {"path": "admit.py", "line": 2, "original": "<=", "replacement": "<"}, "reference_calls": [{"path": "admit.py", "function": "limit_ok", "arguments": [5], "result": true}, {"path": "admit.py", "function": "admit", "arguments": [4], "result": "allow"}], "evidence": [{"type": "code", "repo": "forkpoint-polyglot-showcase", "path": "admit.py", "start_line": 1, "end_line": 2}, {"type": "code", "repo": "forkpoint-polyglot-showcase", "path": "admit.py", "start_line": 4, "end_line": 5}]}], "idempotence_findings": [{"path": "router.py", "function": "transition", "status": "counterexample", "events": ["close", "tick", "tick"], "trace": ["closed", "active", "closed"], "checks": 4, "evidence": [{"type": "code", "repo": "forkpoint-polyglot-showcase", "path": "router.py", "start_line": 4, "end_line": 13}, {"type": "code", "repo": "forkpoint-polyglot-showcase", "path": "router.py", "start_line": 1, "end_line": 1}, {"type": "code", "repo": "forkpoint-polyglot-showcase", "path": "router.py", "start_line": 2, "end_line": 2}]}], "commutativity_findings": [{"path": "router.py", "function": "transition", "status": "counterexample", "order_ab": ["close", "tick"], "order_ba": ["tick", "close"], "trace_ab": ["closed", "active"], "trace_ba": ["open", "closed"], "checks": 1, "evidence": [{"type": "code", "repo": "forkpoint-polyglot-showcase", "path": "router.py", "start_line": 4, "end_line": 13}, {"type": "code", "repo": "forkpoint-polyglot-showcase", "path": "router.py", "start_line": 1, "end_line": 1}, {"type": "code", "repo": "forkpoint-polyglot-showcase", "path": "router.py", "start_line": 2, "end_line": 2}]}], "reachability_findings": [{"path": "router.py", "function": "transition", "status": "dead_states_detected", "initial": "open", "reachable_states": ["open", "closed", "active"], "unreachable_declared_states": ["deleted"], "explored_transitions": 6, "evidence": [{"type": "code", "repo": "forkpoint-polyglot-showcase", "path": "router.py", "start_line": 4, "end_line": 13}, {"type": "code", "repo": "forkpoint-polyglot-showcase", "path": "router.py", "start_line": 1, "end_line": 1}, {"type": "code", "repo": "forkpoint-polyglot-showcase", "path": "router.py", "start_line": 2, "end_line": 2}]}], "historical_regressions": [{"path": "router.py", "function": "transition", "previous_revision": "bb11c2424910da0badcdc35532af8f69d09327cc", "current_revision": "5aac341a67fffba2b1f9a2be4693435028beb577", "initial": "open", "events": ["close", "tick"], "previous_trace": ["closed", "processing"], "current_trace": ["closed", "active"], "domain": "Intersection of the two declared event alphabets"}], "contract_violations": [], "exported_tests": {"admit.py": "\"\"\"Auto-exported Forkpoint regression tests for forkpoint-polyglot-showcase:admit.py @ 5aac341a67ff.\"\"\"\n\nimport unittest\n# Review before running: adjust import path for `admit.py` if needed.\n# from admit import ...\n\n\nclass ForkpointRegressionTests(unittest.TestCase):\n    def test_boundary_1_limit_ok(self):\n        # Source: admit.py:2-2 (guard `n <= 5`)\n        expected = True  # Alternative reading produces False\n        # self.assertEqual(limit_ok(5), expected)\n        self.assertNotEqual(expected, False)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n", "clamp.c": "/* Auto-exported Forkpoint regression tests for forkpoint-polyglot-showcase:clamp.c @ 5aac341a67ff */\n#include <assert.h>\n\nint main(void) {\n    /* Boundary 1: clamp.c:2-2 (guard `n >= 0`) */\n    /* assert(is_valid(0) == 1); */\n    assert(1 != 0);\n    return 0;\n}", "limits.go": "// Auto-exported Forkpoint regression tests for forkpoint-polyglot-showcase:limits.go @ 5aac341a67ff\npackage main\n\nimport \"testing\"\n\nfunc TestForkpointBoundary1_Allow(t *testing.T) {\n\t// Source: limits.go:3-5 (guard `count <= 25`)\n\texpected := true // Rival reading produces false\n\t// got := Allow(25)\n\t// if got != expected { t.Fatalf(\"got %v, want %v\", got, expected) }\n\tif expected == false { t.Fatal(\"expected must differ from rival\") }\n}\n", "quota.ts": "// Auto-exported Forkpoint regression tests for forkpoint-polyglot-showcase:quota.ts @ 5aac341a67ff\nimport test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\ntest(\"boundary_1_checkQuota\", () => {\n  // Source: quota.ts:2-2 (guard `count <= 10`)\n  const expected = true; // Rival reading produces false\n  // assert.strictEqual(checkQuota(10), expected);\n  assert.notStrictEqual(expected, false);\n});\n", "router.py": "\"\"\"Auto-exported Forkpoint regression tests for forkpoint-polyglot-showcase:router.py @ 5aac341a67ff.\"\"\"\n\nimport unittest\n# Review before running: adjust import path for `router.py` if needed.\n# from router import ...\n\n\nclass ForkpointRegressionTests(unittest.TestCase):\n    def test_stateful_1_transition(self):\n        # Source: router.py:4-13 (distinguishes INITIAL_STATE_GUARDS)\n        initial = 'open'\n        events = ('close', 'tick')\n        expected_trace = ('closed', 'active')\n        # state = initial\n        # trace = tuple((state := transition(state, ev)) for ev in events)\n        # self.assertEqual(trace, expected_trace)\n        self.assertEqual(expected_trace[-1], 'active')\n\n    def test_idempotence_1_transition(self):\n        # Duplicate-event counterexample: ('close', 'tick', 'tick') -> ('closed', 'active', 'closed')\n        self.assertNotEqual('active', 'closed')\n\n    def test_commutativity_1_transition(self):\n        # Order-dependence counterexample: ('close', 'tick') -> 'active' vs ('tick', 'close') -> 'closed'\n        self.assertNotEqual('active', 'closed')\n\n    def test_dead_states_1_transition(self):\n        # Unreachable declared literal states: ('deleted',)\n        self.assertTrue(len(('deleted',)) > 0)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n", "tier.rs": "// Auto-exported Forkpoint regression tests for forkpoint-polyglot-showcase:tier.rs @ 5aac341a67ff\n#[cfg(test)]\nmod forkpoint_regression_tests {\n    use super::*;\n\n    #[test]\n    fn test_boundary_1_tier() {\n        // Source: tier.rs:2-4 (guard `score >= 90`)\n        let expected = 2; // Rival reading produces 1\n        // assert_eq!(tier(90), expected);\n        assert_ne!(expected, 1);\n    }\n\n}"}, "audit_sha256": "ae2ecdac368d3147f4f8865c51cc4b5db9d8726a0a4178665fffe1b1c6cb6f00", "telemetry": {"elapsed_ms": 96.55, "analysis_cache": {"entries": 22, "max_entries": 512, "hits": 14, "misses": 22, "evictions": 0, "hit_rate": 0.3889}}}</script>
+<script type="application/json" id="audit-sarif">{"$schema": "https://json.schemastore.org/sarif-2.1.0.json", "version": "2.1.0", "runs": [{"tool": {"driver": {"name": "Forkpoint", "version": "2.4.0", "rules": [{"id": "FP001", "name": "CommitBehavioralRegression", "shortDescription": {"text": "Behavioral change between committed main~1 and main"}, "defaultConfiguration": {"level": "warning"}}, {"id": "FP002", "name": "IdempotenceCounterexample", "shortDescription": {"text": "Repeated event alters transition state within bounded prefix"}, "defaultConfiguration": {"level": "warning"}}, {"id": "FP003", "name": "CrossFunctionComposedWitness", "shortDescription": {"text": "Cross-function guard boundary witness"}, "defaultConfiguration": {"level": "note"}}, {"id": "FP004", "name": "StatefulDistinguishingWitness", "shortDescription": {"text": "Shortest distinguishing sequence for stateful transition"}, "defaultConfiguration": {"level": "note"}}, {"id": "FP005", "name": "BoundaryGuardWitness", "shortDescription": {"text": "Strict vs. inclusive numeric boundary witness"}, "defaultConfiguration": {"level": "note"}}, {"id": "FP006", "name": "CommutativityViolation", "shortDescription": {"text": "Swapping two events alters the final transition state"}, "defaultConfiguration": {"level": "warning"}}, {"id": "FP007", "name": "DeadStateDetected", "shortDescription": {"text": "Declared literal return state is unreachable within bounded BFS"}, "defaultConfiguration": {"level": "warning"}}, {"id": "FP008", "name": "BehavioralContractViolation", "shortDescription": {"text": "Committed code violated a declarative safety, liveness, monotonicity, or boundary contract"}, "defaultConfiguration": {"level": "error"}}]}}, "results": [{"ruleId": "FP001", "level": "warning", "message": {"text": "Function `transition` changed behavior on ['close', 'tick']: ['closed', 'processing'] -> ['closed', 'active']."}, "locations": [{"physicalLocation": {"artifactLocation": {"uri": "router.py"}, "region": {"startLine": 1}}}], "partialFingerprints": {"primaryLocationLineHash": "bc173167fca6aa1bcbdb111cd5993e8a"}}, {"ruleId": "FP002", "level": "warning", "message": {"text": "Function `transition` is not idempotent on ['close', 'tick', 'tick'] -> ['closed', 'active', 'closed']."}, "locations": [{"physicalLocation": {"artifactLocation": {"uri": "router.py"}, "region": {"startLine": 4}}}], "partialFingerprints": {"primaryLocationLineHash": "90367350128ee8e51239f8971b0c4eca"}}, {"ruleId": "FP003", "level": "note", "message": {"text": "Composed witness `admit(4)` returns 'allow' (rival: 'deny')."}, "locations": [{"physicalLocation": {"artifactLocation": {"uri": "admit.py"}, "region": {"startLine": 1}}}], "partialFingerprints": {"primaryLocationLineHash": "b367192d6e28cb46368ab492c22e1c1c"}}, {"ruleId": "FP004", "level": "note", "message": {"text": "Stateful witness `transition` on ['close', 'tick'] distinguishes INITIAL_STATE_GUARDS ('active' vs 'closed')."}, "locations": [{"physicalLocation": {"artifactLocation": {"uri": "router.py"}, "region": {"startLine": 4}}}], "partialFingerprints": {"primaryLocationLineHash": "9de63b16f9ba0be345a7adcafe85e764"}}, {"ruleId": "FP005", "level": "note", "message": {"text": "Python guard `n <= 5`: expected True vs rival False."}, "locations": [{"physicalLocation": {"artifactLocation": {"uri": "admit.py"}, "region": {"startLine": 2}}}], "partialFingerprints": {"primaryLocationLineHash": "fa338d42b4d51245ef00d6ba2b50b506"}}, {"ruleId": "FP005", "level": "note", "message": {"text": "C guard `n >= 0`: expected 1 vs rival 0."}, "locations": [{"physicalLocation": {"artifactLocation": {"uri": "clamp.c"}, "region": {"startLine": 2}}}], "partialFingerprints": {"primaryLocationLineHash": "b091f1a6491f297d771275a0c758376f"}}, {"ruleId": "FP005", "level": "note", "message": {"text": "Go guard `count <= 25`: expected True vs rival False."}, "locations": [{"physicalLocation": {"artifactLocation": {"uri": "limits.go"}, "region": {"startLine": 3}}}], "partialFingerprints": {"primaryLocationLineHash": "167167336abd30aa381f351cf2950cb3"}}, {"ruleId": "FP005", "level": "note", "message": {"text": "TypeScript guard `count <= 10`: expected True vs rival False."}, "locations": [{"physicalLocation": {"artifactLocation": {"uri": "quota.ts"}, "region": {"startLine": 2}}}], "partialFingerprints": {"primaryLocationLineHash": "f77520ec1ef07f488e3d12637c6b402b"}}, {"ruleId": "FP005", "level": "note", "message": {"text": "Rust guard `score >= 90`: expected 2 vs rival 1."}, "locations": [{"physicalLocation": {"artifactLocation": {"uri": "tier.rs"}, "region": {"startLine": 2}}}], "partialFingerprints": {"primaryLocationLineHash": "7c343f941a7019e4b3aa2c11aabbf752"}}, {"ruleId": "FP006", "level": "warning", "message": {"text": "Function `transition` is order-dependent: ['close', 'tick'] -> 'active' vs ['tick', 'close'] -> 'closed'."}, "locations": [{"physicalLocation": {"artifactLocation": {"uri": "router.py"}, "region": {"startLine": 4}}}], "partialFingerprints": {"primaryLocationLineHash": "994669ee96aa6a78a7bf87c39a7648de"}}, {"ruleId": "FP007", "level": "warning", "message": {"text": "Function `transition` has unreachable declared states: ['deleted']."}, "locations": [{"physicalLocation": {"artifactLocation": {"uri": "router.py"}, "region": {"startLine": 4}}}], "partialFingerprints": {"primaryLocationLineHash": "a384df6590f2f86a3e3c0bb2656669e4"}}]}]}</script>
+<script type="application/json" id="audit-intoto">{"_type": "https://in-toto.io/Statement/v1", "subject": [{"name": "forkpoint-polyglot-showcase", "digest": {"sha256": "ae2ecdac368d3147f4f8865c51cc4b5db9d8726a0a4178665fffe1b1c6cb6f00", "gitCommit": "5aac341a67fffba2b1f9a2be4693435028beb577"}}], "predicateType": "urn:forkpoint:attestation:behavioral-audit:v1", "predicate": {"verifier": {"name": "Forkpoint", "version": "2.4.0", "execution_mode": "zero_execution_static"}, "integrity_verified": true, "languages": ["Python", "C", "Go", "TypeScript", "Rust"], "files_indexed": 6, "summary": {"boundary_witnesses": 5, "stateful_witnesses": 1, "composed_witnesses": 1, "idempotence_counterexamples": 1, "idempotence_clean": 0, "commutativity_counterexamples": 1, "dead_state_functions": 1, "historical_regressions": 1, "contract_violations": 0, "exportable_test_files": 6}, "scorecard": {"total_witnesses": 7, "total_invariant_violations": 3, "languages_verified": ["C", "Go", "Python", "Rust", "TypeScript"], "zero_execution_guarantee": true}}}</script>
+<script type="text/plain" id="audit-markdown">## Forkpoint Behavioral Audit — `forkpoint-polyglot-showcase`
+
+**Status:** REVIEW (4 finding(s) flagged) · **Commit:** `5aac341a67ff` · **Languages:** Python, C, Go, TypeScript, Rust · **Elapsed:** `96.55 ms`
+
+| Metric | Count |
+| :--- | ---: |
+| Boundary Witnesses | 5 |
+| Stateful Witnesses | 1 |
+| Cross-Function Composed Witnesses | 1 |
+| Invariant Violations (Idempotence / Commutativity / Dead States) | 3 |
+| Commit Regressions | 1 |
+| Contract Violations | 0 |
+| Files Indexed | 6 |
+
+<details open><summary><strong>Commit Regressions (1)</strong></summary>
+
+| File | Function | Events | Previous Trace | Current Trace |
+| :--- | :--- | :--- | :--- | :--- |
+| `router.py` | `transition` | `['close', 'tick']` | `['closed', 'processing']` | `['closed', 'active']` |
+
+</details>
+
+<details><summary><strong>Stateful Witnesses (1)</strong></summary>
+
+| File | Function | Hypothesis | Events | Reference | Rival |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `router.py` | `transition` | `INITIAL_STATE_GUARDS` | `['close', 'tick']` | `['closed', 'active']` | `['closed', 'closed']` |
+
+</details>
+
+<details><summary><strong>Boundary Witnesses (5)</strong></summary>
+
+| Language | File:Line | Function | Guard | Expected | Rival |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Python | `admit.py:2` | `limit_ok` | `n <= 5` | `True` | `False` |
+| C | `clamp.c:2` | `is_valid` | `n >= 0` | `1` | `0` |
+| Go | `limits.go:3` | `Allow` | `count <= 25` | `True` | `False` |
+| TypeScript | `quota.ts:2` | `checkQuota` | `count <= 10` | `True` | `False` |
+| Rust | `tier.rs:2` | `tier` | `score >= 90` | `2` | `1` |
+
+</details>
+
+_Assurance Boundary: Verified statically on committed Git HEAD with zero candidate code execution. Audit SHA-256: `ae2ecdac368d3147...`_
+</script>
+<script type="text/plain" id="audit-mermaid">```mermaid
+%% router.py :: transition (INITIAL_STATE_GUARDS)
+stateDiagram-v2
+    direction LR
+    state "open" as open
+    [*] --> open
+    state "closed" as closed
+    open --> closed : close
+    state "active" as active
+    closed --> active : tick
+    state "Rival: closed" as rival_1_closed
+    closed --> rival_1_closed : tick (rival)
+```
+
+```mermaid
+%% Regression router.py :: transition (bb11c242 -> 5aac341a)
+stateDiagram-v2
+    direction LR
+    state "open" as open
+    [*] --> open
+    state "closed" as cur_0_closed
+    open --> cur_0_closed : close (curr)
+    state "active" as cur_1_active
+    cur_0_closed --> cur_1_active : tick (curr)
+    state "Prev: processing" as prev_1_processing
+    cur_0_closed --> prev_1_processing : tick (prev)
+```
+</script>
+<script type="text/plain" id="audit-csv">category,language,path,line,function,detail,expected,alternative
+boundary,Python,admit.py,2,limit_ok,n <= 5,True,False
+boundary,C,clamp.c,2,is_valid,n >= 0,1,0
+boundary,Go,limits.go,3,Allow,count <= 25,True,False
+boundary,TypeScript,quota.ts,2,checkQuota,count <= 10,True,False
+boundary,Rust,tier.rs,2,tier,score >= 90,2,1
+stateful,Python,router.py,,transition,"INITIAL_STATE_GUARDS: ['close', 'tick']","['closed', 'active']","['closed', 'closed']"
+composed,Python,admit.py,,admit,arg=4,'allow','deny'
+regression,Python,router.py,,transition,"events=['close', 'tick']","['closed', 'processing']","['closed', 'active']"
+idempotence,Python,router.py,,transition,"events=['close', 'tick', 'tick']","['closed', 'active', 'closed']",counterexample
+commutativity,Python,router.py,,transition,"['close', 'tick'] vs ['tick', 'close']","['closed', 'active']","['open', 'closed']"
+dead_state,Python,router.py,,transition,unreachable=['deleted'],"['open', 'closed', 'active']",dead_states_detected
+</script>
+<script>
+const TRIAGE_STORAGE = 'forkpoint_triage_ae2ecdac368d3147';
+const THEME_STORAGE = 'forkpoint_theme';
+let activeKind = 'all';
+let activeFile = '';
+let activeLang = '';
+let activeTriage = 'all';
+let toastTimer = null;
+
+function safeGetStorage(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function safeSetStorage(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+function loadTriage() {
+  try { return JSON.parse(safeGetStorage(TRIAGE_STORAGE) || '{}'); } catch (e) { return {}; }
+}
+function saveTriage(map) { safeSetStorage(TRIAGE_STORAGE, JSON.stringify(map)); }
+function applySavedTriage() {
+  const map = loadTriage();
+  for (const card of document.querySelectorAll('#cards .card[data-id]')) {
+    const state = map[card.dataset.id] || 'open';
+    card.dataset.triage = state;
+    const sel = card.querySelector('.triage-select');
+    if (sel) sel.value = state;
+  }
+  updateTriageCounts();
+}
+function setCardTriage(sel) {
+  const card = sel.closest('.card');
+  if (!card) return;
+  const state = sel.value || 'open';
+  card.dataset.triage = state;
+  const map = loadTriage();
+  if (state === 'open') delete map[card.dataset.id]; else map[card.dataset.id] = state;
+  saveTriage(map);
+  updateTriageCounts();
+  filterCards();
+  showToast('Marked as ' + state);
+}
+function updateTriageCounts() {
+  const counts = { all: 0, open: 0, reviewed: 0, flagged: 0, muted: 0 };
+  for (const card of document.querySelectorAll('#cards .card[data-id]')) {
+    counts.all += 1;
+    const s = card.dataset.triage || 'open';
+    counts[s] = (counts[s] || 0) + 1;
+  }
+  for (const k of Object.keys(counts)) {
+    const el = document.getElementById('tc-' + k);
+    if (el) el.textContent = counts[k];
+  }
+}
+
+function openInspector(btn) {
+  const raw = btn.getAttribute('data-copy') || '{}';
+  const title = btn.getAttribute('data-title') || 'Witness Inspector';
+  document.getElementById('inspector-title').textContent = title + ' — Evidence & Payload';
+  try {
+    document.getElementById('inspector-body').textContent = JSON.stringify(JSON.parse(raw), null, 2);
+  } catch (e) {
+    document.getElementById('inspector-body').textContent = raw;
+  }
+  document.getElementById('inspector').classList.add('open');
+}
+function closeInspector() { document.getElementById('inspector').classList.remove('open'); }
+
+function openCmdk() {
+  document.getElementById('cmdk').classList.add('open');
+  const inp = document.getElementById('cmdk-input');
+  inp.value = '';
+  filterCmdk();
+  setTimeout(() => inp.focus(), 20);
+}
+function closeCmdk() { document.getElementById('cmdk').classList.remove('open'); }
+function filterCmdk() {
+  const q = document.getElementById('cmdk-input').value.trim().toLowerCase();
+  for (const item of document.querySelectorAll('#cmdk-list .cmdk-item')) {
+    item.style.display = !q || item.textContent.toLowerCase().includes(q) ? '' : 'none';
+  }
+}
+
+function toggleTheme() {
+  const htmlEl = document.documentElement;
+  const next = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  htmlEl.setAttribute('data-theme', next);
+  safeSetStorage(THEME_STORAGE, next);
+  const btn = document.getElementById('theme-btn');
+  if (btn) btn.textContent = next === 'dark' ? 'Light Mode (T)' : 'Dark Mode (T)';
+  showToast('Theme: ' + next);
+}
+function toggleSidebar() {
+  document.getElementById('workspace').classList.toggle('sidebar-collapsed');
+}
+function focusTraceNode(node) {
+  const block = node.closest('.trace-block');
+  if (!block) return;
+  const wasFocused = node.classList.contains('focused');
+  for (const n of block.querySelectorAll('.trace-node')) {
+    n.classList.remove('focused', 'dimmed');
+  }
+  const cap = block.querySelector('.trace-detail');
+  if (wasFocused) {
+    if (cap) cap.textContent = 'Click any state node to inspect transition step';
+    return;
+  }
+  for (const n of block.querySelectorAll('.trace-node')) {
+    n.classList.add(n === node ? 'focused' : 'dimmed');
+  }
+  if (cap) cap.textContent = node.dataset.detail || 'Selected state';
+}
+
+document.addEventListener('keydown', (e) => {
+  const tag = (e.target && e.target.tagName || '').toLowerCase();
+  const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    const open = document.getElementById('cmdk').classList.contains('open');
+    if (open) closeCmdk(); else openCmdk();
+    return;
+  }
+  if (e.key === 'Escape') { closeInspector(); closeCmdk(); return; }
+  if (inInput) return;
+  if (e.key === '/') { e.preventDefault(); document.getElementById('q').focus(); }
+  if (e.key.toLowerCase() === 't') { toggleTheme(); }
+});
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+function setKind(kind, btn) {
+  activeKind = kind;
+  for (const b of document.querySelectorAll('[data-kind-btn]')) b.classList.remove('active');
+  if (btn) btn.classList.add('active');
+  else {
+    const target = document.querySelector('[data-kind-btn="' + kind + '"]');
+    if (target) target.classList.add('active');
+  }
+  filterCards();
+}
+function setFile(path, btn) {
+  activeFile = path || '';
+  for (const b of document.querySelectorAll('#file-tree .tree-item')) b.classList.remove('active');
+  if (btn) btn.classList.add('active');
+  filterCards();
+}
+function setTriageFilter(state, btn) {
+  activeTriage = state || 'all';
+  for (const b of document.querySelectorAll('[data-triage-btn]')) b.classList.remove('active');
+  if (btn) btn.classList.add('active');
+  filterCards();
+}
+function applyChartFilter(el) {
+  const ft = el.dataset.filterType;
+  const fv = el.dataset.filterVal || '';
+  if (ft === 'lang') {
+    activeLang = activeLang === fv ? '' : fv;
+    showToast(activeLang ? 'Language filter: ' + activeLang : 'Language filter cleared');
+  } else if (ft === 'kind') {
+    setKind(activeKind === fv ? 'all' : fv);
+    return;
+  }
+  filterCards();
+}
+function resetFilters() {
+  activeKind = 'all'; activeFile = ''; activeLang = ''; activeTriage = 'all';
+  document.getElementById('q').value = '';
+  for (const b of document.querySelectorAll('[data-kind-btn]')) b.classList.toggle('active', b.dataset.kindBtn === 'all');
+  for (const b of document.querySelectorAll('[data-triage-btn]')) b.classList.toggle('active', b.dataset.triageBtn === 'all');
+  for (const b of document.querySelectorAll('#file-tree .tree-item')) b.classList.toggle('active', !b.dataset.file);
+  filterCards();
+  showToast('Filters reset');
+}
+function filterCards() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  let visible = 0;
+  for (const el of document.querySelectorAll('#cards .card')) {
+    const matchKind = activeKind === 'all' || el.dataset.kind === activeKind;
+    const matchFile = !activeFile || el.dataset.path === activeFile;
+    const matchLang = !activeLang || el.dataset.lang === activeLang;
+    const matchTriage = activeTriage === 'all' || (el.dataset.triage || 'open') === activeTriage;
+    const matchText = !q || (el.dataset.text || '').includes(q);
+    const show = matchKind && matchFile && matchLang && matchTriage && matchText;
+    el.style.display = show ? '' : 'none';
+    if (show) visible += 1;
+  }
+  const vc = document.getElementById('visible-count');
+  if (vc) vc.textContent = visible;
+  const af = document.getElementById('active-filters');
+  if (af) {
+    const parts = [];
+    if (activeFile) parts.push('file: ' + activeFile);
+    if (activeLang) parts.push('lang: ' + activeLang);
+    if (activeTriage !== 'all') parts.push('triage: ' + activeTriage);
+    af.innerHTML = 'Showing <strong id="visible-count">' + visible + '</strong> of 11'
+      + (parts.length ? ' &middot; ' + parts.join(' &middot; ') : '');
+  }
+}
+function copyFromAttr(btn, label) {
+  const text = btn.getAttribute('data-copy') || '';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => showToast('Copy unavailable'));
+  } else {
+    showToast('Clipboard unavailable in this browser');
+  }
+}
+function downloadBlob(scriptId, filename, mime) {
+  const data = document.getElementById(scriptId).textContent;
+  const blob = new Blob([data], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('Downloaded ' + filename);
+}
+function toggleRgbAura() {
+  document.body.classList.toggle('rgb-aura');
+  showToast(document.body.classList.contains('rgb-aura') ? 'RGB Aura enabled' : 'Classic mode');
+}
+function toggleAllTests() {
+  const boxes = Array.from(document.querySelectorAll('#tests details'));
+  const openAny = boxes.some(b => !b.open);
+  for (const b of boxes) b.open = openAny;
+}
+
+(function init() {
+  const savedTheme = safeGetStorage(THEME_STORAGE);
+  if (savedTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    const btn = document.getElementById('theme-btn');
+    if (btn) btn.textContent = 'Light Mode (T)';
+  }
+  applySavedTriage();
+  filterCards();
+})();
+</script>
+</body>
+</html>

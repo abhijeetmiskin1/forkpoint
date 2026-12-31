@@ -1,6 +1,7 @@
 """Full-repository zero-execution behavioral audit and self-contained HTML dashboard."""
 
 import argparse
+from collections import Counter
 import hashlib
 import html
 import json
@@ -17,6 +18,13 @@ from .contracts import check_contract
 from .export import export_regression_tests
 from .invariants import transition_commutativity, transition_idempotence, transition_reachability
 from .language_semantics import language_witnesses
+from .present import (
+    render_findings_csv,
+    render_mermaid_diagrams,
+    render_pr_markdown,
+    render_share_card_svg,
+    render_status_badge_svg,
+)
 from .repo_intelligence import inspect_repository
 from .repository import snapshot, snapshot_with_history
 from .sarif import render_audit_sarif
@@ -236,7 +244,7 @@ def evaluate_policy_gate(report: dict, fail_on: tuple[str, ...] | list[str]) -> 
 
 
 def render_audit_html(report: dict) -> str:
-    """Render a zero-network, luxury white/gold/silver/RGB interactive HTML behavioral audit dashboard."""
+    """Render a zero-network, interactive HTML behavioral audit dashboard."""
     esc = html.escape
     summary = report.get("summary", {})
     invariant_total = int(report.get("scorecard", {}).get(
@@ -257,18 +265,28 @@ def render_audit_html(report: dict) -> str:
     def _safe_json_embed(obj: dict) -> str:
         return json.dumps(obj, ensure_ascii=True, allow_nan=False).replace("</", "<\\/")
 
+    def _safe_text_embed(text: str) -> str:
+        return text.replace("</script", "<\\/script").replace("</SCRIPT", "<\\/SCRIPT")
+
     report_json_embed = _safe_json_embed(report)
     sarif_json_embed = _safe_json_embed(render_audit_sarif(report))
     intoto_json_embed = _safe_json_embed(to_intoto_statement(report))
+    markdown_embed = _safe_text_embed(render_pr_markdown(report))
+    mermaid_embed = _safe_text_embed(render_mermaid_diagrams(report))
+    csv_embed = _safe_text_embed(render_findings_csv(report))
 
     def _trace_svg(initial, events, ref_trace, alt_trace=None, alt_label="Rival"):
-        nodes = [(repr(initial), False, "", "")]
+        nodes = [(repr(initial), False, "", "", "Initial state")]
         for i, ev in enumerate(events):
             ref_val = ref_trace[i] if i < len(ref_trace) else "?"
             div = alt_trace is not None and i < len(alt_trace) and alt_trace[i] != ref_val
             alt_txt = f"{alt_label}: {repr(alt_trace[i])}" if div else ""
-            nodes.append((repr(ref_val), div, repr(ev), alt_txt))
-        widths = [max(96, min(164, len(lbl) * 8 + 26)) for lbl, _, _, _ in nodes]
+            detail = (
+                f"Step {i + 1}: event {repr(ev)} -> {repr(ref_val)}"
+                + (f" (diverges vs {alt_label} {repr(alt_trace[i])})" if div else "")
+            )
+            nodes.append((repr(ref_val), div, repr(ev), alt_txt, detail))
+        widths = [max(96, min(164, len(lbl) * 8 + 26)) for lbl, _, _, _, _ in nodes]
         gap = 64
         xs = []
         cursor = 14
@@ -278,12 +296,13 @@ def render_audit_html(report: dict) -> str:
         total_w = max(320, cursor - gap + 14)
         h = 108
         parts = [
+            '<div class="trace-block">',
             f'<div class="trace-wrap"><svg class="trace-svg" viewBox="0 0 {total_w} {h}" '
             f'width="{total_w}" height="{h}" preserveAspectRatio="xMinYMid meet" '
-            f'role="img" aria-label="State transition diagram">',
+            f'role="img" aria-label="Interactive state transition diagram">',
         ]
         cy = 48
-        for i, (label, div, ev, alt_txt) in enumerate(nodes):
+        for i, (label, div, ev, alt_txt, detail) in enumerate(nodes):
             x, w_box = xs[i], widths[i]
             cx = x + w_box / 2
             if i > 0:
@@ -295,32 +314,53 @@ def render_audit_html(report: dict) -> str:
                 )
             node_cls = "node-box diverge" if div else ("node-box init" if i == 0 else "node-box")
             parts.append(
-                f'<g class="trace-node" data-step="{i}">'
+                f'<g class="trace-node" tabindex="0" role="button" data-step="{i}" '
+                f'data-detail="{esc(detail)}" onclick="focusTraceNode(this)" '
+                f'onkeydown="if(event.key===\'Enter\'||event.key===\' \'){{event.preventDefault();focusTraceNode(this);}}">'
                 f'<rect class="{node_cls}" x="{x}" y="{cy - 18}" width="{w_box}" height="36" rx="10" />'
                 f'<text class="node-lbl" x="{cx}" y="{cy + 4}" text-anchor="middle">{esc(label[:18])}</text>'
             )
             if alt_txt:
                 parts.append(f'<text class="div-lbl" x="{cx}" y="{cy + 36}" text-anchor="middle">{esc(alt_txt[:22])}</text>')
             parts.append("</g>")
-        parts.append("</svg></div>")
+        parts.append('</svg></div><div class="trace-detail muted">Click any state node to inspect transition step</div></div>')
         return "".join(parts)
 
     def _trace_html(initial, events, ref_trace, alt_trace=None, alt_label="Rival"):
         return _trace_svg(initial, events, ref_trace, alt_trace, alt_label)
 
     cards_html = []
+    file_counts = Counter()
+    lang_counts = Counter()
+    kind_counts = Counter()
     idx = 0
 
-    def _add_card(kind: str, search_text: str, tag_cls: str, tag_label: str,
+    def _add_card(kind: str, path: str, language: str, search_text: str, tag_cls: str, tag_label: str,
                   title_html: str, body_html: str, raw_obj: dict):
         nonlocal idx
         idx += 1
+        norm_path = str(path or "unknown")
+        norm_lang = str(language or "Python")
+        file_counts[norm_path] += 1
+        lang_counts[norm_lang] += 1
+        kind_counts[kind] += 1
         raw_attr = esc(json.dumps(raw_obj, ensure_ascii=True, allow_nan=False))
+        finding_key = hashlib.sha256(
+            f"{kind}:{norm_path}:{title_html}:{raw_attr[:120]}".encode("utf-8")
+        ).hexdigest()[:14]
         cards_html.append(
-            f'<article class="card" style="--i:{idx}" data-kind="{kind}" data-text="{esc(search_text.lower())}">'
+            f'<article class="card" style="--i:{idx}" data-id="{finding_key}" '
+            f'data-kind="{kind}" data-path="{esc(norm_path)}" data-lang="{esc(norm_lang)}" '
+            f'data-triage="open" data-text="{esc((search_text + " " + norm_path + " " + norm_lang).lower())}">'
             f'<div class="card-top">'
             f'<span class="tag {tag_cls}">{tag_label}</span>'
             f'<div class="card-actions">'
+            f'<select class="triage-select" aria-label="Finding triage status" onchange="setCardTriage(this)">'
+            f'<option value="open">Open</option>'
+            f'<option value="reviewed">Reviewed</option>'
+            f'<option value="flagged">Flagged</option>'
+            f'<option value="muted">Muted</option>'
+            f'</select>'
             f'<button class="mini-btn inspect-btn" type="button" data-copy="{raw_attr}" data-title="{esc(tag_label)}" onclick="openInspector(this)">Inspect</button>'
             f'<button class="mini-btn" type="button" data-copy="{raw_attr}" onclick="copyFromAttr(this, \'Witness JSON copied\')">Copy</button>'
             f'</div>'
@@ -332,7 +372,8 @@ def render_audit_html(report: dict) -> str:
 
     for sw in report.get("stateful_witnesses", []):
         _add_card(
-            "stateful", f"{sw['path']} {sw['function']} {sw['hypothesis']}", "stateful", "Stateful Witness",
+            "stateful", sw["path"], "Python",
+            f"{sw['path']} {sw['function']} {sw['hypothesis']}", "stateful", "Stateful Witness",
             f'{esc(sw["function"])} <span class="muted">in {esc(sw["path"])}</span>',
             f'<p class="muted">Distinguishes <code>{esc(sw["hypothesis"])}</code></p>'
             f'{_trace_html(sw["initial"], sw["events"], sw["reference_trace"], sw["alternative_trace"])}',
@@ -340,7 +381,8 @@ def render_audit_html(report: dict) -> str:
         )
     for reg in report.get("historical_regressions", []):
         _add_card(
-            "regression", f"{reg['path']} {reg['function']}", "regression", "Commit Regression",
+            "regression", reg["path"], "Python",
+            f"{reg['path']} {reg['function']}", "regression", "Commit Regression",
             f'{esc(reg["function"])} <span class="muted">in {esc(reg["path"])}</span>',
             f'<p class="muted">Commit diff: <code>{esc(reg["previous_revision"][:8])}</code> &rarr; <code>{esc(reg["current_revision"][:8])}</code></p>'
             f'{_trace_html(reg["initial"], reg["events"], reg["current_trace"], reg["previous_trace"], "Prev")}',
@@ -349,7 +391,8 @@ def render_audit_html(report: dict) -> str:
     for cw in report.get("composed_witnesses", []):
         guard = cw.get("changed_guard") or {}
         _add_card(
-            "composed", f"{cw['path']} {cw['function']}", "composed", "Cross-Function Composition",
+            "composed", cw["path"], "Python",
+            f"{cw['path']} {cw['function']}", "composed", "Cross-Function Composition",
             f'{esc(cw["function"])}({esc(repr(cw["argument"]))}) <span class="muted">in {esc(cw["path"])}</span>',
             f'<p>Expected: <code>{esc(repr(cw["expected"]))}</code> &middot; Rival: <code>{esc(repr(cw["alternative"]))}</code> '
             f'via guard <code>{esc(str(guard.get("original", "")))}</code> &rarr; <code>{esc(str(guard.get("replacement", "")))}</code> '
@@ -359,7 +402,8 @@ def render_audit_html(report: dict) -> str:
     for idem in report.get("idempotence_findings", []):
         if idem["status"] == "counterexample":
             _add_card(
-                "invariant", f"{idem['path']} {idem['function']} idempotence", "warn", "Idempotence Counterexample",
+                "invariant", idem["path"], "Python",
+                f"{idem['path']} {idem['function']} idempotence", "warn", "Idempotence Counterexample",
                 f'{esc(idem["function"])} <span class="muted">in {esc(idem["path"])}</span>',
                 f'<p>Events: <code>{esc(repr(idem["events"]))}</code> &rarr; Trace: <code>{esc(repr(idem["trace"]))}</code></p>',
                 idem,
@@ -367,7 +411,8 @@ def render_audit_html(report: dict) -> str:
     for cf in report.get("commutativity_findings", []):
         if cf["status"] == "counterexample":
             _add_card(
-                "invariant", f"{cf['path']} {cf['function']} commutativity", "warn", "Order-Dependence (Commutativity)",
+                "invariant", cf["path"], "Python",
+                f"{cf['path']} {cf['function']} commutativity", "warn", "Order-Dependence (Commutativity)",
                 f'{esc(cf["function"])} <span class="muted">in {esc(cf["path"])}</span>',
                 f'<p><code>{esc(repr(cf["order_ab"]))}</code> &rarr; <code>{esc(repr(cf["trace_ab"][-1]))}</code> '
                 f'vs <code>{esc(repr(cf["order_ba"]))}</code> &rarr; <code>{esc(repr(cf["trace_ba"][-1]))}</code></p>',
@@ -376,7 +421,8 @@ def render_audit_html(report: dict) -> str:
     for rf in report.get("reachability_findings", []):
         if rf["status"] == "dead_states_detected":
             _add_card(
-                "invariant", f"{rf['path']} {rf['function']} dead state unreachable", "regression", "Dead State Detected",
+                "invariant", rf["path"], "Python",
+                f"{rf['path']} {rf['function']} dead state unreachable", "regression", "Dead State Detected",
                 f'{esc(rf["function"])} <span class="muted">in {esc(rf["path"])}</span>',
                 f'<p>Unreachable declared states: <code>{esc(repr(rf["unreachable_declared_states"]))}</code> '
                 f'(reachable: <code>{esc(repr(rf["reachable_states"]))}</code>)</p>',
@@ -384,7 +430,8 @@ def render_audit_html(report: dict) -> str:
             )
     for cv in report.get("contract_violations", []):
         _add_card(
-            "regression", f"{cv.get('path', '')} {cv.get('function', '')} {cv.get('rule_id', '')} contract", "regression",
+            "regression", str(cv.get("path", "")), "Contract",
+            f"{cv.get('path', '')} {cv.get('function', '')} {cv.get('rule_id', '')} contract", "regression",
             "Contract Violation",
             f'{esc(str(cv.get("rule_id", "")))} <span class="muted">in {esc(str(cv.get("path", "")))}</span>',
             f'<p>{esc(str(cv.get("reason", "")))}</p>',
@@ -392,7 +439,8 @@ def render_audit_html(report: dict) -> str:
         )
     for bw in report.get("boundary_witnesses", []):
         _add_card(
-            "boundary", f"{bw['path']} {bw['function']} {bw['language']}", "boundary",
+            "boundary", bw["path"], bw["language"],
+            f"{bw['path']} {bw['function']} {bw['language']}", "boundary",
             f'{esc(bw["language"])} Boundary',
             f'{esc(bw["function"] or bw["parameter"])} <span class="muted">at {esc(bw["path"])}:{bw["line"]}</span>',
             f'<p>Guard <code>{esc(bw["parameter"])} {esc(bw["comparison"])} {bw["argument"]}</code>: '
@@ -412,7 +460,67 @@ def render_audit_html(report: dict) -> str:
             f'</details>'
         )
 
+    # F4: Collapsible File Tree Sidebar HTML
+    dir_groups: dict[str, list[tuple[str, int]]] = {}
+    for fpath, cnt in sorted(file_counts.items(), key=lambda item: (-item[1], item[0])):
+        parent = os.path.dirname(fpath) or "(root)"
+        dir_groups.setdefault(parent, []).append((fpath, cnt))
+    tree_parts = [
+        f'<button class="tree-item active" type="button" data-file="" onclick="setFile(\'\', this)">'
+        f'<span class="tree-name">All Files</span><span class="tree-cnt">{len(cards_html)}</span></button>'
+    ]
+    for parent, items in sorted(dir_groups.items()):
+        dir_total = sum(c for _, c in items)
+        tree_parts.append(
+            f'<details class="tree-dir" open><summary><span>{esc(parent)}</span>'
+            f'<span class="tree-cnt">{dir_total}</span></summary>'
+        )
+        for fpath, cnt in items:
+            base = os.path.basename(fpath) or fpath
+            tree_parts.append(
+                f'<button class="tree-item" type="button" data-file="{esc(fpath)}" title="{esc(fpath)}" '
+                f'onclick="setFile(this.dataset.file, this)">'
+                f'<span class="tree-name">{esc(base)}</span><span class="tree-cnt">{cnt}</span></button>'
+            )
+        tree_parts.append("</details>")
+    file_tree_html = "".join(tree_parts)
+
+    # F5: Clickable SVG Distribution Charts (Languages + Categories)
+    palette = ["#d4af37", "#00b4ff", "#00d68f", "#7c4dff", "#ff3b82", "#f59e0b", "#64748b"]
+
+    def _bar_chart_svg(items: list[tuple[str, int]], filter_type: str, title: str) -> str:
+        if not items:
+            return f'<div class="chart-card"><div class="chart-title">{esc(title)}</div><p class="muted">No data</p></div>'
+        max_val = max(v for _, v in items) or 1
+        row_h = 26
+        svg_h = max(44, len(items) * row_h + 12)
+        rows = []
+        for i, (label, val) in enumerate(items[:8]):
+            y = 6 + i * row_h
+            bar_w = max(8, int((val / max_val) * 210))
+            col = palette[i % len(palette)]
+            rows.append(
+                f'<g class="chart-bar" tabindex="0" role="button" data-filter-type="{filter_type}" '
+                f'data-filter-val="{esc(label)}" onclick="applyChartFilter(this)" '
+                f'onkeydown="if(event.key===\'Enter\'||event.key===\' \'){{event.preventDefault();applyChartFilter(this);}}">'
+                f'<text class="chart-lbl" x="0" y="{y + 15}">{esc(label[:16])}</text>'
+                f'<rect x="116" y="{y + 3}" width="210" height="14" rx="7" class="chart-track"/>'
+                f'<rect x="116" y="{y + 3}" width="{bar_w}" height="14" rx="7" fill="{col}"/>'
+                f'<text class="chart-val" x="334" y="{y + 15}">{val}</text>'
+                f'</g>'
+            )
+        return (
+            f'<div class="chart-card"><div class="chart-title">{esc(title)} '
+            f'<span class="muted">(click bar to filter)</span></div>'
+            f'<svg viewBox="0 0 368 {svg_h}" width="100%" height="{svg_h}" role="img" aria-label="{esc(title)}">'
+            f'{"".join(rows)}</svg></div>'
+        )
+
+    lang_chart = _bar_chart_svg(lang_counts.most_common(), "lang", "Findings by Language")
+    cat_chart = _bar_chart_svg(kind_counts.most_common(), "kind", "Findings by Category")
+
     total_cards = len(cards_html)
+    storage_key = esc(f"forkpoint_triage_{full_sha[:16] or 'local'}")
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -424,6 +532,8 @@ def render_audit_html(report: dict) -> str:
 :root {{
   --white: #ffffff;
   --pearl: #f7f8fc;
+  --surface: #ffffff;
+  --surface-alt: #f4f6fb;
   --silver-100: #eef1f7;
   --silver-200: #dce2ee;
   --silver-400: #9aa5ba;
@@ -436,12 +546,30 @@ def render_audit_html(report: dict) -> str:
   --shadow: 0 10px 30px rgba(17, 24, 39, 0.06);
   --shadow-hover: 0 18px 42px rgba(212, 175, 55, 0.16), 0 6px 18px rgba(17, 24, 39, 0.08);
 }}
+html[data-theme="dark"] {{
+  --white: #0f172a;
+  --pearl: #070b14;
+  --surface: #0f172a;
+  --surface-alt: #162033;
+  --silver-100: #1e293b;
+  --silver-200: #2a364d;
+  --silver-400: #64748b;
+  --silver-600: #94a3b8;
+  --ink: #f1f5f9;
+  --gold: #e2be4a;
+  --gold-deep: #f8e396;
+  --gold-soft: rgba(212, 175, 55, 0.14);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow-hover: 0 18px 42px rgba(212, 175, 55, 0.2), 0 6px 20px rgba(0, 0, 0, 0.45);
+}}
 * {{ box-sizing: border-box; }}
 @keyframes rgbFlow {{ 0% {{ background-position: 0% 50%; }} 100% {{ background-position: 200% 50%; }} }}
 @keyframes goldShimmer {{ 0% {{ background-position: -200% 0; }} 100% {{ background-position: 200% 0; }} }}
 @keyframes fadeSlideUp {{ from {{ opacity: 0; transform: translateY(14px); }} to {{ opacity: 1; transform: translateY(0); }} }}
-@keyframes pulseArrow {{ 0%, 100% {{ opacity: .55; transform: translateX(0); }} 50% {{ opacity: 1; transform: translateX(2px); }} }}
 @keyframes toastIn {{ from {{ opacity: 0; transform: translate(-50%, 14px); }} to {{ opacity: 1; transform: translate(-50%, 0); }} }}
+@keyframes dashFlow {{ to {{ stroke-dashoffset: -24; }} }}
+@keyframes floatOrb {{ 0%, 100% {{ transform: translate3d(0,0,0) scale(1); }} 50% {{ transform: translate3d(18px,-16px,0) scale(1.06); }} }}
+@keyframes pulseRing {{ 0%, 100% {{ stroke-opacity: 1; }} 50% {{ stroke-opacity: 0.45; }} }}
 
 body {{
   margin: 0;
@@ -452,7 +580,7 @@ body {{
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   background:
     radial-gradient(900px 420px at 8% -4%, rgba(212, 175, 55, 0.14), transparent 60%),
-    radial-gradient(800px 420px at 92% 0%, rgba(192, 199, 212, 0.28), transparent 60%),
+    radial-gradient(800px 420px at 92% 0%, rgba(192, 199, 212, 0.22), transparent 60%),
     var(--pearl);
   color: var(--ink);
   line-height: 1.6;
@@ -472,14 +600,14 @@ body.rgb-aura {{
   background-size: 200% 100%;
   animation: rgbFlow 5s linear infinite;
 }}
-.wrap {{ max-width: 1140px; margin: 0 auto; padding: 30px 22px 72px; }}
+.wrap {{ max-width: 1320px; margin: 0 auto; padding: 26px 20px 72px; }}
 
 .hero {{
   position: relative;
-  background: linear-gradient(135deg, #ffffff 0%, #f9fafd 55%, #f1f4fa 100%);
+  background: linear-gradient(135deg, var(--surface) 0%, var(--surface-alt) 100%);
   border: 1px solid var(--silver-200);
   border-radius: 20px;
-  padding: 26px 28px;
+  padding: 24px 26px;
   box-shadow: var(--shadow);
   overflow: hidden;
   animation: fadeSlideUp 0.45s ease both;
@@ -501,9 +629,7 @@ body.rgb-aura {{
   display: inline-flex; align-items: center; gap: 8px;
   font-size: 0.74rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--gold-deep);
-  background: linear-gradient(90deg, #fff9e6, #f4f6fb, #fff9e6);
-  background-size: 200% 100%;
-  animation: goldShimmer 4s linear infinite;
+  background: var(--gold-soft);
   border: 1px solid rgba(212, 175, 55, 0.45);
   padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
 }}
@@ -513,15 +639,20 @@ h1, h2, h3 {{
 }}
 h1 {{
   margin: 0 0 8px;
-  font-size: clamp(1.55rem, 2.8vw, 2.1rem);
+  font-size: clamp(1.55rem, 2.8vw, 2.05rem);
   font-weight: 800;
-  color: #0f172a;
+  color: var(--ink);
 }}
-.repo-accent {{ color: var(--gold-deep); }}
-.meta {{ color: var(--silver-600); font-size: 0.88rem; display: flex; flex-wrap: wrap; gap: 10px 16px; }}
+.meta {{ color: var(--silver-600); font-size: 0.87rem; display: flex; flex-wrap: wrap; gap: 8px 14px; }}
 .meta span {{ display: inline-flex; align-items: center; gap: 5px; }}
+.kbd {{
+  display: inline-block; padding: 1px 6px; font-size: 0.72rem; font-weight: 700;
+  border-radius: 6px; border: 1px solid var(--silver-200);
+  background: var(--silver-100); color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}}
 .seal {{
-  background: linear-gradient(135deg, #fffdf5, #f5f7fc);
+  background: var(--surface-alt);
   border: 1px solid rgba(212, 175, 55, 0.55);
   border-radius: 14px;
   padding: 10px 14px;
@@ -529,28 +660,28 @@ h1 {{
   box-shadow: 0 4px 14px rgba(212, 175, 55, 0.12);
 }}
 .seal .seal-title {{ font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold-deep); }}
-.seal code {{ font-size: 0.85rem; background: transparent; color: var(--ink); font-weight: 700; }}
+.seal code {{ font-size: 0.85rem; background: transparent; border: 0; color: var(--ink); font-weight: 700; }}
 
 .toolbar {{
-  display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding-top: 16px;
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px;
   border-top: 1px solid var(--silver-200);
 }}
 .btn {{
   appearance: none;
   border: 1px solid var(--silver-200);
-  background: linear-gradient(180deg, #ffffff 0%, #f2f5fa 100%);
+  background: var(--surface);
   color: var(--ink);
-  font-size: 0.85rem; font-weight: 650;
-  padding: 9px 15px; border-radius: 11px;
+  font-size: 0.82rem; font-weight: 650;
+  padding: 8px 13px; border-radius: 10px;
   cursor: pointer;
-  display: inline-flex; align-items: center; gap: 7px;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
   box-shadow: 0 2px 6px rgba(17, 24, 39, 0.05);
 }}
 .btn:hover {{
   transform: translateY(-2px);
   border-color: var(--gold);
-  box-shadow: 0 8px 20px rgba(212, 175, 55, 0.22);
+  box-shadow: 0 8px 18px rgba(212, 175, 55, 0.2);
 }}
 .btn:active {{ transform: translateY(0); }}
 .btn.gold {{
@@ -558,10 +689,9 @@ h1 {{
   color: #1c1502; border-color: #b88908;
 }}
 .btn.rgb {{
-  position: relative;
-  background: #ffffff;
+  background: var(--surface);
   border: 1.5px solid transparent;
-  background-image: linear-gradient(#ffffff, #ffffff), var(--rgb);
+  background-image: linear-gradient(var(--surface), var(--surface)), var(--rgb);
   background-origin: border-box;
   background-clip: padding-box, border-box;
   background-size: 100% 100%, 200% 100%;
@@ -569,89 +699,154 @@ h1 {{
 }}
 
 .kpis {{
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-  gap: 14px; margin: 22px 0 24px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px; margin: 18px 0 18px;
 }}
 .kpi {{
-  position: relative;
-  background: linear-gradient(145deg, #ffffff 0%, #f4f6fb 100%);
+  background: linear-gradient(145deg, var(--surface) 0%, var(--surface-alt) 100%);
   border: 1px solid var(--silver-200);
-  border-radius: 16px;
-  padding: 16px 18px;
+  border-radius: 15px;
+  padding: 14px 16px;
   box-shadow: var(--shadow);
-  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-  animation: fadeSlideUp 0.5s ease both;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }}
-.kpi:hover {{ transform: translateY(-4px); border-color: var(--gold); box-shadow: var(--shadow-hover); }}
+.kpi:hover {{ transform: translateY(-3px); border-color: var(--gold); box-shadow: var(--shadow-hover); }}
 .kpi .num {{
-  font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em;
-  background: linear-gradient(135deg, #111827 0%, #a67c00 100%);
+  font-size: 1.85rem; font-weight: 800; letter-spacing: -0.03em;
+  background: linear-gradient(135deg, var(--ink) 0%, var(--gold) 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }}
-.kpi .lbl {{ font-size: 0.82rem; font-weight: 600; color: var(--silver-600); margin-top: 2px; }}
+.kpi .lbl {{ font-size: 0.8rem; font-weight: 600; color: var(--silver-600); margin-top: 2px; }}
+
+.charts-row {{
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px; margin-bottom: 18px;
+}}
+.chart-card {{
+  background: var(--surface);
+  border: 1px solid var(--silver-200);
+  border-radius: 15px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+}}
+.chart-title {{ font-size: 0.86rem; font-weight: 700; margin-bottom: 8px; color: var(--ink); }}
+.chart-bar {{ cursor: pointer; transition: opacity 0.15s ease; }}
+.chart-bar:hover {{ opacity: 0.82; }}
+.chart-bar:focus-visible {{ outline: 2px solid var(--gold); }}
+.chart-lbl {{ fill: var(--ink); font-size: 12px; font-weight: 600; }}
+.chart-val {{ fill: var(--silver-600); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }}
+.chart-track {{ fill: var(--silver-100); }}
+
+.workspace {{
+  display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 18px; align-items: start;
+}}
+.workspace.sidebar-collapsed {{ grid-template-columns: minmax(0, 1fr); }}
+.workspace.sidebar-collapsed .file-tree {{ display: none; }}
+.file-tree {{
+  position: sticky; top: 16px; max-height: calc(100vh - 36px); overflow: auto;
+  background: var(--surface); border: 1px solid var(--silver-200);
+  border-radius: 15px; padding: 12px; box-shadow: var(--shadow);
+}}
+.tree-head {{
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.78rem; font-weight: 750; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--gold-deep); margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--silver-200);
+}}
+.tree-dir {{ margin-top: 6px; }}
+.tree-dir summary {{
+  display: flex; justify-content: space-between; align-items: center;
+  cursor: pointer; font-size: 0.76rem; font-weight: 700; color: var(--silver-600);
+  padding: 4px 6px; list-style: none;
+}}
+.tree-item {{
+  appearance: none; width: 100%; border: 1px solid transparent; background: transparent;
+  color: var(--ink); display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; text-align: left;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}}
+.tree-item:hover {{ background: var(--silver-100); border-color: var(--silver-200); }}
+.tree-item.active {{ background: var(--gold-soft); border-color: var(--gold); color: var(--gold-deep); font-weight: 700; }}
+.tree-name {{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+.tree-cnt {{
+  font-size: 0.72rem; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+  background: var(--silver-100); color: var(--silver-600); flex-shrink: 0;
+}}
+.tree-item.active .tree-cnt {{ background: var(--gold); color: #1c1502; }}
 
 .filter-bar {{
   display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }}
-.pill-tabs {{ display: flex; flex-wrap: wrap; gap: 8px; }}
+.pill-tabs, .triage-tabs {{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }}
 .pill-tab {{
   appearance: none;
   border: 1px solid var(--silver-200);
-  background: #ffffff;
+  background: var(--surface);
   color: var(--silver-600);
-  font-size: 0.82rem; font-weight: 650;
-  padding: 7px 13px; border-radius: 999px;
+  font-size: 0.78rem; font-weight: 650;
+  padding: 6px 11px; border-radius: 999px;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: all 0.16s ease;
 }}
 .pill-tab:hover {{ border-color: var(--gold); color: var(--ink); }}
 .pill-tab.active {{
   background: linear-gradient(135deg, #111827 0%, #2a3347 100%);
   color: #f8e396;
   border-color: var(--gold);
-  box-shadow: 0 6px 16px rgba(17, 24, 39, 0.16);
 }}
 .search {{
-  flex: 1 1 240px; max-width: 340px;
-  background: #ffffff; color: var(--ink);
+  flex: 1 1 220px; max-width: 320px;
+  background: var(--surface); color: var(--ink);
   border: 1px solid var(--silver-200);
-  border-radius: 999px; padding: 8px 15px; font-size: 0.88rem;
+  border-radius: 999px; padding: 7px 14px; font-size: 0.85rem;
   outline: none; transition: border-color 0.2s, box-shadow 0.2s;
 }}
 .search:focus {{ border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22); }}
-
-.grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }}
-.card {{
-  background: linear-gradient(160deg, #ffffff 0%, #f8f9fd 100%);
-  border: 1px solid var(--silver-200);
-  border-radius: 16px;
-  padding: 18px;
-  box-shadow: var(--shadow);
-  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-  animation: fadeSlideUp 0.45s ease both;
-  animation-delay: calc(min(var(--i, 1), 12) * 45ms);
+.active-filters {{
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  margin-bottom: 12px; font-size: 0.8rem; color: var(--silver-600);
 }}
-.card:hover {{ transform: translateY(-4px); border-color: var(--gold); box-shadow: var(--shadow-hover); }}
-.card-top {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }}
-.card h3 {{ margin: 4px 0 8px; font-size: 1.04rem; color: var(--ink); }}
-.card p {{ margin: 6px 0; font-size: 0.9rem; }}
-.muted {{ color: var(--silver-600); font-weight: 450; font-size: 0.86rem; }}
 
+.grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }}
+.card {{
+  background: linear-gradient(160deg, var(--surface) 0%, var(--surface-alt) 100%);
+  border: 1px solid var(--silver-200);
+  border-radius: 15px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+  animation: fadeSlideUp 0.4s ease both;
+  animation-delay: calc(min(var(--i, 1), 10) * 35ms);
+}}
+.card:hover {{ transform: translateY(-3px); border-color: var(--gold); box-shadow: var(--shadow-hover); }}
+.card[data-triage="reviewed"] {{ border-left: 4px solid #10b981; }}
+.card[data-triage="flagged"] {{ border-left: 4px solid #f43f5e; }}
+.card[data-triage="muted"] {{ opacity: 0.62; border-left: 4px solid var(--silver-400); }}
+.card-top {{ display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }}
+.card h3 {{ margin: 4px 0 8px; font-size: 1rem; color: var(--ink); overflow-wrap: anywhere; }}
+.card p {{ margin: 6px 0; font-size: 0.88rem; overflow-wrap: anywhere; }}
+.muted {{ color: var(--silver-600); font-weight: 450; font-size: 0.82rem; }}
+.card-actions {{ display: inline-flex; gap: 5px; align-items: center; flex-wrap: wrap; }}
+
+.triage-select {{
+  border: 1px solid var(--silver-200); background: var(--surface); color: var(--ink);
+  font-size: 0.72rem; font-weight: 650; border-radius: 7px; padding: 3px 6px; cursor: pointer;
+}}
 .mini-btn {{
   appearance: none;
   border: 1px solid var(--silver-200);
-  background: linear-gradient(180deg, #ffffff, #eef1f7);
-  color: var(--silver-600);
-  font-size: 0.74rem; font-weight: 650;
-  padding: 4px 10px; border-radius: 8px;
-  cursor: pointer; transition: all 0.15s ease;
+  background: var(--silver-100);
+  color: var(--ink);
+  font-size: 0.72rem; font-weight: 650;
+  padding: 4px 9px; border-radius: 7px;
+  cursor: pointer; transition: all 0.14s ease;
 }}
-.mini-btn:hover {{ border-color: var(--gold); color: var(--ink); background: var(--gold-soft); }}
+.mini-btn:hover {{ border-color: var(--gold); background: var(--gold-soft); }}
+.inspect-btn {{ border-color: rgba(212,175,55,0.6); color: var(--gold-deep); }}
 
 .tag {{
-  display: inline-block; font-size: 0.72rem; font-weight: 750;
-  padding: 3px 10px; border-radius: 999px;
+  display: inline-block; font-size: 0.7rem; font-weight: 750;
+  padding: 3px 9px; border-radius: 999px;
   text-transform: uppercase; letter-spacing: 0.05em;
   border: 1px solid transparent;
 }}
@@ -661,85 +856,101 @@ h1 {{
 .tag.regression {{ background: #fff1f4; color: #be123c; border-color: #fecdd3; }}
 .tag.warn {{ background: #fffbeb; color: #b45309; border-color: #fde68a; }}
 
-.trace {{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }}
-.pill {{
-  background: var(--silver-100); border: 1px solid var(--silver-200);
-  color: var(--ink); padding: 4px 10px; border-radius: 8px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem;
-}}
-.pill.init {{ border-color: var(--gold); background: var(--gold-soft); }}
-.pill.diverge {{ border-color: #f43f5e; background: #fff1f4; color: #9f1239; font-weight: 650; }}
-.arrow {{
-  color: var(--gold-deep); font-size: 0.8rem; font-weight: 700;
-  font-family: ui-monospace, monospace;
-  animation: pulseArrow 2.2s ease-in-out infinite;
-}}
 code {{
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.86em; background: var(--silver-100); color: #1e293b;
-  padding: 2px 6px; border-radius: 6px; border: 1px solid var(--silver-200);
+  font-family: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85em; background: var(--silver-100); color: var(--ink);
+  padding: 2px 5px; border-radius: 5px; border: 1px solid var(--silver-200);
 }}
 
 .section-head {{
   display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-  margin: 32px 0 12px;
+  margin: 30px 0 10px;
 }}
-.section-head h2 {{ margin: 0; font-size: 1.2rem; }}
+.section-head h2 {{ margin: 0; font-size: 1.16rem; }}
 .test-box {{
-  background: #ffffff; border: 1px solid var(--silver-200);
-  border-radius: 14px; padding: 12px 16px; margin-top: 10px;
-  box-shadow: var(--shadow);
+  background: var(--surface); border: 1px solid var(--silver-200);
+  border-radius: 14px; padding: 12px 16px; margin-top: 10px; box-shadow: var(--shadow);
 }}
 .test-box summary {{
   display: flex; justify-content: space-between; align-items: center; gap: 10px;
   cursor: pointer; font-weight: 650; list-style: none;
 }}
 pre {{
-  overflow: auto; background: #f8fafc; color: #0f172a;
+  overflow: auto; background: var(--surface-alt); color: var(--ink);
   border: 1px solid var(--silver-200); padding: 14px; border-radius: 10px;
-  font-size: 0.82rem; margin: 12px 0 2px;
+  font-size: 0.81rem; margin: 12px 0 2px;
 }}
 pre code {{ background: transparent; border: 0; padding: 0; }}
 .toast {{
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
   background: linear-gradient(135deg, #111827, #273248);
   color: #f8e396; border: 1px solid var(--gold);
-  padding: 10px 18px; border-radius: 999px; font-size: 0.86rem; font-weight: 650;
+  padding: 10px 18px; border-radius: 999px; font-size: 0.84rem; font-weight: 650;
   box-shadow: 0 12px 30px rgba(17, 24, 39, 0.25);
-  display: none; z-index: 99;
+  display: none; z-index: 150;
 }}
-.toast.show {{ display: block; animation: toastIn 0.22s ease both; }}
-@keyframes dashFlow {{ to {{ stroke-dashoffset: -24; }} }}
-@keyframes floatOrb {{ 0%, 100% {{ transform: translate3d(0,0,0) scale(1); }} 50% {{ transform: translate3d(18px,-16px,0) scale(1.06); }} }}
-@keyframes pulseRing {{ 0%, 100% {{ stroke-opacity: 1; }} 50% {{ stroke-opacity: 0.45; }} }}
-.orb {{ position: fixed; border-radius: 50%; filter: blur(60px); pointer-events: none; z-index: -1; opacity: 0.45; animation: floatOrb 11s ease-in-out infinite; }}
+.toast.show {{ display: block; animation: toastIn 0.2s ease both; }}
+.orb {{ position: fixed; border-radius: 50%; filter: blur(60px); pointer-events: none; z-index: -1; opacity: 0.4; animation: floatOrb 11s ease-in-out infinite; }}
 .orb.gold {{ width: 320px; height: 320px; top: -80px; left: -60px; background: radial-gradient(circle, rgba(212,175,55,0.45), transparent 70%); }}
-.orb.silver {{ width: 340px; height: 340px; bottom: -90px; right: -70px; background: radial-gradient(circle, rgba(160,174,198,0.45), transparent 70%); animation-delay: -4s; }}
+.orb.silver {{ width: 340px; height: 340px; bottom: -90px; right: -70px; background: radial-gradient(circle, rgba(160,174,198,0.4), transparent 70%); animation-delay: -4s; }}
 .orb.rgb {{ width: 260px; height: 260px; top: 38%; right: 6%; background: radial-gradient(circle, rgba(0,180,255,0.22), rgba(255,59,130,0.16), transparent 72%); animation-delay: -7s; }}
-.card-actions {{ display: inline-flex; gap: 6px; }}
-.card h3, .card p {{ overflow-wrap: anywhere; }}
-.inspect-btn {{ border-color: rgba(212,175,55,0.6); color: var(--gold-deep); }}
-.btn:focus-visible, .pill-tab:focus-visible, .mini-btn:focus-visible {{ outline: 2.5px solid var(--gold); outline-offset: 2px; }}
-.kpi .num, code, pre {{ font-variant-numeric: tabular-nums; }}
-code, pre, .edge-lbl, .node-lbl, .div-lbl {{ font-family: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Monaco, Consolas, monospace; }}
 .trace-wrap {{ overflow-x: auto; padding-bottom: 4px; margin-top: 8px; }}
 .trace-svg {{ display: block; overflow: visible; }}
 .flow-line {{ stroke: var(--gold); stroke-width: 2.2; stroke-dasharray: 6 6; animation: dashFlow 1.2s linear infinite; }}
-.edge-lbl {{ fill: var(--gold-deep); font-size: 11px; font-weight: 700; }}
-.node-box {{ fill: #f4f6fb; stroke: #c5cedf; stroke-width: 1.5; transition: transform 0.2s ease, stroke 0.2s ease; }}
-.node-box.init {{ fill: #fff9e6; stroke: var(--gold); stroke-width: 2; }}
-.node-box.diverge {{ fill: #fff1f4; stroke: #f43f5e; stroke-width: 2.2; animation: pulseRing 1.8s ease-in-out infinite; }}
-.node-lbl {{ fill: #111827; font-size: 12px; font-weight: 700; }}
-.div-lbl {{ fill: #be123c; font-size: 10.5px; font-weight: 700; }}
-.modal-backdrop {{ position: fixed; inset: 0; background: rgba(17,24,39,0.45); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 120; }}
-.modal-backdrop.open {{ display: flex; animation: fadeSlideUp 0.2s ease both; }}
-.modal {{ width: 100%; max-width: 720px; max-height: 82vh; overflow: auto; background: linear-gradient(155deg, #ffffff 0%, #f5f7fc 100%); border: 1.5px solid var(--gold); border-radius: 18px; padding: 22px; box-shadow: 0 24px 60px rgba(17,24,39,0.25); }}
-.modal-head {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--silver-200); padding-bottom: 12px; margin-bottom: 12px; }}
-.modal-head h3 {{ margin: 0; font-size: 1.12rem; }}
+.edge-lbl {{ fill: var(--gold-deep); font-size: 11px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; }}
+.trace-node {{ cursor: pointer; transition: opacity 0.16s ease; }}
+.trace-node.dimmed {{ opacity: 0.35; }}
+.trace-node.focused .node-box {{ stroke: #00b4ff; stroke-width: 3; }}
+.node-box {{ fill: var(--silver-100); stroke: var(--silver-400); stroke-width: 1.5; }}
+.node-box.init {{ fill: var(--gold-soft); stroke: var(--gold); stroke-width: 2; }}
+.node-box.diverge {{ fill: rgba(244,63,94,0.14); stroke: #f43f5e; stroke-width: 2.2; animation: pulseRing 1.8s ease-in-out infinite; }}
+.node-lbl {{ fill: var(--ink); font-size: 12px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; }}
+.div-lbl {{ fill: #f43f5e; font-size: 10.5px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; }}
+.trace-detail {{
+  margin-top: 4px; padding: 5px 8px; border-radius: 7px;
+  background: var(--silver-100); font-family: ui-monospace, Menlo, monospace; font-size: 0.74rem;
+}}
+.modal-backdrop {{
+  position: fixed; inset: 0; background: rgba(7,11,20,0.55); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 20px; z-index: 120;
+}}
+.modal-backdrop.open {{ display: flex; animation: fadeSlideUp 0.18s ease both; }}
+.modal {{
+  width: 100%; max-width: 720px; max-height: 82vh; overflow: auto;
+  background: var(--surface); border: 1.5px solid var(--gold);
+  border-radius: 18px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+}}
+.modal-head {{
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  border-bottom: 1px solid var(--silver-200); padding-bottom: 10px; margin-bottom: 10px;
+}}
+.modal-head h3 {{ margin: 0; font-size: 1.08rem; }}
+.cmdk-input {{
+  width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--silver-200);
+  background: var(--surface-alt); color: var(--ink); font-size: 0.92rem; margin-bottom: 10px; outline: none;
+}}
+.cmdk-input:focus {{ border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,55,0.2); }}
+.cmdk-list {{ display: flex; flex-direction: column; gap: 6px; }}
+.cmdk-item {{
+  appearance: none; width: 100%; text-align: left;
+  border: 1px solid var(--silver-200); background: var(--surface-alt); color: var(--ink);
+  padding: 9px 12px; border-radius: 10px; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 600;
+}}
+.cmdk-item:hover {{ border-color: var(--gold); background: var(--gold-soft); }}
+.btn:focus-visible, .pill-tab:focus-visible, .mini-btn:focus-visible, .tree-item:focus-visible {{ outline: 2.5px solid var(--gold); outline-offset: 2px; }}
+@media (max-width: 900px) {{
+  .workspace {{ grid-template-columns: minmax(0, 1fr); }}
+  .file-tree {{ position: static; max-height: 280px; }}
+}}
+@media (prefers-reduced-motion: reduce) {{
+  *, *::before, *::after {{ animation: none !important; transition: none !important; }}
+}}
 @media print {{
-  .orb, .toolbar, .filter-bar, .card-actions, .toast, .modal-backdrop {{ display: none !important; }}
-  body {{ background: #ffffff !important; }}
-  .hero, .kpi, .card, .test-box {{ box-shadow: none !important; break-inside: avoid; }}
+  .orb, .toolbar, .filter-bar, .triage-tabs, .card-actions, .toast, .modal-backdrop, .file-tree {{ display: none !important; }}
+  .workspace {{ grid-template-columns: minmax(0, 1fr); }}
+  body {{ background: #ffffff !important; color: #111827 !important; }}
+  .hero, .kpi, .card, .test-box, .chart-card {{ box-shadow: none !important; break-inside: avoid; }}
 }}
 </style>
 </head>
@@ -758,6 +969,7 @@ code, pre, .edge-lbl, .node-lbl, .div-lbl {{ font-family: "SF Mono", ui-monospac
           <span>Files: <strong>{report.get("files_indexed", 0)}</strong></span>
           <span>Elapsed: <strong>{elapsed} ms</strong></span>
           <span>Cache Hit Rate: <strong>{hit_rate}</strong></span>
+          <span>Shortcuts: <kbd class="kbd">&#8984;K</kbd> <kbd class="kbd">/</kbd> <kbd class="kbd">T</kbd></span>
         </div>
       </div>
       <div class="seal">
@@ -766,13 +978,19 @@ code, pre, .edge-lbl, .node-lbl, .div-lbl {{ font-family: "SF Mono", ui-monospac
       </div>
     </div>
     <div class="toolbar">
-      <button class="btn gold" type="button" onclick="downloadBlob('audit-json', '{repo}-forkpoint-audit.json', 'application/json')">Download JSON Report</button>
-      <button class="btn rgb" type="button" onclick="downloadBlob('audit-sarif', '{repo}-forkpoint.sarif', 'application/sarif+json')">Download SARIF 2.1.0</button>
-      <button class="btn" type="button" onclick="downloadBlob('audit-intoto', '{repo}-forkpoint.intoto.json', 'application/json')">Download in-toto v1</button>
-      <button class="btn" type="button" data-copy="{esc(full_sha)}" onclick="copyFromAttr(this, 'Audit SHA-256 copied')">Copy Full SHA-256</button>
-      <button class="btn" type="button" onclick="toggleRgbAura()">Toggle RGB Aura</button>
-      <button class="btn" type="button" onclick="toggleAllTests()">Expand / Collapse Tests</button>
-      <button class="btn" type="button" onclick="window.print()">Print / Save PDF</button>
+      <button class="btn gold" type="button" onclick="downloadBlob('audit-json', '{repo}-forkpoint-audit.json', 'application/json')">Download JSON</button>
+      <button class="btn rgb" type="button" onclick="downloadBlob('audit-sarif', '{repo}-forkpoint.sarif', 'application/sarif+json')">SARIF 2.1.0</button>
+      <button class="btn" type="button" onclick="downloadBlob('audit-intoto', '{repo}-forkpoint.intoto.json', 'application/json')">in-toto v1</button>
+      <button class="btn" type="button" onclick="downloadBlob('audit-markdown', '{repo}-forkpoint-pr.md', 'text/markdown')">PR Markdown</button>
+      <button class="btn" type="button" onclick="downloadBlob('audit-mermaid', '{repo}-forkpoint.mmd', 'text/plain')">Mermaid</button>
+      <button class="btn" type="button" onclick="downloadBlob('audit-csv', '{repo}-forkpoint.csv', 'text/csv')">CSV</button>
+      <button class="btn" type="button" data-copy="{esc(full_sha)}" onclick="copyFromAttr(this, 'Audit SHA-256 copied')">Copy SHA-256</button>
+      <button class="btn" type="button" onclick="openCmdk()">Commands (&#8984;K)</button>
+      <button class="btn" type="button" onclick="toggleTheme()" id="theme-btn">Dark Mode (T)</button>
+      <button class="btn" type="button" onclick="toggleSidebar()">File Tree</button>
+      <button class="btn" type="button" onclick="toggleRgbAura()">RGB Aura</button>
+      <button class="btn" type="button" onclick="toggleAllTests()">Tests</button>
+      <button class="btn" type="button" onclick="window.print()">Print / PDF</button>
     </div>
   </header>
 
@@ -784,27 +1002,54 @@ code, pre, .edge-lbl, .node-lbl, .div-lbl {{ font-family: "SF Mono", ui-monospac
     <div class="kpi"><div class="num" data-target="{summary.get("historical_regressions", 0)}">{summary.get("historical_regressions", 0)}</div><div class="lbl">Commit Regressions</div></div>
   </section>
 
-  <section class="filter-bar">
-    <div class="pill-tabs" role="tablist">
-      <button class="pill-tab active" type="button" onclick="setKind('all', this)">All ({total_cards})</button>
-      <button class="pill-tab" type="button" onclick="setKind('stateful', this)">Stateful ({summary.get("stateful_witnesses", 0)})</button>
-      <button class="pill-tab" type="button" onclick="setKind('boundary', this)">Boundary ({summary.get("boundary_witnesses", 0)})</button>
-      <button class="pill-tab" type="button" onclick="setKind('composed', this)">Composed ({summary.get("composed_witnesses", 0)})</button>
-      <button class="pill-tab" type="button" onclick="setKind('invariant', this)">Invariants ({invariant_total})</button>
-      <button class="pill-tab" type="button" onclick="setKind('regression', this)">Regressions ({summary.get("historical_regressions", 0)})</button>
-    </div>
-    <input id="q" class="search" type="search" placeholder="Search file, function, or language..." oninput="filterCards()">
+  <section class="charts-row" id="dist-chart">
+    {lang_chart}
+    {cat_chart}
   </section>
 
-  <section class="grid" id="cards">{"".join(cards_html) or '<div class="card">No supported witnesses found in committed sources.</div>'}</section>
+  <div class="workspace" id="workspace">
+    <aside class="file-tree" id="file-tree" aria-label="File tree filter">
+      <div class="tree-head"><span>Files ({len(file_counts)})</span><button class="mini-btn" type="button" onclick="resetFilters()">Reset</button></div>
+      {file_tree_html}
+    </aside>
 
-  <div class="section-head">
-    <h2>Exported Regression Tests</h2>
-    <span class="muted">{len(tests_html)} test file(s) ready for review</span>
+    <main>
+      <section class="filter-bar">
+        <div class="pill-tabs" role="tablist">
+          <button class="pill-tab active" data-kind-btn="all" type="button" onclick="setKind('all', this)">All ({total_cards})</button>
+          <button class="pill-tab" data-kind-btn="stateful" type="button" onclick="setKind('stateful', this)">Stateful ({kind_counts.get("stateful", 0)})</button>
+          <button class="pill-tab" data-kind-btn="boundary" type="button" onclick="setKind('boundary', this)">Boundary ({kind_counts.get("boundary", 0)})</button>
+          <button class="pill-tab" data-kind-btn="composed" type="button" onclick="setKind('composed', this)">Composed ({kind_counts.get("composed", 0)})</button>
+          <button class="pill-tab" data-kind-btn="invariant" type="button" onclick="setKind('invariant', this)">Invariants ({kind_counts.get("invariant", 0)})</button>
+          <button class="pill-tab" data-kind-btn="regression" type="button" onclick="setKind('regression', this)">Regressions ({kind_counts.get("regression", 0)})</button>
+        </div>
+        <input id="q" class="search" type="search" placeholder="Search file, function, language... (/)" oninput="filterCards()">
+      </section>
+      <section class="filter-bar">
+        <div class="triage-tabs" role="group" aria-label="Finding triage filter">
+          <span class="muted">Triage:</span>
+          <button class="pill-tab active" data-triage-btn="all" type="button" onclick="setTriageFilter('all', this)">All (<span id="tc-all">{total_cards}</span>)</button>
+          <button class="pill-tab" data-triage-btn="open" type="button" onclick="setTriageFilter('open', this)">Open (<span id="tc-open">{total_cards}</span>)</button>
+          <button class="pill-tab" data-triage-btn="reviewed" type="button" onclick="setTriageFilter('reviewed', this)">Reviewed (<span id="tc-reviewed">0</span>)</button>
+          <button class="pill-tab" data-triage-btn="flagged" type="button" onclick="setTriageFilter('flagged', this)">Flagged (<span id="tc-flagged">0</span>)</button>
+          <button class="pill-tab" data-triage-btn="muted" type="button" onclick="setTriageFilter('muted', this)">Muted (<span id="tc-muted">0</span>)</button>
+        </div>
+        <div class="active-filters" id="active-filters">Showing <strong id="visible-count">{total_cards}</strong> of {total_cards}</div>
+      </section>
+
+      <section class="grid" id="cards">{"".join(cards_html) or '<div class="card">No supported witnesses found in committed sources.</div>'}</section>
+
+      <div class="section-head">
+        <h2>Exported Regression Tests</h2>
+        <span class="muted">{len(tests_html)} test file(s) ready for review</span>
+      </div>
+      <section id="tests">{"".join(tests_html) or '<p class="muted">No exportable Python witnesses found.</p>'}</section>
+    </main>
   </div>
-  <section id="tests">{"".join(tests_html) or '<p class="muted">No exportable Python witnesses found.</p>'}</section>
 </div>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
 <div id="inspector" class="modal-backdrop" onclick="if(event.target===this)closeInspector()">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="inspector-title">
     <div class="modal-head">
@@ -814,12 +1059,87 @@ code, pre, .edge-lbl, .node-lbl, .div-lbl {{ font-family: "SF Mono", ui-monospac
     <pre><code id="inspector-body"></code></pre>
   </div>
 </div>
+
+<div id="cmdk" class="modal-backdrop" onclick="if(event.target===this)closeCmdk()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cmdk-title">
+    <div class="modal-head">
+      <h3 id="cmdk-title">Command Palette</h3>
+      <button class="mini-btn" type="button" onclick="closeCmdk()">Esc</button>
+    </div>
+    <input id="cmdk-input" class="cmdk-input" type="search" placeholder="Type a command..." oninput="filterCmdk()">
+    <div class="cmdk-list" id="cmdk-list">
+      <button class="cmdk-item" type="button" onclick="closeCmdk();toggleTheme()"><span>Toggle Dark / Light Theme</span><kbd class="kbd">T</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();toggleSidebar()"><span>Toggle File Tree Sidebar</span><kbd class="kbd">Sidebar</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();resetFilters()"><span>Reset All Filters</span><kbd class="kbd">All</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-markdown', '{repo}-forkpoint-pr.md', 'text/markdown')"><span>Download PR Markdown Summary</span><kbd class="kbd">.md</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-mermaid', '{repo}-forkpoint.mmd', 'text/plain')"><span>Download Mermaid stateDiagram-v2</span><kbd class="kbd">.mmd</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-csv', '{repo}-forkpoint.csv', 'text/csv')"><span>Download Findings CSV</span><kbd class="kbd">.csv</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-sarif', '{repo}-forkpoint.sarif', 'application/sarif+json')"><span>Download SARIF 2.1.0</span><kbd class="kbd">.sarif</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-json', '{repo}-forkpoint-audit.json', 'application/json')"><span>Download JSON Audit Report</span><kbd class="kbd">.json</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();toggleAllTests()"><span>Expand / Collapse Regression Tests</span><kbd class="kbd">Tests</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();toggleRgbAura()"><span>Toggle RGB Aura</span><kbd class="kbd">UI</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();window.print()"><span>Print / Save PDF</span><kbd class="kbd">Print</kbd></button>
+    </div>
+  </div>
+</div>
+
 <script type="application/json" id="audit-json">{report_json_embed}</script>
 <script type="application/json" id="audit-sarif">{sarif_json_embed}</script>
 <script type="application/json" id="audit-intoto">{intoto_json_embed}</script>
+<script type="text/plain" id="audit-markdown">{markdown_embed}</script>
+<script type="text/plain" id="audit-mermaid">{mermaid_embed}</script>
+<script type="text/plain" id="audit-csv">{csv_embed}</script>
 <script>
+const TRIAGE_STORAGE = '{storage_key}';
+const THEME_STORAGE = 'forkpoint_theme';
 let activeKind = 'all';
+let activeFile = '';
+let activeLang = '';
+let activeTriage = 'all';
 let toastTimer = null;
+
+function safeGetStorage(k) {{ try {{ return localStorage.getItem(k); }} catch (e) {{ return null; }} }}
+function safeSetStorage(k, v) {{ try {{ localStorage.setItem(k, v); }} catch (e) {{}} }}
+
+function loadTriage() {{
+  try {{ return JSON.parse(safeGetStorage(TRIAGE_STORAGE) || '{{}}'); }} catch (e) {{ return {{}}; }}
+}}
+function saveTriage(map) {{ safeSetStorage(TRIAGE_STORAGE, JSON.stringify(map)); }}
+function applySavedTriage() {{
+  const map = loadTriage();
+  for (const card of document.querySelectorAll('#cards .card[data-id]')) {{
+    const state = map[card.dataset.id] || 'open';
+    card.dataset.triage = state;
+    const sel = card.querySelector('.triage-select');
+    if (sel) sel.value = state;
+  }}
+  updateTriageCounts();
+}}
+function setCardTriage(sel) {{
+  const card = sel.closest('.card');
+  if (!card) return;
+  const state = sel.value || 'open';
+  card.dataset.triage = state;
+  const map = loadTriage();
+  if (state === 'open') delete map[card.dataset.id]; else map[card.dataset.id] = state;
+  saveTriage(map);
+  updateTriageCounts();
+  filterCards();
+  showToast('Marked as ' + state);
+}}
+function updateTriageCounts() {{
+  const counts = {{ all: 0, open: 0, reviewed: 0, flagged: 0, muted: 0 }};
+  for (const card of document.querySelectorAll('#cards .card[data-id]')) {{
+    counts.all += 1;
+    const s = card.dataset.triage || 'open';
+    counts[s] = (counts[s] || 0) + 1;
+  }}
+  for (const k of Object.keys(counts)) {{
+    const el = document.getElementById('tc-' + k);
+    if (el) el.textContent = counts[k];
+  }}
+}}
+
 function openInspector(btn) {{
   const raw = btn.getAttribute('data-copy') || '{{}}';
   const title = btn.getAttribute('data-title') || 'Witness Inspector';
@@ -831,10 +1151,68 @@ function openInspector(btn) {{
   }}
   document.getElementById('inspector').classList.add('open');
 }}
-function closeInspector() {{
-  document.getElementById('inspector').classList.remove('open');
+function closeInspector() {{ document.getElementById('inspector').classList.remove('open'); }}
+
+function openCmdk() {{
+  document.getElementById('cmdk').classList.add('open');
+  const inp = document.getElementById('cmdk-input');
+  inp.value = '';
+  filterCmdk();
+  setTimeout(() => inp.focus(), 20);
 }}
-document.addEventListener('keydown', (e) => {{ if (e.key === 'Escape') closeInspector(); }});
+function closeCmdk() {{ document.getElementById('cmdk').classList.remove('open'); }}
+function filterCmdk() {{
+  const q = document.getElementById('cmdk-input').value.trim().toLowerCase();
+  for (const item of document.querySelectorAll('#cmdk-list .cmdk-item')) {{
+    item.style.display = !q || item.textContent.toLowerCase().includes(q) ? '' : 'none';
+  }}
+}}
+
+function toggleTheme() {{
+  const htmlEl = document.documentElement;
+  const next = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  htmlEl.setAttribute('data-theme', next);
+  safeSetStorage(THEME_STORAGE, next);
+  const btn = document.getElementById('theme-btn');
+  if (btn) btn.textContent = next === 'dark' ? 'Light Mode (T)' : 'Dark Mode (T)';
+  showToast('Theme: ' + next);
+}}
+function toggleSidebar() {{
+  document.getElementById('workspace').classList.toggle('sidebar-collapsed');
+}}
+function focusTraceNode(node) {{
+  const block = node.closest('.trace-block');
+  if (!block) return;
+  const wasFocused = node.classList.contains('focused');
+  for (const n of block.querySelectorAll('.trace-node')) {{
+    n.classList.remove('focused', 'dimmed');
+  }}
+  const cap = block.querySelector('.trace-detail');
+  if (wasFocused) {{
+    if (cap) cap.textContent = 'Click any state node to inspect transition step';
+    return;
+  }}
+  for (const n of block.querySelectorAll('.trace-node')) {{
+    n.classList.add(n === node ? 'focused' : 'dimmed');
+  }}
+  if (cap) cap.textContent = node.dataset.detail || 'Selected state';
+}}
+
+document.addEventListener('keydown', (e) => {{
+  const tag = (e.target && e.target.tagName || '').toLowerCase();
+  const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {{
+    e.preventDefault();
+    const open = document.getElementById('cmdk').classList.contains('open');
+    if (open) closeCmdk(); else openCmdk();
+    return;
+  }}
+  if (e.key === 'Escape') {{ closeInspector(); closeCmdk(); return; }}
+  if (inInput) return;
+  if (e.key === '/') {{ e.preventDefault(); document.getElementById('q').focus(); }}
+  if (e.key.toLowerCase() === 't') {{ toggleTheme(); }}
+}});
+
 function showToast(msg) {{
   const el = document.getElementById('toast');
   el.textContent = msg;
@@ -844,16 +1222,70 @@ function showToast(msg) {{
 }}
 function setKind(kind, btn) {{
   activeKind = kind;
-  for (const b of document.querySelectorAll('.pill-tab')) b.classList.remove('active');
+  for (const b of document.querySelectorAll('[data-kind-btn]')) b.classList.remove('active');
+  if (btn) btn.classList.add('active');
+  else {{
+    const target = document.querySelector('[data-kind-btn="' + kind + '"]');
+    if (target) target.classList.add('active');
+  }}
+  filterCards();
+}}
+function setFile(path, btn) {{
+  activeFile = path || '';
+  for (const b of document.querySelectorAll('#file-tree .tree-item')) b.classList.remove('active');
   if (btn) btn.classList.add('active');
   filterCards();
 }}
+function setTriageFilter(state, btn) {{
+  activeTriage = state || 'all';
+  for (const b of document.querySelectorAll('[data-triage-btn]')) b.classList.remove('active');
+  if (btn) btn.classList.add('active');
+  filterCards();
+}}
+function applyChartFilter(el) {{
+  const ft = el.dataset.filterType;
+  const fv = el.dataset.filterVal || '';
+  if (ft === 'lang') {{
+    activeLang = activeLang === fv ? '' : fv;
+    showToast(activeLang ? 'Language filter: ' + activeLang : 'Language filter cleared');
+  }} else if (ft === 'kind') {{
+    setKind(activeKind === fv ? 'all' : fv);
+    return;
+  }}
+  filterCards();
+}}
+function resetFilters() {{
+  activeKind = 'all'; activeFile = ''; activeLang = ''; activeTriage = 'all';
+  document.getElementById('q').value = '';
+  for (const b of document.querySelectorAll('[data-kind-btn]')) b.classList.toggle('active', b.dataset.kindBtn === 'all');
+  for (const b of document.querySelectorAll('[data-triage-btn]')) b.classList.toggle('active', b.dataset.triageBtn === 'all');
+  for (const b of document.querySelectorAll('#file-tree .tree-item')) b.classList.toggle('active', !b.dataset.file);
+  filterCards();
+  showToast('Filters reset');
+}}
 function filterCards() {{
   const q = document.getElementById('q').value.trim().toLowerCase();
+  let visible = 0;
   for (const el of document.querySelectorAll('#cards .card')) {{
     const matchKind = activeKind === 'all' || el.dataset.kind === activeKind;
+    const matchFile = !activeFile || el.dataset.path === activeFile;
+    const matchLang = !activeLang || el.dataset.lang === activeLang;
+    const matchTriage = activeTriage === 'all' || (el.dataset.triage || 'open') === activeTriage;
     const matchText = !q || (el.dataset.text || '').includes(q);
-    el.style.display = (matchKind && matchText) ? '' : 'none';
+    const show = matchKind && matchFile && matchLang && matchTriage && matchText;
+    el.style.display = show ? '' : 'none';
+    if (show) visible += 1;
+  }}
+  const vc = document.getElementById('visible-count');
+  if (vc) vc.textContent = visible;
+  const af = document.getElementById('active-filters');
+  if (af) {{
+    const parts = [];
+    if (activeFile) parts.push('file: ' + activeFile);
+    if (activeLang) parts.push('lang: ' + activeLang);
+    if (activeTriage !== 'all') parts.push('triage: ' + activeTriage);
+    af.innerHTML = 'Showing <strong id="visible-count">' + visible + '</strong> of {total_cards}'
+      + (parts.length ? ' &middot; ' + parts.join(' &middot; ') : '');
   }}
 }}
 function copyFromAttr(btn, label) {{
@@ -875,25 +1307,24 @@ function downloadBlob(scriptId, filename, mime) {{
 }}
 function toggleRgbAura() {{
   document.body.classList.toggle('rgb-aura');
-  showToast(document.body.classList.contains('rgb-aura') ? 'RGB Aura enabled' : 'Classic White/Gold/Silver mode');
+  showToast(document.body.classList.contains('rgb-aura') ? 'RGB Aura enabled' : 'Classic mode');
 }}
 function toggleAllTests() {{
   const boxes = Array.from(document.querySelectorAll('#tests details'));
   const openAny = boxes.some(b => !b.open);
   for (const b of boxes) b.open = openAny;
 }}
-for (const num of document.querySelectorAll('.kpi .num')) {{
-  const target = parseInt(num.dataset.target || '0', 10);
-  if (target > 0) {{
-    let cur = 0;
-    const step = Math.max(1, Math.ceil(target / 18));
-    const timer = setInterval(() => {{
-      cur = Math.min(target, cur + step);
-      num.textContent = cur;
-      if (cur >= target) clearInterval(timer);
-    }}, 24);
+
+(function init() {{
+  const savedTheme = safeGetStorage(THEME_STORAGE);
+  if (savedTheme === 'dark') {{
+    document.documentElement.setAttribute('data-theme', 'dark');
+    const btn = document.getElementById('theme-btn');
+    if (btn) btn.textContent = 'Light Mode (T)';
   }}
-}}
+  applySavedTriage();
+  filterCards();
+}})();
 </script>
 </body>
 </html>
@@ -904,7 +1335,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repository", type=Path)
     parser.add_argument("--authorized-root", type=Path, required=True)
-    parser.add_argument("--format", choices=("json", "html", "sarif", "intoto"), default="json")
+    parser.add_argument(
+        "--format",
+        choices=("json", "html", "sarif", "intoto", "markdown", "mermaid", "badge", "card", "csv"),
+        default="json",
+    )
     parser.add_argument("--out", type=Path, help="optional output path")
     parser.add_argument(
         "--contracts",
@@ -934,6 +1369,16 @@ def main():
             key = os.environ.get(args.sign_key_env, "").encode("utf-8")
             stmt = sign_intoto_dsse(stmt, key)
         output = json.dumps(stmt, indent=2, ensure_ascii=False, allow_nan=False)
+    elif args.format == "markdown":
+        output = render_pr_markdown(report)
+    elif args.format == "mermaid":
+        output = render_mermaid_diagrams(report)
+    elif args.format == "badge":
+        output = render_status_badge_svg(report)
+    elif args.format == "card":
+        output = render_share_card_svg(report)
+    elif args.format == "csv":
+        output = render_findings_csv(report)
     else:
         output = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False)
     gate = evaluate_policy_gate(report, [p for p in args.fail_on.split(",") if p.strip()]) if args.fail_on else {"passed": True, "triggered": {}}

@@ -357,7 +357,10 @@ def render_share_card_svg(report: dict) -> str:
 
 
 def main():
+    from . import __version__
+
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"forkpoint {__version__}")
     parser.add_argument("audit_json", type=Path, help="Path to a Forkpoint audit JSON report")
     parser.add_argument("--format", choices=("markdown", "mermaid", "badge", "card", "csv"), default="markdown")
     parser.add_argument("--out", type=Path, help="optional output file path")

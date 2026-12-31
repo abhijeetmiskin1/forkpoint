@@ -190,7 +190,7 @@ class TestQAHardening(unittest.TestCase):
         self.assertEqual(data["project"]["name"], "forkpoint")
         self.assertEqual(data["project"]["version"], __version__)
         self.assertEqual(data["project"]["dependencies"], [])
-        for mod in ("forkpoint.audit", "forkpoint.baseline"):
+        for mod in ("forkpoint.audit", "forkpoint.baseline", "forkpoint.present", "forkpoint.demo", "forkpoint.mcp_server"):
             proc = subprocess.run([sys.executable, "-m", mod, "--version"], capture_output=True, text=True, check=False)
             self.assertEqual(proc.returncode, 0, proc.stderr)
             self.assertIn(f"forkpoint {__version__}", proc.stdout + proc.stderr)

@@ -1,0 +1,61 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "forkpoint-polyglot-showcase",
+      "digest": {
+        "sha256": "ea6dfcbd300e444194d4aba7deeb38397387959bedd4dece9825782ec7d0a157",
+        "gitCommit": "08b26e6a0b432c9635a35e224e3147313fba577d"
+      }
+    }
+  ],
+  "predicateType": "urn:forkpoint:attestation:behavioral-audit:v1",
+  "predicate": {
+    "verifier": {
+      "name": "Forkpoint",
+      "version": "2.4.0",
+      "execution_mode": "zero_execution_static"
+    },
+    "integrity_verified": true,
+    "languages": [
+      "Python",
+      "C",
+      "Go",
+      "TypeScript",
+      "Rust"
+    ],
+    "files_indexed": 6,
+    "summary": {
+      "boundary_witnesses": 5,
+      "stateful_witnesses": 1,
+      "composed_witnesses": 1,
+      "idempotence_counterexamples": 1,
+      "idempotence_clean": 0,
+      "commutativity_counterexamples": 1,
+      "dead_state_functions": 1,
+      "historical_regressions": 1,
+      "contract_violations": 0,
+      "exportable_test_files": 6
+    },
+    "scorecard": {
+      "total_witnesses": 7,
+      "total_invariant_violations": 3,
+      "languages_verified": [
+        "C",
+        "Go",
+        "Python",
+        "Rust",
+        "TypeScript"
+      ],
+      "zero_execution_guarantee": true,
+      "health_score": 59,
+      "health_grade": "C",
+      "health_deductions": {
+        "historical_regressions": 15,
+        "dead_state_functions": 10,
+        "commutativity_counterexamples": 8,
+        "idempotence_counterexamples": 8
+      }
+    }
+  }
+}

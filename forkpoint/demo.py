@@ -138,7 +138,10 @@ def run_polyglot_demo(
 
 
 def main():
+    from . import __version__
+
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"forkpoint {__version__}")
     parser.add_argument("--out", type=Path, default=Path("/tmp/forkpoint-showcase.html"))
     parser.add_argument("--sarif", type=Path, help="optional SARIF 2.1.0 output path")
     parser.add_argument("--intoto", type=Path, help="optional in-toto v1 output path")

@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Forkpoint",
+          "version": "2.4.0",
+          "rules": [
+            {
+              "id": "FP001",
+              "name": "CommitBehavioralRegression",
+              "shortDescription": {
+                "text": "Behavioral change between committed main~1 and main"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "FP002",
+              "name": "IdempotenceCounterexample",
+              "shortDescription": {
+                "text": "Repeated event alters transition state within bounded prefix"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "FP003",
+              "name": "CrossFunctionComposedWitness",
+              "shortDescription": {
+                "text": "Cross-function guard boundary witness"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              }
+            },
+            {
+              "id": "FP004",
+              "name": "StatefulDistinguishingWitness",
+              "shortDescription": {
+                "text": "Shortest distinguishing sequence for stateful transition"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              }
+            },
+            {
+              "id": "FP005",
+              "name": "BoundaryGuardWitness",
+              "shortDescription": {
+                "text": "Strict vs. inclusive numeric boundary witness"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              }
+            },
+            {
+              "id": "FP006",
+              "name": "CommutativityViolation",
+              "shortDescription": {
+                "text": "Swapping two events alters the final transition state"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "FP007",
+              "name": "DeadStateDetected",
+              "shortDescription": {
+                "text": "Declared literal return state is unreachable within bounded BFS"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "FP008",
+              "name": "BehavioralContractViolation",
+              "shortDescription": {
+                "text": "Committed code violated a declarative safety, liveness, monotonicity, or boundary contract"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "FP001",
+          "level": "warning",
+          "message": {
+            "text": "Function `transition` changed behavior on ['close', 'tick']: ['closed', 'processing'] -> ['closed', 'active']."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "router.py"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "bc173167fca6aa1bcbdb111cd5993e8a"
+          }
+        },
+        {
+          "ruleId": "FP002",
+          "level": "warning",
+          "message": {
+            "text": "Function `transition` is not idempotent on ['close', 'tick', 'tick'] -> ['closed', 'active', 'closed']."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "router.py"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "90367350128ee8e51239f8971b0c4eca"
+          }
+        },
+        {
+          "ruleId": "FP003",
+          "level": "note",
+          "message": {
+            "text": "Composed witness `admit(4)` returns 'allow' (rival: 'deny')."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "admit.py"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "b367192d6e28cb46368ab492c22e1c1c"
+          }
+        },
+        {
+          "ruleId": "FP004",
+          "level": "note",
+          "message": {
+            "text": "Stateful witness `transition` on ['close', 'tick'] distinguishes INITIAL_STATE_GUARDS ('active' vs 'closed')."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "router.py"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "9de63b16f9ba0be345a7adcafe85e764"
+          }
+        },
+        {
+          "ruleId": "FP005",
+          "level": "note",
+          "message": {
+            "text": "Python guard `n <= 5`: expected True vs rival False."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "admit.py"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "fa338d42b4d51245ef00d6ba2b50b506"
+          }
+        },
+        {
+          "ruleId": "FP005",
+          "level": "note",
+          "message": {
+            "text": "C guard `n >= 0`: expected 1 vs rival 0."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clamp.c"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "b091f1a6491f297d771275a0c758376f"
+          }
+        },
+        {
+          "ruleId": "FP005",
+          "level": "note",
+          "message": {
+            "text": "Go guard `count <= 25`: expected True vs rival False."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "limits.go"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "167167336abd30aa381f351cf2950cb3"
+          }
+        },
+        {
+          "ruleId": "FP005",
+          "level": "note",
+          "message": {
+            "text": "TypeScript guard `count <= 10`: expected True vs rival False."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "quota.ts"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "f77520ec1ef07f488e3d12637c6b402b"
+          }
+        },
+        {
+          "ruleId": "FP005",
+          "level": "note",
+          "message": {
+            "text": "Rust guard `score >= 90`: expected 2 vs rival 1."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tier.rs"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "7c343f941a7019e4b3aa2c11aabbf752"
+          }
+        },
+        {
+          "ruleId": "FP006",
+          "level": "warning",
+          "message": {
+            "text": "Function `transition` is order-dependent: ['close', 'tick'] -> 'active' vs ['tick', 'close'] -> 'closed'."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "router.py"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "994669ee96aa6a78a7bf87c39a7648de"
+          }
+        },
+        {
+          "ruleId": "FP007",
+          "level": "warning",
+          "message": {
+            "text": "Function `transition` has unreachable declared states: ['deleted']."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "router.py"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "a384df6590f2f86a3e3c0bb2656669e4"
+          }
+        }
+      ]
+    }
+  ]
+}

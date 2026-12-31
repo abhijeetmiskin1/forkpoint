@@ -1,0 +1,49 @@
+name: Forkpoint Behavioral Audit (forkpoint)
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  forkpoint-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run zero-execution Forkpoint audit (HTML, SARIF, PR Markdown, Badge)
+        run: |
+          python3 -m forkpoint.audit . --authorized-root .. --format html --out forkpoint-audit.html
+          python3 -m forkpoint.audit . --authorized-root .. --format sarif --out forkpoint.sarif
+          python3 -m forkpoint.audit . --authorized-root .. --format markdown --out forkpoint-pr.md
+          python3 -m forkpoint.audit . --authorized-root .. --format badge --out forkpoint-badge.svg
+          cat forkpoint-pr.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: forkpoint.sarif
+
+      - name: Upload interactive HTML dashboard artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: forkpoint-audit-dashboard
+          path: |
+            forkpoint-audit.html
+            forkpoint-pr.md
+            forkpoint-badge.svg

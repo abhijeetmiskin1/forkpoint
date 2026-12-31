@@ -58,13 +58,16 @@ def render_pr_markdown(report: dict) -> str:
     summary = report.get("summary", {})
     invariants = _invariant_count(report)
     issues = _issue_total(report)
+    from .baseline import compute_health_score
+    health = compute_health_score(report)
     status_label = "PASS (0 blocking findings)" if issues == 0 else f"REVIEW ({issues} finding(s) flagged)"
     elapsed = report.get("telemetry", {}).get("elapsed_ms", 0)
 
     lines = [
         f"## Forkpoint Behavioral Audit — `{_md_cell(repo)}`",
         "",
-        f"**Status:** {status_label} · **Commit:** `{_md_cell(rev)}` · **Languages:** {_md_cell(langs)} · **Elapsed:** `{elapsed} ms`",
+        f"**Status:** {status_label} · **Health:** `{health['score']}/100 ({health['grade']})` · "
+        f"**Commit:** `{_md_cell(rev)}` · **Languages:** {_md_cell(langs)} · **Elapsed:** `{elapsed} ms`",
         "",
         "| Metric | Count |",
         "| :--- | ---: |",
@@ -279,8 +282,11 @@ def render_share_card_svg(report: dict) -> str:
     langs = list(report.get("languages", [])) or ["Polyglot"]
     invariants = _invariant_count(report)
     issues = _issue_total(report)
+    from .baseline import compute_health_score
+    health = compute_health_score(report)
     accent = "#10b981" if issues == 0 else "#f43f5e"
     status_txt = "VERIFIED · ZERO BLOCKING ISSUES" if issues == 0 else f"REVIEW · {issues} BLOCKING FINDING(S)"
+    health_txt = f"HEALTH {health['score']}/100 ({health['grade']})"
 
     lang_counts = Counter(bw.get("language", "Other") for bw in report.get("boundary_witnesses", []))
     pills = []
@@ -345,7 +351,7 @@ def render_share_card_svg(report: dict) -> str:
         f'<text x="72" y="572" fill="#64748b" font-family="SF Mono,ui-monospace,monospace" font-size="15">'
         f'SHA-256 SEAL: {sha}...</text>'
         f'<text x="1128" y="572" text-anchor="end" fill="#d4af37" font-family="SF Pro Text,Inter,sans-serif" '
-        f'font-size="15" font-weight="700">Forkpoint Behavioral Verification</text>'
+        f'font-size="15" font-weight="700">{esc(health_txt)}  ·  Forkpoint Verification</text>'
         f'</svg>'
     )
 

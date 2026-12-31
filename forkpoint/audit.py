@@ -11,6 +11,7 @@ import sys
 import time
 
 from .attestation import sign_intoto_dsse, to_intoto_statement
+from .baseline import compute_health_score
 from .cache import cache_stats
 from .chronograph import analyze_history
 from .composition import composition_witnesses
@@ -176,6 +177,13 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
         {bw["language"] for bw in boundaries}
         | ({"Python"} if (stateful or composed or idempotence or commutativity or reachability) else set())
     )
+    health = compute_health_score({"summary": {
+        "contract_violations": len(contract_violations),
+        "historical_regressions": len(regressions),
+        "dead_state_functions": dead_state_fns,
+        "commutativity_counterexamples": comm_violations,
+        "idempotence_counterexamples": idem_violations,
+    }})
     payload = {
         "status": "audited",
         "repo": repo_dir.name,
@@ -199,6 +207,9 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
             "total_invariant_violations": idem_violations + comm_violations + dead_state_fns,
             "languages_verified": languages_verified,
             "zero_execution_guarantee": True,
+            "health_score": health["score"],
+            "health_grade": health["grade"],
+            "health_deductions": health["deductions"],
         },
         "boundary_witnesses": boundaries,
         "stateful_witnesses": stateful,
@@ -336,7 +347,7 @@ def render_audit_html(report: dict) -> str:
     idx = 0
 
     def _add_card(kind: str, path: str, language: str, search_text: str, tag_cls: str, tag_label: str,
-                  title_html: str, body_html: str, raw_obj: dict):
+                  title_html: str, body_html: str, raw_obj: dict, score_cat: str = "witness"):
         nonlocal idx
         idx += 1
         norm_path = str(path or "unknown")
@@ -350,7 +361,7 @@ def render_audit_html(report: dict) -> str:
         ).hexdigest()[:14]
         cards_html.append(
             f'<article class="card" style="--i:{idx}" data-id="{finding_key}" '
-            f'data-kind="{kind}" data-path="{esc(norm_path)}" data-lang="{esc(norm_lang)}" '
+            f'data-kind="{kind}" data-score-cat="{score_cat}" data-path="{esc(norm_path)}" data-lang="{esc(norm_lang)}" '
             f'data-triage="open" data-text="{esc((search_text + " " + norm_path + " " + norm_lang).lower())}">'
             f'<div class="card-top">'
             f'<span class="tag {tag_cls}">{tag_label}</span>'
@@ -386,7 +397,7 @@ def render_audit_html(report: dict) -> str:
             f'{esc(reg["function"])} <span class="muted">in {esc(reg["path"])}</span>',
             f'<p class="muted">Commit diff: <code>{esc(reg["previous_revision"][:8])}</code> &rarr; <code>{esc(reg["current_revision"][:8])}</code></p>'
             f'{_trace_html(reg["initial"], reg["events"], reg["current_trace"], reg["previous_trace"], "Prev")}',
-            reg,
+            reg, score_cat="regression",
         )
     for cw in report.get("composed_witnesses", []):
         guard = cw.get("changed_guard") or {}
@@ -406,7 +417,7 @@ def render_audit_html(report: dict) -> str:
                 f"{idem['path']} {idem['function']} idempotence", "warn", "Idempotence Counterexample",
                 f'{esc(idem["function"])} <span class="muted">in {esc(idem["path"])}</span>',
                 f'<p>Events: <code>{esc(repr(idem["events"]))}</code> &rarr; Trace: <code>{esc(repr(idem["trace"]))}</code></p>',
-                idem,
+                idem, score_cat="idempotence",
             )
     for cf in report.get("commutativity_findings", []):
         if cf["status"] == "counterexample":
@@ -416,7 +427,7 @@ def render_audit_html(report: dict) -> str:
                 f'{esc(cf["function"])} <span class="muted">in {esc(cf["path"])}</span>',
                 f'<p><code>{esc(repr(cf["order_ab"]))}</code> &rarr; <code>{esc(repr(cf["trace_ab"][-1]))}</code> '
                 f'vs <code>{esc(repr(cf["order_ba"]))}</code> &rarr; <code>{esc(repr(cf["trace_ba"][-1]))}</code></p>',
-                cf,
+                cf, score_cat="commutativity",
             )
     for rf in report.get("reachability_findings", []):
         if rf["status"] == "dead_states_detected":
@@ -426,7 +437,7 @@ def render_audit_html(report: dict) -> str:
                 f'{esc(rf["function"])} <span class="muted">in {esc(rf["path"])}</span>',
                 f'<p>Unreachable declared states: <code>{esc(repr(rf["unreachable_declared_states"]))}</code> '
                 f'(reachable: <code>{esc(repr(rf["reachable_states"]))}</code>)</p>',
-                rf,
+                rf, score_cat="dead_state",
             )
     for cv in report.get("contract_violations", []):
         _add_card(
@@ -435,7 +446,7 @@ def render_audit_html(report: dict) -> str:
             "Contract Violation",
             f'{esc(str(cv.get("rule_id", "")))} <span class="muted">in {esc(str(cv.get("path", "")))}</span>',
             f'<p>{esc(str(cv.get("reason", "")))}</p>',
-            cv,
+            cv, score_cat="contract",
         )
     for bw in report.get("boundary_witnesses", []):
         _add_card(
@@ -519,6 +530,10 @@ def render_audit_html(report: dict) -> str:
     lang_chart = _bar_chart_svg(lang_counts.most_common(), "lang", "Findings by Language")
     cat_chart = _bar_chart_svg(kind_counts.most_common(), "kind", "Findings by Category")
 
+    health = compute_health_score(report)
+    health_score = int(health["score"])
+    health_grade = esc(str(health["grade"]))
+    health_color = "#10b981" if health_score >= 90 else ("#00b4ff" if health_score >= 75 else ("#f59e0b" if health_score >= 55 else "#f43f5e"))
     total_cards = len(cards_html)
     storage_key = esc(f"forkpoint_triage_{full_sha[:16] or 'local'}")
     return f"""<!doctype html>
@@ -939,6 +954,27 @@ pre code {{ background: transparent; border: 0; padding: 0; }}
 }}
 .cmdk-item:hover {{ border-color: var(--gold); background: var(--gold-soft); }}
 .btn:focus-visible, .pill-tab:focus-visible, .mini-btn:focus-visible, .tree-item:focus-visible {{ outline: 2.5px solid var(--gold); outline-offset: 2px; }}
+.health-badge {{
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 6px;
+  padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+  border: 1.5px solid var(--gold); background: var(--gold-soft); color: var(--ink);
+}}
+.readiness-pill {{
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+  background: var(--silver-100); border: 1px solid var(--silver-200); color: var(--ink);
+}}
+.diff-kpis {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }}
+.diff-kpi {{ padding: 10px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--silver-200); text-align: center; }}
+.diff-kpi .v {{ font-size: 1.35rem; font-weight: 800; }}
+.diff-kpi .k {{ font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--silver-600); }}
+.diff-kpi.new .v {{ color: #f43f5e; }}
+.diff-kpi.resolved .v {{ color: #10b981; }}
+.diff-list {{ max-height: 300px; overflow: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }}
+.diff-row {{ padding: 8px 10px; border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--silver-200); font-size: 0.8rem; }}
+.diff-row.new {{ border-left: 3.5px solid #f43f5e; }}
+.diff-row.resolved {{ border-left: 3.5px solid #10b981; }}
+.diff-file-input {{ width: 100%; padding: 10px; border: 1.5px dashed var(--silver-400); border-radius: 10px; background: var(--surface-alt); color: var(--ink); cursor: pointer; }}
 @media (max-width: 900px) {{
   .workspace {{ grid-template-columns: minmax(0, 1fr); }}
   .file-tree {{ position: static; max-height: 280px; }}
@@ -975,6 +1011,7 @@ pre code {{ background: transparent; border: 0; padding: 0; }}
       <div class="seal">
         <div class="seal-title">Verified Audit SHA-256</div>
         <code>{sha}&hellip;</code>
+        <div><span class="health-badge" id="verified-health" style="border-color:{health_color}">Health: {health_score}/100 ({health_grade})</span></div>
       </div>
     </div>
     <div class="toolbar">
@@ -985,6 +1022,7 @@ pre code {{ background: transparent; border: 0; padding: 0; }}
       <button class="btn" type="button" onclick="downloadBlob('audit-mermaid', '{repo}-forkpoint.mmd', 'text/plain')">Mermaid</button>
       <button class="btn" type="button" onclick="downloadBlob('audit-csv', '{repo}-forkpoint.csv', 'text/csv')">CSV</button>
       <button class="btn" type="button" data-copy="{esc(full_sha)}" onclick="copyFromAttr(this, 'Audit SHA-256 copied')">Copy SHA-256</button>
+      <button class="btn" type="button" onclick="openDiffModal()">Compare Baseline</button>
       <button class="btn" type="button" onclick="openCmdk()">Commands (&#8984;K)</button>
       <button class="btn" type="button" onclick="toggleTheme()" id="theme-btn">Dark Mode (T)</button>
       <button class="btn" type="button" onclick="toggleSidebar()">File Tree</button>
@@ -1033,6 +1071,7 @@ pre code {{ background: transparent; border: 0; padding: 0; }}
           <button class="pill-tab" data-triage-btn="reviewed" type="button" onclick="setTriageFilter('reviewed', this)">Reviewed (<span id="tc-reviewed">0</span>)</button>
           <button class="pill-tab" data-triage-btn="flagged" type="button" onclick="setTriageFilter('flagged', this)">Flagged (<span id="tc-flagged">0</span>)</button>
           <button class="pill-tab" data-triage-btn="muted" type="button" onclick="setTriageFilter('muted', this)">Muted (<span id="tc-muted">0</span>)</button>
+          <span class="readiness-pill" id="live-readiness" title="Live score excluding muted cards; verified Health Score remains immutable">Readiness: {health_score}/100 ({health_grade})</span>
         </div>
         <div class="active-filters" id="active-filters">Showing <strong id="visible-count">{total_cards}</strong> of {total_cards}</div>
       </section>
@@ -1078,8 +1117,20 @@ pre code {{ background: transparent; border: 0; padding: 0; }}
       <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-json', '{repo}-forkpoint-audit.json', 'application/json')"><span>Download JSON Audit Report</span><kbd class="kbd">.json</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();toggleAllTests()"><span>Expand / Collapse Regression Tests</span><kbd class="kbd">Tests</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();toggleRgbAura()"><span>Toggle RGB Aura</span><kbd class="kbd">UI</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();openDiffModal()"><span>Compare Against Baseline audit.json</span><kbd class="kbd">Diff</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();window.print()"><span>Print / Save PDF</span><kbd class="kbd">Print</kbd></button>
     </div>
+  </div>
+</div>
+<div id="diff-modal" class="modal-backdrop" onclick="if(event.target===this)closeDiffModal()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="diff-title">
+    <div class="modal-head">
+      <h3 id="diff-title">Offline Baseline Diff (Compare Runs)</h3>
+      <button class="mini-btn" type="button" onclick="closeDiffModal()">Esc</button>
+    </div>
+    <p class="muted">Select any prior Forkpoint <code>audit.json</code> from your computer to classify <strong>NEW</strong>, <strong>RESOLVED</strong>, and <strong>PERSISTENT</strong> findings locally (zero upload, zero network).</p>
+    <input id="diff-file-input" class="diff-file-input" type="file" accept=".json,application/json" onchange="handleBaselineFile(this)">
+    <div id="diff-results" style="margin-top:12px;"><p class="muted">No baseline loaded yet.</p></div>
   </div>
 </div>
 
@@ -1127,17 +1178,123 @@ function setCardTriage(sel) {{
   filterCards();
   showToast('Marked as ' + state);
 }}
+function gradeForScore(score) {{
+  if (score >= 90) return 'A';
+  if (score >= 75) return 'B';
+  if (score >= 55) return 'C';
+  if (score >= 35) return 'D';
+  return 'F';
+}}
 function updateTriageCounts() {{
   const counts = {{ all: 0, open: 0, reviewed: 0, flagged: 0, muted: 0 }};
+  const activeIssues = {{ contract: 0, regression: 0, dead_state: 0, commutativity: 0, idempotence: 0 }};
   for (const card of document.querySelectorAll('#cards .card[data-id]')) {{
     counts.all += 1;
     const s = card.dataset.triage || 'open';
     counts[s] = (counts[s] || 0) + 1;
+    if (s !== 'muted') {{
+      const sc = card.dataset.scoreCat || 'witness';
+      if (sc in activeIssues) activeIssues[sc] += 1;
+    }}
   }}
   for (const k of Object.keys(counts)) {{
     const el = document.getElementById('tc-' + k);
     if (el) el.textContent = counts[k];
   }}
+  const deduct = Math.min(60, activeIssues.contract * 20)
+    + Math.min(45, activeIssues.regression * 15)
+    + Math.min(30, activeIssues.dead_state * 10)
+    + Math.min(24, activeIssues.commutativity * 8)
+    + Math.min(24, activeIssues.idempotence * 8);
+  const liveScore = Math.max(0, Math.min(100, 100 - deduct));
+  const pill = document.getElementById('live-readiness');
+  if (pill) {{
+    pill.textContent = 'Readiness: ' + liveScore + '/100 (' + gradeForScore(liveScore) + ')'
+      + (counts.muted > 0 ? ' · ' + counts.muted + ' muted' : '');
+  }}
+}}
+function openDiffModal() {{ document.getElementById('diff-modal').classList.add('open'); }}
+function closeDiffModal() {{ document.getElementById('diff-modal').classList.remove('open'); }}
+function escHtml(s) {{
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}}
+function extractFindingMap(rep) {{
+  const out = new Map();
+  const add = (cat, parts, blocking, path, fn, detail) => {{
+    const key = JSON.stringify([cat, parts]);
+    out.set(key, {{ category: cat, blocking, path: path || '', fn: fn || '', detail: detail || '' }});
+  }};
+  for (const cv of (rep.contract_violations || [])) {{
+    add('contract', [cv.rule_id, cv.path, cv.function, cv.kind], true, cv.path, cv.function, (cv.rule_id || '') + ': ' + (cv.reason || ''));
+  }}
+  for (const r of (rep.historical_regressions || [])) {{
+    add('regression', [r.path, r.function, r.events], true, r.path, r.function, 'events=' + JSON.stringify(r.events || []));
+  }}
+  for (const i of (rep.idempotence_findings || [])) {{
+    if (i.status === 'counterexample') add('idempotence', [i.path, i.function, i.events], true, i.path, i.function, 'events=' + JSON.stringify(i.events || []));
+  }}
+  for (const c of (rep.commutativity_findings || [])) {{
+    if (c.status === 'counterexample') add('commutativity', [c.path, c.function, c.order_ab, c.order_ba], true, c.path, c.function, JSON.stringify(c.order_ab) + ' vs ' + JSON.stringify(c.order_ba));
+  }}
+  for (const rf of (rep.reachability_findings || [])) {{
+    if (rf.status === 'dead_states_detected') add('dead_state', [rf.path, rf.function, rf.unreachable_declared_states], true, rf.path, rf.function, 'unreachable=' + JSON.stringify(rf.unreachable_declared_states || []));
+  }}
+  for (const cw of (rep.composed_witnesses || [])) {{
+    add('composed', [cw.path, cw.function, cw.argument], false, cw.path, cw.function, 'arg=' + cw.argument);
+  }}
+  for (const sw of (rep.stateful_witnesses || [])) {{
+    add('stateful', [sw.path, sw.function, sw.hypothesis], false, sw.path, sw.function, sw.hypothesis || '');
+  }}
+  for (const bw of (rep.boundary_witnesses || [])) {{
+    add('boundary', [bw.path, bw.function, bw.parameter, bw.comparison, bw.argument], false, bw.path, bw.function, (bw.parameter || '') + ' ' + (bw.comparison || '') + ' ' + bw.argument);
+  }}
+  return out;
+}}
+function renderDiffSummary(baseRep, currRep) {{
+  const baseMap = extractFindingMap(baseRep);
+  const currMap = extractFindingMap(currRep);
+  const news = [], resolved = [], persistent = [];
+  for (const [k, v] of currMap.entries()) {{
+    if (baseMap.has(k)) persistent.push(v); else news.push(v);
+  }}
+  for (const [k, v] of baseMap.entries()) {{
+    if (!currMap.has(k)) resolved.push(v);
+  }}
+  const newBlock = news.filter(x => x.blocking).length;
+  const rows = [];
+  for (const it of news.slice(0, 25)) {{
+    rows.push('<div class="diff-row new"><strong>NEW</strong> [' + escHtml(it.category) + '] <code>' + escHtml(it.path) + '</code> &middot; <code>' + escHtml(it.fn) + '</code> — ' + escHtml(it.detail) + '</div>');
+  }}
+  for (const it of resolved.slice(0, 25)) {{
+    rows.push('<div class="diff-row resolved"><strong>RESOLVED</strong> [' + escHtml(it.category) + '] <code>' + escHtml(it.path) + '</code> &middot; <code>' + escHtml(it.fn) + '</code> — ' + escHtml(it.detail) + '</div>');
+  }}
+  const baseRev = escHtml(String(baseRep.revision || 'baseline').slice(0, 12));
+  const currRev = escHtml(String(currRep.revision || 'current').slice(0, 12));
+  document.getElementById('diff-results').innerHTML =
+    '<div class="muted">Comparing <code>' + baseRev + '</code> &rarr; <code>' + currRev + '</code></div>' +
+    '<div class="diff-kpis">' +
+    '<div class="diff-kpi new"><div class="v">' + news.length + '</div><div class="k">New</div></div>' +
+    '<div class="diff-kpi new"><div class="v">' + newBlock + '</div><div class="k">New Blocking</div></div>' +
+    '<div class="diff-kpi resolved"><div class="v">' + resolved.length + '</div><div class="k">Resolved</div></div>' +
+    '<div class="diff-kpi"><div class="v">' + persistent.length + '</div><div class="k">Persistent</div></div>' +
+    '</div>' +
+    (rows.length ? '<div class="diff-list">' + rows.join('') + '</div>' : '<p class="muted">Zero added or resolved findings between these runs.</p>');
+}}
+function handleBaselineFile(input) {{
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {{
+    try {{
+      const baseRep = JSON.parse(String(reader.result || '{{}}'));
+      const currRep = JSON.parse(document.getElementById('audit-json').textContent || '{{}}');
+      renderDiffSummary(baseRep, currRep);
+      showToast('Baseline loaded: ' + file.name);
+    }} catch (err) {{
+      document.getElementById('diff-results').innerHTML = '<p style="color:#f43f5e;">Invalid audit JSON: ' + escHtml(err.message) + '</p>';
+    }}
+  }};
+  reader.readAsText(file);
 }}
 
 function openInspector(btn) {{
@@ -1207,7 +1364,7 @@ document.addEventListener('keydown', (e) => {{
     if (open) closeCmdk(); else openCmdk();
     return;
   }}
-  if (e.key === 'Escape') {{ closeInspector(); closeCmdk(); return; }}
+  if (e.key === 'Escape') {{ closeInspector(); closeCmdk(); closeDiffModal(); return; }}
   if (inInput) return;
   if (e.key === '/') {{ e.preventDefault(); document.getElementById('q').focus(); }}
   if (e.key.toLowerCase() === 't') {{ toggleTheme(); }}

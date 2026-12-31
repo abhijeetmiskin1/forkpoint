@@ -1,43 +1,24 @@
-## Forkpoint Behavioral Audit — `forkpoint-polyglot-showcase`
+## Forkpoint Behavioral Audit — `IICPC`
 
-**Status:** REVIEW (4 finding(s) flagged) · **Commit:** `5aac341a67ff` · **Languages:** Python, C, Go, TypeScript, Rust · **Elapsed:** `96.55 ms`
+**Status:** PASS (0 blocking findings) · **Health:** `100/100 (A)` · **Commit:** `4c390438d29e` · **Languages:** Python · **Elapsed:** `196.93 ms`
 
 | Metric | Count |
 | :--- | ---: |
-| Boundary Witnesses | 5 |
-| Stateful Witnesses | 1 |
-| Cross-Function Composed Witnesses | 1 |
-| Invariant Violations (Idempotence / Commutativity / Dead States) | 3 |
-| Commit Regressions | 1 |
+| Boundary Witnesses | 2 |
+| Stateful Witnesses | 0 |
+| Cross-Function Composed Witnesses | 0 |
+| Invariant Violations (Idempotence / Commutativity / Dead States) | 0 |
+| Commit Regressions | 0 |
 | Contract Violations | 0 |
-| Files Indexed | 6 |
+| Files Indexed | 48 |
 
-<details open><summary><strong>Commit Regressions (1)</strong></summary>
-
-| File | Function | Events | Previous Trace | Current Trace |
-| :--- | :--- | :--- | :--- | :--- |
-| `router.py` | `transition` | `['close', 'tick']` | `['closed', 'processing']` | `['closed', 'active']` |
-
-</details>
-
-<details><summary><strong>Stateful Witnesses (1)</strong></summary>
-
-| File | Function | Hypothesis | Events | Reference | Rival |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `router.py` | `transition` | `INITIAL_STATE_GUARDS` | `['close', 'tick']` | `['closed', 'active']` | `['closed', 'closed']` |
-
-</details>
-
-<details><summary><strong>Boundary Witnesses (5)</strong></summary>
+<details><summary><strong>Boundary Witnesses (2)</strong></summary>
 
 | Language | File:Line | Function | Guard | Expected | Rival |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Python | `admit.py:2` | `limit_ok` | `n <= 5` | `True` | `False` |
-| C | `clamp.c:2` | `is_valid` | `n >= 0` | `1` | `0` |
-| Go | `limits.go:3` | `Allow` | `count <= 25` | `True` | `False` |
-| TypeScript | `quota.ts:2` | `checkQuota` | `count <= 10` | `True` | `False` |
-| Rust | `tier.rs:2` | `tier` | `score >= 90` | `2` | `1` |
+| Python | `forkpoint/language_semantics.py:415` | `_go_rust_header` | `ret_idx < 0` | `False` | `True` |
+| Python | `forkpoint/language_semantics.py:431` | `_go_rust_header` | `open_p < 2` | `False` | `True` |
 
 </details>
 
-_Assurance Boundary: Verified statically on committed Git HEAD with zero candidate code execution. Audit SHA-256: `ae2ecdac368d3147...`_
+_Assurance Boundary: Verified statically on committed Git HEAD with zero candidate code execution. Audit SHA-256: `df8a08420867838d...`_

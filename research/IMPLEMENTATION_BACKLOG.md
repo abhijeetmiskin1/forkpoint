@@ -1,5 +1,6 @@
 # Forkpoint Implementation Backlog
 
+## Cycle 1 (`F1–F9` — Committed at `4c39043`)
 - [x] **F1 — PR Comment / GitHub Job Summary Markdown** (`forkpoint/present.py`, `--format markdown`)
   - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
 - [x] **F2 — Mermaid `stateDiagram-v2` Exporter** (`forkpoint/present.py`, `--format mermaid`)
@@ -17,4 +18,14 @@
 - [x] **F8 — Persistent Finding Triage (`Open` / `Reviewed` / `Flagged` / `Muted`)** (`forkpoint/audit.py`)
   - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
 - [x] **F9 — Click-to-Focus SVG State Trace Nodes + In-Dashboard Markdown/Mermaid/CSV Export** (`forkpoint/audit.py`)
+  - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
+
+## Cycle 2 (`F10–F13` — Complete)
+- [x] **F10 — Deterministic 0–100 Health Score (A–F Grades) + Live Triage-Adjusted Readiness Pill** (`forkpoint/baseline.py`, `forkpoint/audit.py`, `forkpoint/present.py`)
+  - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
+- [x] **F11 — Baseline Audit Diffing CLI (`NEW` / `RESOLVED` / `PERSISTENT`, `--fail-on-new` exit 2)** (`forkpoint/baseline.py`)
+  - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
+- [x] **F12 — Zero-Dependency GitHub Actions Workflow Generator (`init-ci`)** (`forkpoint/baseline.py`)
+  - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
+- [x] **F13 — In-Browser Offline Baseline Diff Modal (`FileReader`, zero network, CSP-safe)** (`forkpoint/audit.py`)
   - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified

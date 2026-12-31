@@ -9,7 +9,7 @@
 <p align="center">
   <code>CI: GitHub Actions Behavioral Gate</code> ·
   <code>Runtime: Python 3.11 Stdlib + Git (Zero Deps)</code> ·
-  <code>Tests: 150 / 150 PASS</code> ·
+  <code>Tests: 154 / 154 PASS</code> ·
   <code>QA Score: 95 / 100</code> ·
   <code>Standards: SARIF 2.1.0 | DSSE in-toto v1 | MCP</code>
 </p>

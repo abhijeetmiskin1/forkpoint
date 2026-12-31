@@ -46,7 +46,7 @@ class Witness:
         body = answer.rstrip(".").strip("`").strip()
         if body.startswith("if ") and body.endswith(":"):
             body = body[3:-1]
-        guard = re.fullmatch(r"([\w-]+)\s*(<=|>=|<|>)\s*([\w-]+)", body)
+        guard = re.fullmatch(r"([\w-]+(?:\([\w-]+\))?)\s*(<=|>=|<|>)\s*([\w-]+(?:\([\w-]+\))?)", body)
         if guard:
             left, comparison, right = guard.groups()
             if right == self.parameter:
@@ -69,7 +69,44 @@ def _integer(node):
 _FLIP_COMPARE = {ast.Lt: ast.Gt, ast.LtE: ast.GtE, ast.Gt: ast.Lt, ast.GtE: ast.LtE}
 
 
-def _condition(node):
+def _len_subject(node):
+    if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+            and node.func.id == "len" and len(node.args) == 1 and not node.keywords
+            and isinstance(node.args[0], ast.Name)):
+        return f"len({node.args[0].id})"
+    return None
+
+
+def _shadows_len(tree, function):
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.name == "len":
+            return True
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            if any((alias.asname or alias.name.split(".")[0]) == "len" for alias in node.names):
+                return True
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id == "len":
+                    return True
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.target.id == "len":
+            return True
+    all_args = (function.args.posonlyargs + function.args.args + function.args.kwonlyargs
+                + ([function.args.vararg] if function.args.vararg else [])
+                + ([function.args.kwarg] if function.args.kwarg else []))
+    if any(arg.arg == "len" for arg in all_args):
+        return True
+    for node in ast.walk(function):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.name == "len":
+            return True
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id == "len":
+            return True
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            if any((alias.asname or alias.name.split(".")[0]) == "len" for alias in node.names):
+                return True
+    return False
+
+
+def _condition(node, allow_len=True):
     if not isinstance(node, ast.Compare) or len(node.ops) != 1:
         return None
     comparison = type(node.ops[0])
@@ -83,6 +120,17 @@ def _condition(node):
         boundary = _integer(node.left)
         if boundary is not None and abs(boundary) <= 10**12:
             return node.comparators[0].id, _FLIP_COMPARE[comparison], boundary
+    elif allow_len:
+        left_len = _len_subject(node.left)
+        if left_len is not None:
+            boundary = _integer(node.comparators[0])
+            if boundary is not None and 0 <= boundary <= 10**12:
+                return left_len, comparison, boundary
+        right_len = _len_subject(node.comparators[0])
+        if right_len is not None:
+            boundary = _integer(node.left)
+            if boundary is not None and 0 <= boundary <= 10**12:
+                return right_len, _FLIP_COMPARE[comparison], boundary
     return None
 
 
@@ -101,7 +149,7 @@ def _literal_return(node):
     return (True, value) if value is not None and abs(value) <= 10**12 else (False, None)
 
 
-def _validate(function, source):
+def _validate(function, source, allow_len=True):
     args = function.args
     parameters = args.posonlyargs + args.args
     if (function.decorator_list or len(parameters) != 1 or args.vararg or args.kwarg
@@ -115,9 +163,9 @@ def _validate(function, source):
             false_known, on_false = _literal_return(ast.Return(value=body[0].value.orelse))
             if not true_known or not false_known:
                 return None
-            condition = _condition(body[0].value.test)
+            condition = _condition(body[0].value.test, allow_len=allow_len)
         else:
-            condition = _condition(body[0].value)
+            condition = _condition(body[0].value, allow_len=allow_len)
             on_true, on_false = True, False
     elif body and isinstance(body[0], ast.If):
         branch = body[0]
@@ -128,10 +176,10 @@ def _validate(function, source):
         false_known, on_false = _literal_return(tail[0])
         if not true_known or not false_known:
             return None
-        condition = _condition(branch.test)
+        condition = _condition(branch.test, allow_len=allow_len)
     else:
         return None
-    if (condition is None or condition[0] != parameter
+    if (condition is None or condition[0] not in (parameter, f"len({parameter})")
             or (type(on_true) is type(on_false) and on_true == on_false)):
         return None
 
@@ -172,13 +220,14 @@ def _extract_witnesses(source):
     for functions in definitions.values():
         if len(functions) == 1:
             function = functions[0]
-            witness = _validate(function, source)
+            allow_len = not _shadows_len(tree, function)
+            witness = _validate(function, source, allow_len=allow_len)
             if witness is not None:
                 found.append(witness)
             for node in function.body:
                 if not isinstance(node, ast.If) or (witness and node.lineno == witness.start):
                     continue
-                condition = _condition(node.test)
+                condition = _condition(node.test, allow_len=allow_len)
                 if condition is not None:
                     found.append(_boundary(source, function.name, node.lineno, node.test.end_lineno,
                                            condition, True, False, branch_only=True))

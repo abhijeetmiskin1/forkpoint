@@ -195,6 +195,83 @@ class TestQAHardening(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, proc.stderr)
             self.assertIn(f"forkpoint {__version__}", proc.stdout + proc.stderr)
 
+    def test_python_len_collection_boundary_witness_and_guard_check(self):
+        from forkpoint.repository import Source
+        from forkpoint.witness import witnesses
+
+        src = Source(
+            repo="demo",
+            path="batch.py",
+            text=(
+                "def can_flush(items):\n"
+                "    if len(items) >= 10:\n"
+                "        return True\n"
+                "    return False\n\n"
+                "def process(batch):\n"
+                "    if len(batch) > 0:\n"
+                "        return batch[0]\n"
+                "    return None\n"
+            ),
+        )
+        found = witnesses(src)
+        by_fn = {w.function: w for w in found}
+        self.assertIn("can_flush", by_fn)
+        w = by_fn["can_flush"]
+        self.assertEqual(w.parameter, "len(items)")
+        self.assertEqual(w.argument, 10)
+        self.assertEqual(w.comparison, ">=")
+        self.assertEqual(w.expected, True)
+        self.assertEqual(w.alternative, False)
+        self.assertFalse(w.branch_only)
+        self.assertTrue(w.check_guard("len(items) >= 10"))
+        self.assertTrue(w.check_guard("10 <= len(items)"))
+        self.assertFalse(w.check_guard("len(items) > 10"))
+
+        self.assertIn("process", by_fn)
+        wb = by_fn["process"]
+        self.assertEqual(wb.parameter, "len(batch)")
+        self.assertEqual(wb.argument, 0)
+        self.assertTrue(wb.branch_only)
+
+    def test_python_len_witness_abstains_on_shadowing_or_negative_bound(self):
+        from forkpoint.repository import Source
+        from forkpoint.witness import witnesses
+
+        shadow_mod = Source(
+            repo="demo",
+            path="shadow_mod.py",
+            text=(
+                "def len(x):\n"
+                "    return 0\n\n"
+                "def check(items):\n"
+                "    return len(items) >= 5\n"
+            ),
+        )
+        self.assertEqual(witnesses(shadow_mod), [])
+
+        shadow_local = Source(
+            repo="demo",
+            path="shadow_local.py",
+            text=(
+                "def check(items):\n"
+                "    len = lambda x: 0\n"
+                "    if len(items) >= 5:\n"
+                "        return True\n"
+                "    return False\n"
+            ),
+        )
+        self.assertEqual(witnesses(shadow_local), [])
+
+        neg_bound = Source(
+            repo="demo",
+            path="neg_bound.py",
+            text=(
+                "def check(items):\n"
+                "    return len(items) >= -1\n"
+            ),
+        )
+        self.assertEqual(witnesses(neg_bound), [])
+
 
 if __name__ == "__main__":
     unittest.main()

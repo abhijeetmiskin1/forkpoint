@@ -24,4 +24,6 @@ Measured live on macOS ARM64 (`/opt/homebrew/bin/python3.11`, Python 3.11.18, st
 | `benchmarks.directive06_stress` | 5/5 stress sessions | Exit 0 |
 | `benchmarks.directive05_demo` | Causal replay verified | Exit 0 |
 | `benchmarks.directive06_holdout` | Holdout suite verified | Exit 0 |
-| `scripts/run-full-qa.sh` | 148/148 tests + 9 MCP tools + 9 CLI formats | 13.05 s total |
+| `scripts/run-full-qa.sh` | 150/150 tests + 9 MCP tools + 9 CLI formats | ~13.0 s total |
+| 1,000-file polyglot monorepo stress (`C/Go/Py/Rust/TS`) | 48/48 bounded witnesses, deterministic SHA-256 | 116.7 ms cold / 112.3 ms warm (26.5 MB RSS) |
+

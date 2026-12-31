@@ -1,0 +1,7 @@
+# Forkpoint Technical Research
+
+| Finding | Source | Date Checked | Relevance to Forkpoint | Recommended Action | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| MCP JSON-RPC 2.0 notifications (messages without `id` or `notifications/*`) MUST NOT receive a response; server MUST exit cleanly on stdin EOF. | https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio | 2026-12-31 | `forkpoint/mcp_server.py` emitted `-32601` error responses with `id: null` for `notifications/cancelled`. | Return `None` for any message missing `id` or matching `notifications/*`. | Implemented & Verified (`BUG-002`) |
+| GitHub Code Scanning `upload-sarif@v3` requires `security-events: write`, `if: always()`, `results[].ruleId` matching `rules[].id`, `level` in `{error,warning,note}`, and relative `artifactLocation.uri`. | https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support | 2026-12-31 | `forkpoint/sarif.py` and `forkpoint/baseline.py` (`init-ci`) emit SARIF 2.1.0 and workflow YAML. | Validate SARIF rules, levels, and relative URIs in live QA. | Verified (`0` missing rules, `0` bad levels, `0` absolute URIs) |
+| in-toto v1.0 Attestation Framework + DSSE envelope integrity verification. | https://in-toto.io/docs/specs/ | 2026-12-31 | `forkpoint/attestation.py` emits in-toto v1 statements and optional HMAC-SHA256 DSSE envelopes. | Keep zero-dependency canonical SHA-256 + DSSE signing verified in tests. | Verified (`test_attestation_and_invariants_e2e.py`) |

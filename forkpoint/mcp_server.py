@@ -200,11 +200,13 @@ def _call_tool(name: str, arguments: dict, authorized_root: Path) -> dict:
 
 def handle_message(message: dict, authorized_root: Path) -> dict | None:
     """Process one MCP JSON-RPC 2.0 request and return a response dict (or None for notifications)."""
-    req_id = message.get("id")
+    if not isinstance(message, dict):
+        return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Request"}}
     method = message.get("method")
-    params = message.get("params") or {}
-    if method == "notifications/initialized":
+    if "id" not in message or (isinstance(method, str) and method.startswith("notifications/")):
         return None
+    req_id = message.get("id")
+    params = message.get("params") or {}
     try:
         if method == "ping":
             result = {}

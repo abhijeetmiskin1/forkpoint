@@ -7,6 +7,7 @@ import html
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import time
 
@@ -264,7 +265,9 @@ def render_audit_html(report: dict) -> str:
         + summary.get("commutativity_counterexamples", 0)
         + summary.get("dead_state_functions", 0),
     ))
-    repo = esc(str(report.get("repo", "unknown")))
+    raw_repo = str(report.get("repo", "unknown"))
+    repo = esc(raw_repo)
+    safe_file_prefix = re.sub(r"[^A-Za-z0-9._-]+", "-", raw_repo).strip("-") or "forkpoint"
     rev = esc(str(report.get("revision", ""))[:12])
     full_sha = str(report.get("audit_sha256", ""))
     sha = esc(full_sha[:16])
@@ -277,7 +280,7 @@ def render_audit_html(report: dict) -> str:
         return json.dumps(obj, ensure_ascii=True, allow_nan=False).replace("</", "<\\/")
 
     def _safe_text_embed(text: str) -> str:
-        return text.replace("</script", "<\\/script").replace("</SCRIPT", "<\\/SCRIPT")
+        return re.sub(r"</script", "<\\/script", text, flags=re.IGNORECASE)
 
     report_json_embed = _safe_json_embed(report)
     sarif_json_embed = _safe_json_embed(render_audit_sarif(report))
@@ -1015,12 +1018,12 @@ pre code {{ background: transparent; border: 0; padding: 0; }}
       </div>
     </div>
     <div class="toolbar">
-      <button class="btn gold" type="button" onclick="downloadBlob('audit-json', '{repo}-forkpoint-audit.json', 'application/json')">Download JSON</button>
-      <button class="btn rgb" type="button" onclick="downloadBlob('audit-sarif', '{repo}-forkpoint.sarif', 'application/sarif+json')">SARIF 2.1.0</button>
-      <button class="btn" type="button" onclick="downloadBlob('audit-intoto', '{repo}-forkpoint.intoto.json', 'application/json')">in-toto v1</button>
-      <button class="btn" type="button" onclick="downloadBlob('audit-markdown', '{repo}-forkpoint-pr.md', 'text/markdown')">PR Markdown</button>
-      <button class="btn" type="button" onclick="downloadBlob('audit-mermaid', '{repo}-forkpoint.mmd', 'text/plain')">Mermaid</button>
-      <button class="btn" type="button" onclick="downloadBlob('audit-csv', '{repo}-forkpoint.csv', 'text/csv')">CSV</button>
+      <button class="btn gold" type="button" onclick="downloadBlob('audit-json', '{safe_file_prefix}-forkpoint-audit.json', 'application/json')">Download JSON</button>
+      <button class="btn rgb" type="button" onclick="downloadBlob('audit-sarif', '{safe_file_prefix}-forkpoint.sarif', 'application/sarif+json')">SARIF 2.1.0</button>
+      <button class="btn" type="button" onclick="downloadBlob('audit-intoto', '{safe_file_prefix}-forkpoint.intoto.json', 'application/json')">in-toto v1</button>
+      <button class="btn" type="button" onclick="downloadBlob('audit-markdown', '{safe_file_prefix}-forkpoint-pr.md', 'text/markdown')">PR Markdown</button>
+      <button class="btn" type="button" onclick="downloadBlob('audit-mermaid', '{safe_file_prefix}-forkpoint.mmd', 'text/plain')">Mermaid</button>
+      <button class="btn" type="button" onclick="downloadBlob('audit-csv', '{safe_file_prefix}-forkpoint.csv', 'text/csv')">CSV</button>
       <button class="btn" type="button" data-copy="{esc(full_sha)}" onclick="copyFromAttr(this, 'Audit SHA-256 copied')">Copy SHA-256</button>
       <button class="btn" type="button" onclick="openDiffModal()">Compare Baseline</button>
       <button class="btn" type="button" onclick="openCmdk()">Commands (&#8984;K)</button>
@@ -1110,11 +1113,11 @@ pre code {{ background: transparent; border: 0; padding: 0; }}
       <button class="cmdk-item" type="button" onclick="closeCmdk();toggleTheme()"><span>Toggle Dark / Light Theme</span><kbd class="kbd">T</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();toggleSidebar()"><span>Toggle File Tree Sidebar</span><kbd class="kbd">Sidebar</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();resetFilters()"><span>Reset All Filters</span><kbd class="kbd">All</kbd></button>
-      <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-markdown', '{repo}-forkpoint-pr.md', 'text/markdown')"><span>Download PR Markdown Summary</span><kbd class="kbd">.md</kbd></button>
-      <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-mermaid', '{repo}-forkpoint.mmd', 'text/plain')"><span>Download Mermaid stateDiagram-v2</span><kbd class="kbd">.mmd</kbd></button>
-      <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-csv', '{repo}-forkpoint.csv', 'text/csv')"><span>Download Findings CSV</span><kbd class="kbd">.csv</kbd></button>
-      <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-sarif', '{repo}-forkpoint.sarif', 'application/sarif+json')"><span>Download SARIF 2.1.0</span><kbd class="kbd">.sarif</kbd></button>
-      <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-json', '{repo}-forkpoint-audit.json', 'application/json')"><span>Download JSON Audit Report</span><kbd class="kbd">.json</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-markdown', '{safe_file_prefix}-forkpoint-pr.md', 'text/markdown')"><span>Download PR Markdown Summary</span><kbd class="kbd">.md</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-mermaid', '{safe_file_prefix}-forkpoint.mmd', 'text/plain')"><span>Download Mermaid stateDiagram-v2</span><kbd class="kbd">.mmd</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-csv', '{safe_file_prefix}-forkpoint.csv', 'text/csv')"><span>Download Findings CSV</span><kbd class="kbd">.csv</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-sarif', '{safe_file_prefix}-forkpoint.sarif', 'application/sarif+json')"><span>Download SARIF 2.1.0</span><kbd class="kbd">.sarif</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-json', '{safe_file_prefix}-forkpoint-audit.json', 'application/json')"><span>Download JSON Audit Report</span><kbd class="kbd">.json</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();toggleAllTests()"><span>Expand / Collapse Regression Tests</span><kbd class="kbd">Tests</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();toggleRgbAura()"><span>Toggle RGB Aura</span><kbd class="kbd">UI</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();openDiffModal()"><span>Compare Against Baseline audit.json</span><kbd class="kbd">Diff</kbd></button>

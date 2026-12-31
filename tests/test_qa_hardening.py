@@ -1,0 +1,183 @@
+"""Regression tests for QA-discovered security, protocol, and interactive JS defects (BUG-001 to BUG-003)."""
+
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import unittest
+
+from forkpoint.audit import render_audit_html
+from forkpoint.mcp_server import handle_message
+
+
+class TestQAHardening(unittest.TestCase):
+    def test_bug001_mixed_case_script_breakout_escaped(self):
+        report = {
+            "status": "audited",
+            "repo": "demo",
+            "revision": "abc123456789",
+            "languages": ["Python"],
+            "files_indexed": 1,
+            "audit_sha256": "f" * 64,
+            "telemetry": {"elapsed_ms": 1.0, "analysis_cache": {"hit_rate": 0.0}},
+            "summary": {"contract_violations": 1},
+            "scorecard": {"total_witnesses": 0, "total_invariant_violations": 0},
+            "boundary_witnesses": [],
+            "stateful_witnesses": [],
+            "composed_witnesses": [],
+            "idempotence_findings": [],
+            "commutativity_findings": [],
+            "reachability_findings": [],
+            "historical_regressions": [],
+            "contract_violations": [{
+                "rule_id": "R1",
+                "path": "a.py",
+                "function": "f",
+                "kind": "invariant",
+                "status": "violated",
+                "reason": "breakout </ScRiPt><img src=x onerror=alert(1)>",
+                "evidence": [{"path": "a.py", "start_line": 1, "end_line": 1}],
+            }],
+            "exported_tests": {},
+        }
+        html_doc = render_audit_html(report)
+        self.assertNotIn("</ScRiPt>", html_doc)
+        self.assertIn("<\\/script>", html_doc)
+
+    def test_bug002_mcp_notifications_never_emit_responses(self):
+        root = Path(".").resolve().parent
+        for notif in (
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+            {"jsonrpc": "2.0", "method": "notifications/cancelled", "params": {"requestId": 42}},
+            {"jsonrpc": "2.0", "method": "custom/event", "params": {}},
+        ):
+            self.assertIsNone(handle_message(notif, root))
+        # Non-dict JSON payload returns JSON-RPC Invalid Request (-32600)
+        bad = handle_message(["not", "an", "object"], root)
+        self.assertEqual(bad["error"]["code"], -32600)
+
+    def test_bug003_single_quote_repo_name_does_not_break_download_onclick(self):
+        report = {
+            "status": "audited",
+            "repo": "o'reilly/service\"test",
+            "revision": "abc123456789",
+            "languages": ["Python"],
+            "files_indexed": 1,
+            "audit_sha256": "e" * 64,
+            "telemetry": {"elapsed_ms": 1.0, "analysis_cache": {"hit_rate": 0.0}},
+            "summary": {},
+            "scorecard": {"total_witnesses": 0, "total_invariant_violations": 0},
+            "boundary_witnesses": [],
+            "stateful_witnesses": [],
+            "composed_witnesses": [],
+            "idempotence_findings": [],
+            "commutativity_findings": [],
+            "reachability_findings": [],
+            "historical_regressions": [],
+            "contract_violations": [],
+            "exported_tests": {},
+        }
+        html_doc = render_audit_html(report)
+        self.assertIn("downloadBlob('audit-json', 'o-reilly-service-test-forkpoint-audit.json'", html_doc)
+        self.assertNotIn("o&#x27;reilly-forkpoint", html_doc)
+
+    @unittest.skipUnless(shutil.which("osascript"), "macOS JavaScriptCore required")
+    def test_dashboard_inline_js_executes_diff_and_readiness_logic_live(self):
+        report = {
+            "status": "audited",
+            "repo": "live-js-test",
+            "revision": "curr12345678",
+            "languages": ["Python"],
+            "files_indexed": 2,
+            "audit_sha256": "1" * 64,
+            "telemetry": {"elapsed_ms": 2.0, "analysis_cache": {"hit_rate": 0.5}},
+            "summary": {"contract_violations": 1, "boundary_witnesses": 1},
+            "scorecard": {"total_witnesses": 1, "total_invariant_violations": 0},
+            "boundary_witnesses": [{
+                "path": "calc.py", "language": "Python", "line": 4, "function": "clamp",
+                "parameter": "x", "comparison": ">=", "argument": 10, "expected": True, "alternative": False,
+            }],
+            "stateful_witnesses": [], "composed_witnesses": [], "idempotence_findings": [],
+            "commutativity_findings": [], "reachability_findings": [], "historical_regressions": [],
+            "contract_violations": [{
+                "rule_id": "C1", "path": "auth.py", "function": "verify", "kind": "invariant",
+                "status": "violated", "reason": "bypass",
+                "evidence": [{"path": "auth.py", "start_line": 5, "end_line": 5}],
+            }],
+            "exported_tests": {},
+        }
+        html_doc = render_audit_html(report)
+        scripts = re.findall(r"<script(?![^>]*type=)[^>]*>(.*?)</script>", html_doc, flags=re.S)
+        self.assertTrue(scripts)
+        js_src = scripts[-1]
+
+        # Execute the real dashboard functions in JavaScriptCore with a minimal DOM/localStorage harness
+        harness = f"""
+        var _store = {{}};
+        var localStorage = {{
+          getItem: function(k) {{ return Object.prototype.hasOwnProperty.call(_store, k) ? _store[k] : null; }},
+          setItem: function(k, v) {{ _store[k] = String(v); }}
+        }};
+        var _els = {{}};
+        function mkEl(id) {{
+          return {{
+            id: id, textContent: '', innerHTML: '', value: '', style: {{}}, dataset: {{}},
+            classList: {{
+              _s: new Set(),
+              add: function(c) {{ this._s.add(c); }},
+              remove: function(c) {{ this._s.delete(c); }},
+              toggle: function(c, f) {{ if (f === undefined) {{ if (this._s.has(c)) this._s.delete(c); else this._s.add(c); }} else if (f) this._s.add(c); else this._s.delete(c); }},
+              contains: function(c) {{ return this._s.has(c); }}
+            }},
+            getAttribute: function(a) {{ return this['_attr_' + a] || null; }},
+            setAttribute: function(a, v) {{ this['_attr_' + a] = String(v); }},
+            querySelector: function() {{ return null; }},
+            querySelectorAll: function() {{ return []; }},
+            focus: function() {{}}
+          }};
+        }}
+        ['q','visible-count','active-filters','toast','theme-btn','workspace','cmdk','cmdk-input','inspector','inspector-title','inspector-body','diff-modal','diff-results','live-readiness','tc-all','tc-open','tc-reviewed','tc-flagged','tc-muted'].forEach(function(id){{ _els[id] = mkEl(id); }});
+        var _card1 = mkEl('c1'); _card1.dataset = {{ id: 'k1', kind: 'regression', scoreCat: 'contract', path: 'auth.py', lang: 'Contract', triage: 'open', text: 'auth.py verify' }};
+        var _card2 = mkEl('c2'); _card2.dataset = {{ id: 'k2', kind: 'boundary', scoreCat: 'witness', path: 'calc.py', lang: 'Python', triage: 'open', text: 'calc.py clamp' }};
+        var _cards = [_card1, _card2];
+        var document = {{
+          documentElement: mkEl('html'),
+          body: mkEl('body'),
+          getElementById: function(id) {{ return _els[id] || null; }},
+          querySelector: function() {{ return null; }},
+          querySelectorAll: function(sel) {{
+            if (sel === '#cards .card[data-id]' || sel === '#cards .card') return _cards;
+            return [];
+          }},
+          addEventListener: function() {{}}
+        }};
+        function setTimeout(fn) {{ return 1; }}
+        function clearTimeout() {{}}
+        {js_src}
+        var initReadiness = _els['live-readiness'].textContent;
+        _card1.dataset.triage = 'muted';
+        updateTriageCounts();
+        var mutedReadiness = _els['live-readiness'].textContent;
+        toggleTheme();
+        var theme = document.documentElement.getAttribute('data-theme');
+        var curr = {json.dumps(report)};
+        var base = JSON.parse(JSON.stringify(curr));
+        base.revision = 'base00000000';
+        base.contract_violations = [];
+        renderDiffSummary(base, curr);
+        var diffHtml = _els['diff-results'].innerHTML;
+        JSON.stringify({{ initReadiness: initReadiness, mutedReadiness: mutedReadiness, theme: theme, hasNew: diffHtml.indexOf('<strong>NEW</strong>') !== -1, escaped: escHtml('<img src=x>') }});
+        """
+        proc = subprocess.run(["osascript", "-l", "JavaScript", "-e", harness], capture_output=True, text=True, check=False)
+        self.assertEqual(proc.returncode, 0, f"JSC failed: {proc.stderr}")
+        out = json.loads(proc.stdout.strip())
+        self.assertIn("80/100 (B)", out["initReadiness"])
+        self.assertIn("100/100 (A)", out["mutedReadiness"])
+        self.assertEqual(out["theme"], "dark")
+        self.assertTrue(out["hasNew"])
+        self.assertEqual(out["escaped"], "&lt;img src=x&gt;")
+
+
+if __name__ == "__main__":
+    unittest.main()

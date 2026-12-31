@@ -20,7 +20,7 @@ Measured live on macOS ARM64 (`/opt/homebrew/bin/python3.11`) against `/Users/ab
 | Directive 06 Benchmark (29 cases) | p95 latency per case | **9.58 µs/case** | PASS |
 | Directive 06 Benchmark (29 cases) | Accuracy / Mismatches | **29/29 PASS (0 mismatches)** | PASS |
 | MCP Stdio 9-Tool Sweep | Total wall time (8 tools + integrity) | **603.4 ms** | PASS |
-| Full `unittest` Suite (147 tests) | Total wall time | **12.672 s** | PASS |
+| Full `unittest` Suite (148 tests) | Total wall time | **12.247 s** | PASS |
 
 ## Observations
 - Sub-320 ms cold-start CLI execution across all primary audit and demo workflows, well below interactive developer latency budgets (< 1 s).

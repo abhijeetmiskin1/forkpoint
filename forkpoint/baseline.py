@@ -225,7 +225,10 @@ jobs:
 
 
 def main():
+    from . import __version__
+
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"forkpoint {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_diff = sub.add_parser("diff", help="Diff two Forkpoint audit JSON files")

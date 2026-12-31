@@ -179,5 +179,22 @@ class TestQAHardening(unittest.TestCase):
         self.assertEqual(out["escaped"], "&lt;img src=x&gt;")
 
 
+    def test_pyproject_zero_dependencies_and_cli_version(self):
+        import sys
+        import tomllib
+        from forkpoint import __version__
+
+        pyproject = Path(__file__).resolve().parent.parent / "pyproject.toml"
+        self.assertTrue(pyproject.exists(), "pyproject.toml missing")
+        data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+        self.assertEqual(data["project"]["name"], "forkpoint")
+        self.assertEqual(data["project"]["version"], __version__)
+        self.assertEqual(data["project"]["dependencies"], [])
+        for mod in ("forkpoint.audit", "forkpoint.baseline"):
+            proc = subprocess.run([sys.executable, "-m", mod, "--version"], capture_output=True, text=True, check=False)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn(f"forkpoint {__version__}", proc.stdout + proc.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

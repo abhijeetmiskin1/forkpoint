@@ -8,9 +8,9 @@
 
 <p align="center">
   <code>CI: GitHub Actions Behavioral Gate</code> ·
-  <code>Runtime: Python 3.11 Stdlib + Git</code> ·
-  <code>Tests: 128 / 128 PASS</code> ·
-  <code>Execution: Zero Candidate Code Run</code> ·
+  <code>Runtime: Python 3.11 Stdlib + Git (Zero Deps)</code> ·
+  <code>Tests: 148 / 148 PASS</code> ·
+  <code>QA Score: 95 / 100</code> ·
   <code>Standards: SARIF 2.1.0 | DSSE in-toto v1 | MCP</code>
 </p>
 
@@ -37,8 +37,9 @@ It preserves full `A4` legacy compatibility with the **Asysment AI Interviewer**
 | **Pre-Commit Patch Firewall** | `forkpoint/patch_gate.py` | Detects boundary shifts, stateful divergences, invariant deltas & `verification_evasion` |
 | **Batched Git I/O & LRU Cache** | `forkpoint/repository.py`, `cache.py` | **6.45x faster** cold repo audit (847 ms); **176.3x** warm analysis cache speedup |
 | **Supply-Chain Attestations** | `forkpoint/sarif.py`, `attestation.py` | SARIF 2.1.0 (`FP001`–`FP008`), in-toto Statement v1, DSSE HMAC-SHA256 verification |
-| **9-Tool Stdio MCP Server** | `forkpoint/mcp_server.py` | Ready-to-paste config (`--print-config`) for Claude Desktop, Cursor & Windsurf |
-| **Offline HTML Showcase** | `forkpoint/audit.py`, `demo.py` | Self-contained Pearl White / Gold / Silver / RGB dashboard with animated SVG traces |
+| **9-Tool Stdio MCP Server** | `forkpoint/mcp_server.py` | Strict JSON-RPC 2.0 stdio server (`--print-config`) for Claude Desktop, Cursor & Windsurf |
+| **Baseline Diff & Health Score** | `forkpoint/baseline.py` | Deterministic `0–100` (`A`–`F`) Health Score, `diff --fail-on-new` CI gate & `init-ci` workflow generator |
+| **Offline HTML Showcase** | `forkpoint/audit.py`, `demo.py` | Self-contained Dark/Light dashboard, `⌘K` Command Palette, Evidence Inspector & offline Baseline Diff modal |
 
 ---
 
@@ -60,7 +61,7 @@ It preserves full `A4` legacy compatibility with the **Asysment AI Interviewer**
 Requires **Python 3.11+** and **Git** (zero `pip install` needed):
 
 ```sh
-python3.11 -m unittest discover -s tests -v
+bash scripts/run-full-qa.sh
 ```
 
 ### 1. Generate the Interactive Polyglot Visual Dashboard
@@ -74,6 +75,8 @@ open /tmp/forkpoint-showcase.html
 python3.11 -m forkpoint.audit . --authorized-root .. --format json --out /tmp/forkpoint-audit.json --fail-on regressions,invariants
 python3.11 -m forkpoint.audit . --authorized-root .. --format html --out /tmp/forkpoint-audit.html
 python3.11 -m forkpoint.audit . --authorized-root .. --format intoto --sign-key-env FORKPOINT_SIGNING_KEY --out /tmp/forkpoint.dsse.json
+python3.11 -m forkpoint.baseline diff /tmp/base-audit.json /tmp/forkpoint-audit.json --fail-on-new
+python3.11 -m forkpoint.baseline init-ci --repo-name forkpoint --out .github/workflows/forkpoint-audit.yml
 python3.11 -m forkpoint.attestation /tmp/forkpoint-audit.json
 ```
 
@@ -107,8 +110,10 @@ python3.11 -m forkpoint.mcp_server --authorized-root .. --print-config
 
 ---
 
-## Documentation & Benchmarks
+## Documentation, QA & Benchmarks
 
+- [Final Quality & Audit Report (95/100)](qa/FINAL_QUALITY_REPORT.md) · [Security Report](qa/SECURITY_TEST_REPORT.md) · [Performance Report](qa/PERFORMANCE_REPORT.md)
+- [Technical Research & Standards](research/TECHNICAL_RESEARCH.md) · [Feature Discovery](research/FEATURE_DISCOVERY_REPORT.md)
 - [Development Build & Platform CLI Reference](doc/README.md)
 - [Completion Campaign Report](doc/CAMPAIGN.md)
 - [Directive 06 Semantic Audit](doc/DIRECTIVE_06.md) · [Directive 05](doc/DIRECTIVE_05.md) · [Directive 04](doc/DIRECTIVE_04.md) · [Directive 03](doc/DIRECTIVE_03.md) · [Directive 02](doc/DIRECTIVE_02.md)

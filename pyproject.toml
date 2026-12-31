@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "forkpoint"
+version = "2.4.0"
+description = "Offline, zero-execution behavioral verification engine, temporal contract model checker, CEGIS repair synthesizer, and 9-tool MCP server built purely on Python 3.11 stdlib + Git."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+keywords = ["static-analysis", "formal-verification", "sarif", "in-toto", "mcp", "cegis", "zero-execution"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Software Development :: Testing",
+]
+
+[project.scripts]
+forkpoint-audit = "forkpoint.audit:main"
+forkpoint-baseline = "forkpoint.baseline:main"
+forkpoint-present = "forkpoint.present:main"
+forkpoint-demo = "forkpoint.demo:main"
+forkpoint-mcp = "forkpoint.mcp_server:main"
+
+[tool.setuptools.packages.find]
+include = ["forkpoint*"]

@@ -37,3 +37,11 @@
   - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
 - [x] **F16 — Interactive Keyboard Shortcuts Cheatsheet Overlay (`#shortcuts-modal`, `B`/`D`/`?` hotkeys)** (`forkpoint/audit.py`)
   - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
+
+## Cycle 4 (`F17–F19` — Complete)
+- [x] **F17 — Interactive SVG Behavioral Health Speedometer Gauge (`#health-gauge`)** (`forkpoint/audit.py`)
+  - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
+- [x] **F18 — Bulk Triage Actions & Persistent Per-Finding Reviewer Notes (`bulkSetTriage`, `setCardNote`)** (`forkpoint/audit.py`)
+  - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
+- [x] **F19 — One-Click Combined Regression Test Suite Exporter (`downloadAllTests`)** (`forkpoint/audit.py`)
+  - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified

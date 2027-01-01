@@ -477,6 +477,106 @@ class TestQAHardening(unittest.TestCase):
         self.assertEqual(muted_dec["sarif_status"], "suppressed")
         self.assertEqual(muted_dec["sarif_suppressions"][0]["kind"], "external")
 
+    @unittest.skipUnless(shutil.which("osascript"), "macOS JavaScriptCore required")
+    def test_cycle4_gauge_bulk_triage_notes_and_test_bundle_live_jsc(self):
+        report = {
+            "status": "audited",
+            "repo": "cycle4-demo",
+            "revision": "c4c4c4c4c4c4",
+            "languages": ["Python"],
+            "files_indexed": 2,
+            "audit_sha256": "4" * 64,
+            "telemetry": {"elapsed_ms": 1.1, "analysis_cache": {"hit_rate": 0.5}},
+            "summary": {"contract_violations": 1, "boundary_witnesses": 1},
+            "scorecard": {"total_witnesses": 1, "total_invariant_violations": 0},
+            "boundary_witnesses": [{
+                "path": "calc.py", "language": "Python", "line": 4, "function": "clamp",
+                "parameter": "x", "comparison": ">=", "argument": 10,
+                "expected": True, "alternative": False,
+            }],
+            "stateful_witnesses": [], "composed_witnesses": [], "idempotence_findings": [],
+            "commutativity_findings": [], "reachability_findings": [], "historical_regressions": [],
+            "contract_violations": [{
+                "rule_id": "C1", "path": "auth.py", "function": "verify", "kind": "invariant",
+                "status": "violated", "reason": "bypass",
+                "evidence": [{"path": "auth.py", "start_line": 5, "end_line": 5}],
+            }],
+            "exported_tests": {
+                "calc.py": "def test_clamp_boundary():\n    assert clamp(10) is True\n",
+                "auth.py": "def test_verify_contract():\n    assert True\n",
+            },
+        }
+        html_doc = render_audit_html(report)
+        self.assertIn('id="health-gauge"', html_doc)
+        self.assertIn("bulkSetTriage('reviewed')", html_doc)
+        self.assertIn("setCardNote(this)", html_doc)
+        self.assertIn("downloadAllTests()", html_doc)
+
+        scripts = re.findall(r"<script(?![^>]*type=)[^>]*>(.*?)</script>", html_doc, flags=re.S)
+        js_src = scripts[-1]
+        harness = f"""
+        var _store = {{}};
+        var localStorage = {{
+          getItem: function(k) {{ return Object.prototype.hasOwnProperty.call(_store, k) ? _store[k] : null; }},
+          setItem: function(k, v) {{ _store[k] = String(v); }}
+        }};
+        var _els = {{}};
+        function mkEl(id) {{
+          return {{
+            id: id, textContent: '', innerHTML: '', value: '', style: {{ display: '' }}, dataset: {{}},
+            classList: {{
+              _s: new Set(),
+              add: function(c) {{ this._s.add(c); }},
+              remove: function(c) {{ this._s.delete(c); }},
+              toggle: function(c, f) {{ if (f === undefined) {{ if (this._s.has(c)) this._s.delete(c); else this._s.add(c); }} else if (f) this._s.add(c); else this._s.delete(c); }},
+              contains: function(c) {{ return this._s.has(c); }}
+            }},
+            getAttribute: function(a) {{ return this['_attr_' + a] || null; }},
+            setAttribute: function(a, v) {{ this['_attr_' + a] = String(v); }},
+            querySelector: function() {{ return null; }},
+            querySelectorAll: function() {{ return []; }},
+            focus: function() {{}}
+          }};
+        }}
+        ['q','visible-count','active-filters','toast','theme-btn','workspace','cmdk','cmdk-input','inspector','inspector-title','inspector-body','diff-modal','diff-results','live-readiness','tc-all','tc-open','tc-reviewed','tc-flagged','tc-muted','sim-modal','shortcuts-modal','audit-json'].forEach(function(id){{ _els[id] = mkEl(id); }});
+        _els['audit-json'].textContent = {json.dumps(json.dumps(report))};
+        var _card1 = mkEl('c1'); _card1.dataset = {{ id: 'k1', kind: 'regression', scoreCat: 'contract', path: 'auth.py', lang: 'Contract', triage: 'open', text: 'auth.py verify' }};
+        var _card2 = mkEl('c2'); _card2.dataset = {{ id: 'k2', kind: 'boundary', scoreCat: 'witness', path: 'calc.py', lang: 'Python', triage: 'open', text: 'calc.py clamp' }};
+        var _cards = [_card1, _card2];
+        var _noteInp = {{ value: 'Verified false positive in staging', closest: function() {{ return _card1; }} }};
+        var document = {{
+          documentElement: mkEl('html'),
+          body: mkEl('body'),
+          getElementById: function(id) {{ return _els[id] || null; }},
+          querySelector: function() {{ return null; }},
+          querySelectorAll: function(sel) {{
+            if (sel === '#cards .card[data-id]' || sel === '#cards .card') return _cards;
+            return [];
+          }},
+          addEventListener: function() {{}}
+        }};
+        function setTimeout(fn) {{ return 1; }}
+        function clearTimeout() {{}}
+        {js_src}
+        setCardNote(_noteInp);
+        var mutedCount = bulkSetTriage('muted');
+        var readinessAfterBulk = _els['live-readiness'].textContent;
+        var exported = buildTriageExport();
+        var bundle = buildCombinedTests();
+        JSON.stringify({{ mutedCount: mutedCount, readinessAfterBulk: readinessAfterBulk, exported: exported, bundle: bundle }});
+        """
+        proc = subprocess.run(["osascript", "-l", "JavaScript", "-e", harness], capture_output=True, text=True, check=False)
+        self.assertEqual(proc.returncode, 0, f"JSC failed: {proc.stderr}")
+        out = json.loads(proc.stdout.strip())
+        self.assertEqual(out["mutedCount"], 2)
+        self.assertIn("100/100 (A)", out["readinessAfterBulk"])
+        dec1 = [d for d in out["exported"]["decisions"] if d["id"] == "k1"][0]
+        self.assertEqual(dec1["note"], "Verified false positive in staging")
+        self.assertEqual(dec1["sarif_suppressions"][0]["justification"], "Verified false positive in staging")
+        self.assertIn("# === auth.py ===", out["bundle"])
+        self.assertIn("# === calc.py ===", out["bundle"])
+        self.assertIn("def test_clamp_boundary():", out["bundle"])
+
 
 if __name__ == "__main__":
     unittest.main()

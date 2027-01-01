@@ -386,6 +386,7 @@ def render_audit_html(report: dict) -> str:
             f'</div>'
             f'<h3>{title_html}</h3>'
             f'{body_html}'
+            f'<div class="card-note-wrap"><input class="card-note" type="text" placeholder="Add reviewer note..." aria-label="Reviewer note" oninput="setCardNote(this)"></div>'
             f'</article>'
         )
 
@@ -542,8 +543,11 @@ def render_audit_html(report: dict) -> str:
     health_score = int(health["score"])
     health_grade = esc(str(health["grade"]))
     health_color = "#10b981" if health_score >= 90 else ("#00b4ff" if health_score >= 75 else ("#f59e0b" if health_score >= 55 else "#f43f5e"))
+    gauge_arc_len = 144.51
+    gauge_offset = round(gauge_arc_len * (1.0 - max(0, min(100, health_score)) / 100.0), 2)
     total_cards = len(cards_html)
     storage_key = esc(f"forkpoint_triage_{full_sha[:16] or 'local'}")
+    notes_storage_key = esc(f"forkpoint_notes_{full_sha[:16] or 'local'}")
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -1001,6 +1005,15 @@ html[data-theme="dark"] .sim-verdict.diverge {{ color: #fda4af; }}
 html[data-theme="dark"] .sim-verdict.agree {{ color: #6ee7b7; }}
 .kbd-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; margin-top: 10px; }}
 .kbd-row {{ display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--silver-200); font-size: 0.84rem; }}
+.health-gauge {{ display: block; margin: 6px auto 2px; }}
+.gauge-track {{ fill: none; stroke: var(--silver-200); stroke-width: 10; stroke-linecap: round; }}
+.gauge-arc {{ fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }}
+.gauge-score {{ fill: var(--ink); font-size: 20px; font-weight: 850; font-family: "SF Pro Display", -apple-system, sans-serif; }}
+.gauge-grade {{ fill: var(--silver-600); font-size: 10px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.08em; }}
+.card-note-wrap {{ margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--silver-200); }}
+.card-note {{ width: 100%; border: 1px solid var(--silver-200); background: var(--surface); color: var(--ink); font-size: 0.78rem; padding: 5px 9px; border-radius: 8px; outline: none; }}
+.card-note:focus {{ border-color: var(--gold); box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.18); }}
+.bulk-actions {{ display: inline-flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-left: 4px; }}
 @media (max-width: 900px) {{
   .workspace {{ grid-template-columns: minmax(0, 1fr); }}
   .file-tree {{ position: static; max-height: 280px; }}
@@ -1037,6 +1050,12 @@ html[data-theme="dark"] .sim-verdict.agree {{ color: #6ee7b7; }}
       <div class="seal">
         <div class="seal-title">Verified Audit SHA-256</div>
         <code>{sha}&hellip;</code>
+        <svg id="health-gauge" class="health-gauge" viewBox="0 0 120 78" width="120" height="78" role="img" aria-label="Behavioral Health Score {health_score} out of 100 Grade {health_grade}">
+          <path class="gauge-track" d="M 14 68 A 46 46 0 0 1 106 68" />
+          <path class="gauge-arc" d="M 14 68 A 46 46 0 0 1 106 68" stroke="{health_color}" stroke-dasharray="{gauge_arc_len}" stroke-dashoffset="{gauge_offset}" />
+          <text class="gauge-score" x="60" y="56" text-anchor="middle">{health_score}</text>
+          <text class="gauge-grade" x="60" y="71" text-anchor="middle">Grade {health_grade}</text>
+        </svg>
         <div><span class="health-badge" id="verified-health" style="border-color:{health_color}">Health: {health_score}/100 ({health_grade})</span></div>
       </div>
     </div>
@@ -1047,6 +1066,7 @@ html[data-theme="dark"] .sim-verdict.agree {{ color: #6ee7b7; }}
       <button class="btn" type="button" onclick="downloadBlob('audit-markdown', '{safe_file_prefix}-forkpoint-pr.md', 'text/markdown')">PR Markdown</button>
       <button class="btn" type="button" onclick="downloadBlob('audit-mermaid', '{safe_file_prefix}-forkpoint.mmd', 'text/plain')">Mermaid</button>
       <button class="btn" type="button" onclick="downloadBlob('audit-csv', '{safe_file_prefix}-forkpoint.csv', 'text/csv')">CSV</button>
+      <button class="btn" type="button" onclick="downloadAllTests()">Tests (.py)</button>
       <button class="btn" type="button" onclick="exportTriageDecisions()">Export Triage</button>
       <button class="btn" type="button" data-copy="{esc(full_sha)}" onclick="copyFromAttr(this, 'Audit SHA-256 copied')">Copy SHA-256</button>
       <button class="btn" type="button" onclick="openDiffModal()">Compare Baseline (D)</button>
@@ -1100,6 +1120,11 @@ html[data-theme="dark"] .sim-verdict.agree {{ color: #6ee7b7; }}
           <button class="pill-tab" data-triage-btn="flagged" type="button" onclick="setTriageFilter('flagged', this)">Flagged (<span id="tc-flagged">0</span>)</button>
           <button class="pill-tab" data-triage-btn="muted" type="button" onclick="setTriageFilter('muted', this)">Muted (<span id="tc-muted">0</span>)</button>
           <span class="readiness-pill" id="live-readiness" title="Live score excluding muted cards; verified Health Score remains immutable">Readiness: {health_score}/100 ({health_grade})</span>
+          <span class="bulk-actions">
+            <button class="mini-btn" type="button" onclick="bulkSetTriage('reviewed')">Review Visible</button>
+            <button class="mini-btn" type="button" onclick="bulkSetTriage('muted')">Mute Visible</button>
+            <button class="mini-btn" type="button" onclick="bulkSetTriage('open')">Reset Visible</button>
+          </span>
         </div>
         <div class="active-filters" id="active-filters">Showing <strong id="visible-count">{total_cards}</strong> of {total_cards}</div>
       </section>
@@ -1108,7 +1133,10 @@ html[data-theme="dark"] .sim-verdict.agree {{ color: #6ee7b7; }}
 
       <div class="section-head">
         <h2>Exported Regression Tests</h2>
-        <span class="muted">{len(tests_html)} test file(s) ready for review</span>
+        <div class="card-actions">
+          <span class="muted">{len(tests_html)} test file(s) ready for review</span>
+          <button class="mini-btn inspect-btn" type="button" onclick="downloadAllTests()">Download All Tests (.py)</button>
+        </div>
       </div>
       <section id="tests">{"".join(tests_html) or '<p class="muted">No exportable Python witnesses found.</p>'}</section>
     </main>
@@ -1139,6 +1167,7 @@ html[data-theme="dark"] .sim-verdict.agree {{ color: #6ee7b7; }}
       <button class="cmdk-item" type="button" onclick="closeCmdk();toggleSidebar()"><span>Toggle File Tree Sidebar</span><kbd class="kbd">B</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();resetFilters()"><span>Reset All Filters</span><kbd class="kbd">All</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();exportTriageDecisions()"><span>Export Triage &amp; SARIF Suppressions JSON</span><kbd class="kbd">Triage</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();downloadAllTests()"><span>Download Combined Regression Test Suite (.py)</span><kbd class="kbd">.py</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-markdown', '{safe_file_prefix}-forkpoint-pr.md', 'text/markdown')"><span>Download PR Markdown Summary</span><kbd class="kbd">.md</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-mermaid', '{safe_file_prefix}-forkpoint.mmd', 'text/plain')"><span>Download Mermaid stateDiagram-v2</span><kbd class="kbd">.mmd</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-csv', '{safe_file_prefix}-forkpoint.csv', 'text/csv')"><span>Download Findings CSV</span><kbd class="kbd">.csv</kbd></button>
@@ -1220,6 +1249,7 @@ html[data-theme="dark"] .sim-verdict.agree {{ color: #6ee7b7; }}
 <script type="text/plain" id="audit-csv">{csv_embed}</script>
 <script>
 const TRIAGE_STORAGE = '{storage_key}';
+const NOTES_STORAGE = '{notes_storage_key}';
 const THEME_STORAGE = 'forkpoint_theme';
 let activeKind = 'all';
 let activeFile = '';
@@ -1234,13 +1264,22 @@ function loadTriage() {{
   try {{ return JSON.parse(safeGetStorage(TRIAGE_STORAGE) || '{{}}'); }} catch (e) {{ return {{}}; }}
 }}
 function saveTriage(map) {{ safeSetStorage(TRIAGE_STORAGE, JSON.stringify(map)); }}
+function loadNotes() {{
+  try {{ return JSON.parse(safeGetStorage(NOTES_STORAGE) || '{{}}'); }} catch (e) {{ return {{}}; }}
+}}
+function saveNotes(map) {{ safeSetStorage(NOTES_STORAGE, JSON.stringify(map)); }}
 function applySavedTriage() {{
   const map = loadTriage();
+  const notes = loadNotes();
   for (const card of document.querySelectorAll('#cards .card[data-id]')) {{
     const state = map[card.dataset.id] || 'open';
     card.dataset.triage = state;
     const sel = card.querySelector('.triage-select');
     if (sel) sel.value = state;
+    const noteVal = notes[card.dataset.id] || '';
+    card.dataset.note = noteVal;
+    const inp = card.querySelector('.card-note');
+    if (inp) inp.value = noteVal;
   }}
   updateTriageCounts();
 }}
@@ -1255,6 +1294,32 @@ function setCardTriage(sel) {{
   updateTriageCounts();
   filterCards();
   showToast('Marked as ' + state);
+}}
+function setCardNote(inp) {{
+  const card = inp.closest('.card');
+  if (!card) return;
+  const val = String(inp.value || '').trim();
+  card.dataset.note = val;
+  const notes = loadNotes();
+  if (!val) delete notes[card.dataset.id]; else notes[card.dataset.id] = val;
+  saveNotes(notes);
+}}
+function bulkSetTriage(state) {{
+  const map = loadTriage();
+  let changed = 0;
+  for (const card of document.querySelectorAll('#cards .card[data-id]')) {{
+    if (card.style.display === 'none') continue;
+    card.dataset.triage = state;
+    const sel = card.querySelector('.triage-select');
+    if (sel) sel.value = state;
+    if (state === 'open') delete map[card.dataset.id]; else map[card.dataset.id] = state;
+    changed += 1;
+  }}
+  saveTriage(map);
+  updateTriageCounts();
+  filterCards();
+  showToast('Updated ' + changed + ' visible finding(s) to ' + state);
+  return changed;
 }}
 function gradeForScore(score) {{
   if (score >= 90) return 'A';
@@ -1520,17 +1585,19 @@ function buildTriageExport() {{
   const decisions = [];
   for (const card of document.querySelectorAll('#cards .card[data-id]')) {{
     const state = card.dataset.triage || 'open';
+    const note = String(card.dataset.note || '').trim();
     counts[state] = (counts[state] || 0) + 1;
-    if (state !== 'open') {{
+    if (state !== 'open' || note) {{
       const item = {{
         id: card.dataset.id,
         path: card.dataset.path || '',
         kind: card.dataset.kind || '',
         triage: state,
-        sarif_status: state === 'muted' ? 'suppressed' : (state === 'reviewed' ? 'reviewed' : 'action_required')
+        sarif_status: state === 'muted' ? 'suppressed' : (state === 'reviewed' ? 'reviewed' : (state === 'flagged' ? 'action_required' : 'open'))
       }};
+      if (note) item.note = note;
       if (state === 'muted') {{
-        item.sarif_suppressions = [{{ kind: 'external', status: 'accepted', justification: 'Muted in Forkpoint dashboard triage' }}];
+        item.sarif_suppressions = [{{ kind: 'external', status: 'accepted', justification: note || 'Muted in Forkpoint dashboard triage' }}];
       }}
       decisions.push(item);
     }}
@@ -1557,6 +1624,29 @@ function exportTriageDecisions() {{
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   showToast('Exported ' + payload.decisions.length + ' triage decision(s)');
   return payload;
+}}
+function buildCombinedTests() {{
+  const rep = JSON.parse(document.getElementById('audit-json').textContent || '{{}}');
+  const exported = rep.exported_tests || {{}};
+  const paths = Object.keys(exported).sort();
+  if (!paths.length) return '';
+  const parts = ['# Forkpoint Exported Regression Test Suite (' + (rep.repo || 'repo') + ' @ ' + String(rep.revision || '').slice(0, 12) + ')\\n'];
+  for (const p of paths) {{
+    parts.push('# === ' + p + ' ===\\n' + String(exported[p] || '').trim() + '\\n');
+  }}
+  return parts.join('\\n');
+}}
+function downloadAllTests() {{
+  const bundle = buildCombinedTests();
+  if (!bundle) {{ showToast('No exported regression tests available'); return ''; }}
+  const filename = '{safe_file_prefix}-forkpoint-tests.py';
+  const blob = new Blob([bundle], {{ type: 'text/x-python' }});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('Downloaded ' + filename);
+  return bundle;
 }}
 
 function openShortcuts() {{ document.getElementById('shortcuts-modal').classList.add('open'); }}

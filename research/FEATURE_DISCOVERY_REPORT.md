@@ -61,3 +61,16 @@
 - **F14 — Interactive Witness What-If Boundary Simulator (`#sim-modal`, 96/100 S-TIER)**: Every boundary witness card now includes a **Simulate** button opening an offline interactive slider (`boundary - 5` to `boundary + 5`), numeric input, and `-1` / `Boundary` / `+1` quick-step controls. Scrubbing the input deterministically evaluates both the **Actual Code Guard** and the **Off-by-One Rival Mutant** (`<=`↔`<`, `>=`↔`>`) in real time, highlighting the exact distinguishing witness where the models diverge.
 - **F15 — One-Click Triage & SARIF Suppression Audit Exporter (`exportTriageDecisions()`, 93/100 S-TIER)**: Toolbar button and Command Palette action exporting `{repo}-forkpoint-triage.json` (`schema: "forkpoint.triage.v1"`) with `audit_sha256`, `live_readiness`, triage counts, and per-finding OASIS SARIF suppression mappings (`muted` → `sarif_suppressions: [{kind: "external", status: "accepted"}]`).
 - **F16 — Interactive Keyboard Shortcuts Cheatsheet Overlay (`#shortcuts-modal`, 91/100 S-TIER)**: Pressing `?` (outside inputs) or clicking **Shortcuts (?)** opens a clean keyboard shortcut reference modal, paired with new global `B` (File Tree Sidebar) and `D` (Baseline Diff) hotkeys and unified `Esc` dismissal.
+
+### Cycle 4 Sources (Jan 2027)
+| Source / Project | URL | Verified Capability | Integration Strategy |
+| :--- | :--- | :--- | :--- |
+| **shehzade/contraband** | https://github.com/shehzade/contraband | Standalone zero-dependency HTML forensic report featuring interactive SVG speedometer gauges for posture scoring | Implemented `#health-gauge` semi-circular SVG arc speedometer gauge in hero seal (F17) |
+| **insomn14/Malimite-Core** | https://github.com/insomn14/Malimite-Core | Batch triage workflow and persistent per-finding reviewer notes attached to suppressions | Implemented `bulkSetTriage()` (`Review Visible` / `Mute Visible` / `Reset Visible`) and `.card-note` persistent reviewer notes wired into `forkpoint.triage.v1` SARIF suppressions (F18) |
+| **seifreed/skill-veil** | https://github.com/seifreed/skill-veil | Offline CI/triage presets and downloadable single-artifact test/policy bundles | Implemented `buildCombinedTests()` & `downloadAllTests()` one-click combined Python regression test suite exporter (F19) |
+
+## 5. Cycle 4 Features Implemented (`F17–F19`)
+
+- **F17 — Interactive SVG Behavioral Health Speedometer Gauge (`#health-gauge`, 95/100 S-TIER)**: Semi-circular SVG arc gauge (`0–100`) embedded in the hero seal with score-calibrated color coding and centered numeric score + grade (`A–F`), fully CSP-safe and Print/PDF-compatible.
+- **F18 — Bulk Triage Actions & Persistent Per-Finding Reviewer Notes (`bulkSetTriage()`, `setCardNote()`, 94/100 S-TIER)**: One-click `Review Visible`, `Mute Visible`, and `Reset Visible` bulk actions in the triage bar plus per-card `localStorage`-persisted reviewer notes that automatically populate `note` and OASIS SARIF `suppressions[0].justification` on export.
+- **F19 — One-Click Combined Regression Test Suite Exporter (`downloadAllTests()`, 92/100 S-TIER)**: Toolbar, section-header, and Command Palette action bundling all exported regression test files into a single runnable `{repo}-forkpoint-tests.py` download.

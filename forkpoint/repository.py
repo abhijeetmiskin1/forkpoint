@@ -469,6 +469,39 @@ def first_parent_changed_paths(repo, *, authorized_root, deadline=None):
         return None
 
 
+def changed_paths_since(repo, base_rev, *, authorized_root, deadline=None):
+    """Return (base_commit, head_commit, changed_paths) between base_rev and main in one Git view."""
+    if authorized_root is None or not isinstance(base_rev, str):
+        return None
+    ref = base_rev.strip()
+    if (
+        not ref
+        or len(ref) > 128
+        or ref.startswith("-")
+        or ".." in ref
+        or any(ch.isspace() or ord(ch) < 0x20 or ord(ch) > 0x7E for ch in ref)
+    ):
+        return None
+    try:
+        with _committed_view(repo, authorized_root, deadline) as (view, objects, head):
+            current = _git(view, objects, "rev-parse", "--verify", f"{head}^{{commit}}",
+                           limit=100, timeout=_remaining(deadline, 2)).strip().decode("ascii")
+            if current != head:
+                return None
+            resolved_ref = ref
+            if ref == "main":
+                resolved_ref = head
+            elif ref.startswith(("main~", "main^")):
+                resolved_ref = head + ref[4:]
+            base_commit = _git(view, objects, "rev-parse", "--verify", f"{resolved_ref}^{{commit}}",
+                               limit=100, timeout=_remaining(deadline, 2)).strip().decode("ascii")
+            if not _object_id(base_commit):
+                return None
+            return _changed_paths_in_view(view, objects, head, deadline, parent=base_commit)
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+        return None
+
+
 def first_parent_sources(repo, path, *, authorized_root, deadline=None):
     """Read one exact committed file at main and its first parent."""
     if authorized_root is None or not isinstance(path, str) or not path.isprintable() or not _eligible(path):

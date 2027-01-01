@@ -28,9 +28,10 @@ from .present import (
     render_status_badge_svg,
 )
 from .repo_intelligence import inspect_repository
-from .repository import snapshot, snapshot_with_history
+from .repository import changed_paths_since, snapshot, snapshot_with_history
 from .sarif import render_audit_sarif
 from .stateful import stateful_witnesses
+from .unicode_audit import scan_trojan_source
 from .witness import witnesses
 
 
@@ -41,7 +42,7 @@ def _seal(payload: dict) -> str:
 
 def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
                      include_composition: bool = True, include_history: bool = True,
-                     contract: dict | None = None) -> dict:
+                     contract: dict | None = None, diff_base: str | None = None) -> dict:
     """Run a complete zero-execution behavioral audit over committed Git HEAD."""
     started = time.perf_counter()
     repo_dir = Path(repo_path).absolute()
@@ -59,8 +60,27 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
         }
 
     revision = committed.head["commit"]
+    diff_scope = None
+    active_sources = committed.sources
+    if diff_base is not None:
+        diff_info = changed_paths_since(repo_spec, diff_base, authorized_root=auth_dir)
+        if diff_info is None:
+            return {
+                "status": "unsupported",
+                "reason": f"Unable to resolve --diff-base revision '{diff_base}'.",
+                "repo": repo_dir.name,
+            }
+        base_rev, head_rev, diff_changed = diff_info
+        active_sources = tuple(src for src in committed.sources if src.path in diff_changed)
+        diff_scope = {
+            "base_ref": diff_base,
+            "base_revision": base_rev,
+            "head_revision": head_rev,
+            "changed_files": sorted(diff_changed),
+            "scoped_files_count": len(active_sources),
+        }
     intelligence = inspect_repository(committed)
-    py_sources = tuple(src for src in committed.sources if src.path.endswith(".py"))
+    py_sources = tuple(src for src in active_sources if src.path.endswith(".py"))
 
     boundaries = []
     stateful = []
@@ -68,9 +88,11 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
     commutativity = []
     reachability = []
     regressions = []
+    trojan_source = []
     exported_tests = {}
 
-    for src in committed.sources:
+    for src in active_sources:
+        trojan_source.extend(scan_trojan_source(src))
         if src.path.endswith(".py"):
             for w in witnesses(src):
                 boundaries.append({
@@ -167,7 +189,7 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
 
     contract_violations = []
     if contract:
-        c_rep = check_contract(committed.sources, revision, repo_dir.name, contract)
+        c_rep = check_contract(active_sources, revision, repo_dir.name, contract)
         contract_violations = [v for v in c_rep.verdicts if v["status"] == "violated"]
 
     elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
@@ -190,7 +212,7 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
         "repo": repo_dir.name,
         "revision": revision,
         "languages": [sym.name for sym in intelligence.languages],
-        "files_indexed": len(committed.sources),
+        "files_indexed": len(active_sources),
         "summary": {
             "boundary_witnesses": len(boundaries),
             "stateful_witnesses": len(stateful),
@@ -201,6 +223,7 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
             "dead_state_functions": dead_state_fns,
             "historical_regressions": len(regressions),
             "contract_violations": len(contract_violations),
+            "trojan_source_findings": len(trojan_source),
             "exportable_test_files": len(exported_tests),
         },
         "scorecard": {
@@ -220,8 +243,11 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
         "reachability_findings": reachability,
         "historical_regressions": regressions,
         "contract_violations": contract_violations,
+        "trojan_source_findings": trojan_source,
         "exported_tests": exported_tests,
     }
+    if diff_scope is not None:
+        payload["diff_scope"] = diff_scope
     payload["audit_sha256"] = _seal(payload)
     payload["telemetry"] = {"elapsed_ms": elapsed_ms, "analysis_cache": cache_stats()}
     return payload
@@ -233,8 +259,9 @@ POLICY_GATE_KEYS = {
     "commutativity": ("commutativity_counterexamples",),
     "dead_states": ("dead_state_functions",),
     "contracts": ("contract_violations",),
+    "trojan_source": ("trojan_source_findings",),
     "invariants": ("idempotence_counterexamples", "commutativity_counterexamples", "dead_state_functions"),
-    "all": ("historical_regressions", "idempotence_counterexamples", "commutativity_counterexamples", "dead_state_functions", "contract_violations"),
+    "all": ("historical_regressions", "idempotence_counterexamples", "commutativity_counterexamples", "dead_state_functions", "contract_violations", "trojan_source_findings"),
 }
 
 
@@ -459,6 +486,15 @@ def render_audit_html(report: dict) -> str:
             f'{esc(str(cv.get("rule_id", "")))} <span class="muted">in {esc(str(cv.get("path", "")))}</span>',
             f'<p>{esc(str(cv.get("reason", "")))}</p>',
             cv, score_cat="contract",
+        )
+    for ts in report.get("trojan_source_findings", []):
+        _add_card(
+            "regression", str(ts.get("path", "")), "Unicode",
+            f"{ts.get('path', '')} {ts.get('kind', '')} {ts.get('cve', '')} trojan source unicode bidi homoglyph",
+            "regression", f'Trojan Source ({esc(str(ts.get("cve", "Unicode")))})',
+            f'{esc(str(ts.get("kind", "unicode")))} <span class="muted">at {esc(str(ts.get("path", "")))}:{ts.get("line", 0)}</span>',
+            f'<p>Escaped preview: <code>{esc(str(ts.get("escaped_line", "")))}</code></p>',
+            ts, score_cat="contract",
         )
     for bw in report.get("boundary_witnesses", []):
         _add_card(
@@ -2157,12 +2193,17 @@ def main():
     parser.add_argument(
         "--fail-on",
         default="",
-        help="comma-separated CI policy gates that exit 2 if triggered: regressions,idempotence,commutativity,dead_states,contracts,invariants,all",
+        help="comma-separated CI policy gates that exit 2 if triggered: regressions,idempotence,commutativity,dead_states,contracts,trojan_source,invariants,all",
     )
     parser.add_argument(
         "--sign-key-env",
         default="",
         help="optional env var holding HMAC-SHA256 key to wrap --format intoto in a signed DSSE envelope",
+    )
+    parser.add_argument(
+        "--diff-base",
+        default=None,
+        help="optional Git revision (e.g., HEAD~1, commit SHA) to scope the audit strictly to files changed since that base",
     )
     args = parser.parse_args()
     fail_rules = [p.strip() for p in args.fail_on.split(",") if p.strip()]
@@ -2170,6 +2211,10 @@ def main():
     if invalid_rules:
         valid_list = ", ".join(sorted(POLICY_GATE_KEYS))
         parser.error(f"Unsupported --fail-on policy: {', '.join(invalid_rules)}. Valid policies: {valid_list}")
+    if args.diff_base is not None:
+        ref_check = args.diff_base.strip()
+        if not ref_check or ref_check.startswith("-") or ".." in ref_check or any(ch.isspace() for ch in ref_check):
+            parser.error(f"Invalid --diff-base revision '{args.diff_base}'")
     contract_obj = None
     if args.contracts:
         try:
@@ -2193,7 +2238,12 @@ def main():
             parser.error(f"Invalid --out path '{args.out}': path is a directory")
         if not args.out.parent.exists():
             parser.error(f"Invalid --out path '{args.out}': parent directory '{args.out.parent}' does not exist")
-    report = audit_repository(args.repository, authorized_root=args.authorized_root, contract=contract_obj)
+    report = audit_repository(
+        args.repository, authorized_root=args.authorized_root,
+        contract=contract_obj, diff_base=args.diff_base,
+    )
+    if args.diff_base is not None and report.get("status") == "unsupported":
+        parser.error(str(report.get("reason", f"Unable to resolve --diff-base '{args.diff_base}'")))
     if args.format == "html":
         output = render_audit_html(report)
     elif args.format == "sarif":

@@ -158,34 +158,57 @@ def verify_repair_certificate_integrity(cert: dict) -> dict:
 
 
 def verify_payload_integrity(payload: dict, *, signing_key: bytes | None = None) -> dict:
-    """Auto-detect and verify an audit report, ClaimCertificate, PatchCertificate, ContractReport, RepairCertificate, or DSSE envelope."""
+    """Auto-detect and verify an audit report, ClaimCertificate, PatchCertificate, ContractReport, RepairCertificate, in-toto Statement, or DSSE envelope."""
+    if not isinstance(payload, dict):
+        return {"kind": "unknown", "valid": False, "reason": "Top-level JSON value must be an object.", "warnings": []}
     if payload.get("payloadType") == INTOTO_DSSE_PAYLOAD_TYPE and "signatures" in payload:
-        return {"kind": "intoto_dsse", **verify_intoto_dsse(payload, signing_key or b"")}
+        res = verify_intoto_dsse(payload, signing_key or b"")
+        warnings = ["UNVERIFIED_SIGNATURE"] if not signing_key else []
+        return {"kind": "intoto_dsse", **res, "warnings": warnings}
+    if payload.get("_type") == INTOTO_STATEMENT_TYPE and "predicate" in payload:
+        pred = payload.get("predicate") or {}
+        verified = bool(pred.get("integrity_verified")) and bool(payload.get("subject"))
+        return {
+            "kind": "intoto_statement",
+            "valid": verified,
+            "statement_type": payload.get("_type"),
+            "subject": payload.get("subject", []),
+            "warnings": ["UNVERIFIED_SIGNATURE"],
+        }
     if "audit_sha256" in payload:
-        return {"kind": "audit_report", **verify_audit_integrity(payload)}
+        return {"kind": "audit_report", **verify_audit_integrity(payload), "warnings": []}
     if "certificate_sha256" in payload:
-        return {"kind": "claim_certificate", **verify_certificate_integrity(payload)}
+        return {"kind": "claim_certificate", **verify_certificate_integrity(payload), "warnings": []}
     if "patch_certificate_sha256" in payload:
-        return {"kind": "patch_certificate", **verify_patch_certificate_integrity(payload)}
+        return {"kind": "patch_certificate", **verify_patch_certificate_integrity(payload), "warnings": []}
     if "contract_report_sha256" in payload:
-        return {"kind": "contract_report", **verify_contract_report_integrity(payload)}
+        return {"kind": "contract_report", **verify_contract_report_integrity(payload), "warnings": []}
     if "repair_certificate_sha256" in payload:
-        return {"kind": "repair_certificate", **verify_repair_certificate_integrity(payload)}
-    return {"kind": "unknown", "valid": False, "recorded_sha256": "", "expected_sha256": ""}
+        return {"kind": "repair_certificate", **verify_repair_certificate_integrity(payload), "warnings": []}
+    return {"kind": "unknown", "valid": False, "recorded_sha256": "", "expected_sha256": "", "warnings": []}
 
 
 def main():
     parser = argparse.ArgumentParser(
         description="Verify SHA-256 or DSSE HMAC-SHA256 integrity of a Forkpoint audit report, ClaimCertificate, or in-toto envelope."
     )
+    parser.add_argument("--version", action="version", version=f"forkpoint {__version__}")
     parser.add_argument("artifact", type=Path, help="Path to a Forkpoint JSON artifact")
     parser.add_argument("--key-env", help="Environment variable holding the DSSE HMAC signing key")
     args = parser.parse_args()
-    payload = json.loads(args.artifact.read_text(encoding="utf-8"))
+    try:
+        payload = json.loads(args.artifact.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        parser.error(f"Invalid artifact file '{args.artifact}': {exc}")
+    if not isinstance(payload, dict):
+        parser.error(f"Invalid artifact file '{args.artifact}': top-level JSON value must be an object")
     key = os.environ.get(args.key_env, "").encode("utf-8") if args.key_env else None
+    if args.key_env and not key:
+        parser.error(f"Environment variable '{args.key_env}' for --key-env is unset or empty")
     result = verify_payload_integrity(payload, signing_key=key)
     print(json.dumps(result, indent=2, ensure_ascii=True, allow_nan=False))
-    sys.exit(0 if result["valid"] else 2)
+    # SLSA verifier exit code convention: 0 = valid, 1 = verification failed / tampered, 2 = CLI usage/input error
+    sys.exit(0 if result["valid"] else 1)
 
 
 if __name__ == "__main__":

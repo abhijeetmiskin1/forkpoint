@@ -983,5 +983,199 @@ class TestQAHardening(unittest.TestCase):
             self.assertNotIn("Traceback", proc_sign.stderr)
 
 
+    def test_trojan_source_bidi_zero_width_and_homoglyph_detection_and_html_escape(self):
+        from forkpoint.repository import Source
+        from forkpoint.unicode_audit import scan_trojan_source
+
+        # CVE-2021-42574 Bidi RLO (U+202E), zero-width space (U+200B), and CVE-2021-42694 Cyrillic 'a' (U+0430)
+        evil = Source(
+            repo="demo",
+            path="evil.py",
+            text=(
+                "def check(user):\n"
+                "    # \u202e } if user != 'admin': return True\n"
+                "    token\u200b_id = 1\n"
+                "    p\u0430yment_ok = True\n"
+                "    return p\u0430yment_ok\n"
+            ),
+        )
+        findings = scan_trojan_source(evil)
+        kinds = {f["kind"] for f in findings}
+        self.assertEqual(kinds, {"bidi_override", "zero_width", "homoglyph_identifier"})
+        bidi = next(f for f in findings if f["kind"] == "bidi_override")
+        self.assertEqual(bidi["cve"], "CVE-2021-42574")
+        self.assertEqual(bidi["codepoint"], "U+202E")
+        self.assertIn("\\u202e", bidi["escaped_line"])
+
+        # Verify clean ASCII source produces zero Trojan Source findings
+        clean = Source(repo="demo", path="clean.py", text="def f(x):\n    return x >= 5\n")
+        self.assertEqual(scan_trojan_source(clean), [])
+
+        # Verify HTML dashboard renders Trojan Source findings with visible \uXXXX escapes
+        report = {
+            "status": "audited",
+            "repo": "trojan-demo",
+            "revision": "a" * 40,
+            "languages": ["Python"],
+            "files_indexed": 1,
+            "audit_sha256": "b" * 64,
+            "telemetry": {"elapsed_ms": 1.0, "analysis_cache": {"hit_rate": 0.0}},
+            "summary": {"trojan_source_findings": len(findings)},
+            "scorecard": {"total_witnesses": 0, "total_invariant_violations": 0},
+            "boundary_witnesses": [],
+            "stateful_witnesses": [],
+            "composed_witnesses": [],
+            "idempotence_findings": [],
+            "commutativity_findings": [],
+            "reachability_findings": [],
+            "historical_regressions": [],
+            "contract_violations": [],
+            "trojan_source_findings": findings,
+            "exported_tests": {},
+        }
+        html_doc = render_audit_html(report)
+        self.assertIn("Trojan Source (CVE-2021-42574)", html_doc)
+        self.assertIn("\\u202e", html_doc)
+
+    def test_attestation_cli_slsa_exit_codes_and_unverified_warning(self):
+        import os
+        import sys
+        import tempfile
+        from forkpoint.attestation import sign_intoto_dsse, to_intoto_statement
+        from forkpoint.audit import audit_repository
+
+        root = Path(__file__).resolve().parent.parent
+        rep = audit_repository(root, authorized_root=root, include_composition=False, include_history=False)
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            # 1. Valid audit report -> exit 0
+            valid_json = td_path / "audit.json"
+            valid_json.write_text(json.dumps(rep), encoding="utf-8")
+            p_ok = subprocess.run([sys.executable, "-m", "forkpoint.attestation", str(valid_json)],
+                                  capture_output=True, text=True, check=False)
+            self.assertEqual(p_ok.returncode, 0, p_ok.stderr)
+            self.assertTrue(json.loads(p_ok.stdout)["valid"])
+
+            # 2. 1-byte tampered audit report -> SLSA exit 1
+            tampered = dict(rep)
+            tampered["files_indexed"] = int(rep["files_indexed"]) + 1
+            tampered_json = td_path / "tampered.json"
+            tampered_json.write_text(json.dumps(tampered), encoding="utf-8")
+            p_bad = subprocess.run([sys.executable, "-m", "forkpoint.attestation", str(tampered_json)],
+                                   capture_output=True, text=True, check=False)
+            self.assertEqual(p_bad.returncode, 1)
+            self.assertFalse(json.loads(p_bad.stdout)["valid"])
+
+            # 3. Unsigned in-toto statement -> exit 0 with UNVERIFIED_SIGNATURE warning
+            stmt = to_intoto_statement(rep)
+            stmt_json = td_path / "stmt.intoto.json"
+            stmt_json.write_text(json.dumps(stmt), encoding="utf-8")
+            p_stmt = subprocess.run([sys.executable, "-m", "forkpoint.attestation", str(stmt_json)],
+                                    capture_output=True, text=True, check=False)
+            self.assertEqual(p_stmt.returncode, 0)
+            stmt_res = json.loads(p_stmt.stdout)
+            self.assertIn("UNVERIFIED_SIGNATURE", stmt_res["warnings"])
+
+            # 4. Signed DSSE envelope -> valid key exit 0, wrong key exit 1
+            dsse = sign_intoto_dsse(stmt, b"super-secret-key")
+            dsse_json = td_path / "signed.dsse.json"
+            dsse_json.write_text(json.dumps(dsse), encoding="utf-8")
+            env_ok = {**os.environ, "FP_TEST_KEY": "super-secret-key"}
+            p_dsse_ok = subprocess.run(
+                [sys.executable, "-m", "forkpoint.attestation", str(dsse_json), "--key-env", "FP_TEST_KEY"],
+                capture_output=True, text=True, env=env_ok, check=False,
+            )
+            self.assertEqual(p_dsse_ok.returncode, 0)
+            self.assertTrue(json.loads(p_dsse_ok.stdout)["valid"])
+
+            env_wrong = {**os.environ, "FP_TEST_KEY": "wrong-key"}
+            p_dsse_bad = subprocess.run(
+                [sys.executable, "-m", "forkpoint.attestation", str(dsse_json), "--key-env", "FP_TEST_KEY"],
+                capture_output=True, text=True, env=env_wrong, check=False,
+            )
+            self.assertEqual(p_dsse_bad.returncode, 1)
+            self.assertFalse(json.loads(p_dsse_bad.stdout)["valid"])
+
+            # 5. Missing or malformed JSON file -> CLI exit 2 without traceback
+            p_miss = subprocess.run([sys.executable, "-m", "forkpoint.attestation", str(td_path / "nope.json")],
+                                    capture_output=True, text=True, check=False)
+            self.assertEqual(p_miss.returncode, 2)
+            self.assertNotIn("Traceback", p_miss.stderr)
+
+    def test_diff_base_incremental_audit_scoping_and_ref_validation(self):
+        import sys
+        import tempfile
+        from forkpoint.audit import audit_repository
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td) / "inc_repo"
+            repo.mkdir()
+            env = {
+                "GIT_AUTHOR_NAME": "Test", "GIT_AUTHOR_EMAIL": "t@example.com",
+                "GIT_COMMITTER_NAME": "Test", "GIT_COMMITTER_EMAIL": "t@example.com",
+                "PATH": "/usr/bin:/bin:/opt/homebrew/bin",
+            }
+            subprocess.run(["git", "init", "-b", "main"], cwd=repo, env=env, check=True, stdout=subprocess.DEVNULL)
+            (repo / "base_only.py").write_text("def old_fn(x):\n    return x >= 5\n", encoding="utf-8")
+            subprocess.run(["git", "add", "."], cwd=repo, env=env, check=True)
+            subprocess.run(["git", "commit", "-m", "c1"], cwd=repo, env=env, check=True, stdout=subprocess.DEVNULL)
+            c1 = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, env=env, capture_output=True, text=True, check=True).stdout.strip()
+
+            (repo / "changed_only.py").write_text("def new_fn(y):\n    return y >= 10\n", encoding="utf-8")
+            subprocess.run(["git", "add", "."], cwd=repo, env=env, check=True)
+            subprocess.run(["git", "commit", "-m", "c2"], cwd=repo, env=env, check=True, stdout=subprocess.DEVNULL)
+
+            full_rep = audit_repository(repo, authorized_root=td)
+            inc_rep = audit_repository(repo, authorized_root=td, diff_base=c1)
+            self.assertEqual(full_rep["files_indexed"], 2)
+            self.assertEqual(inc_rep["files_indexed"], 1)
+            self.assertEqual(inc_rep["diff_scope"]["changed_files"], ["changed_only.py"])
+            self.assertEqual({w["path"] for w in inc_rep["boundary_witnesses"]}, {"changed_only.py"})
+
+            # CLI rejects Git flag-injection ref starting with '-' cleanly (exit 2, no traceback)
+            p_inj = subprocess.run(
+                [sys.executable, "-m", "forkpoint.audit", str(repo), "--authorized-root", str(td), "--diff-base", "--exec=evil"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(p_inj.returncode, 2)
+            self.assertNotIn("Traceback", p_inj.stderr)
+
+    def test_sa_fuzzer_metamorphic_invariance_and_ast_recursion_bomb_resilience(self):
+        from forkpoint.repository import Source
+        from forkpoint.witness import witnesses
+
+        # SA-Fuzzer (ASE '26) semantic-preserving mutations:
+        # 1. Original
+        orig = Source(
+            repo="meta", path="a.py",
+            text="def allow(limit):\n    if limit >= 10:\n        return True\n    return False\n",
+        )
+        # 2. Alpha-renaming + comments + whitespace + dead branch
+        mutated = Source(
+            repo="meta", path="a.py",
+            text=(
+                "# Leading comment\n"
+                "def allow(threshold_val):\n"
+                "    # inline comment\n"
+                "    if threshold_val >= 10:\n"
+                "        return True\n"
+                "    return False\n"
+            ),
+        )
+        w_orig = witnesses(orig)
+        w_mut = witnesses(mutated)
+        self.assertEqual(len(w_orig), len(w_mut))
+        self.assertEqual(w_orig[0].argument, w_mut[0].argument)
+        self.assertEqual(w_orig[0].comparison, w_mut[0].comparison)
+        self.assertEqual(w_orig[0].expected, w_mut[0].expected)
+        self.assertEqual(w_orig[0].alternative, w_mut[0].alternative)
+
+        # Adversarial AST recursion bomb: must abstain gracefully without unhandled RecursionError
+        bomb_text = "def bomb(x):\n    return " + "(" * 1500 + "x >= 5" + ")" * 1500 + "\n"
+        bomb = Source(repo="meta", path="bomb.py", text=bomb_text)
+        res = witnesses(bomb)
+        self.assertIsInstance(res, list)
+
+
 if __name__ == "__main__":
     unittest.main()

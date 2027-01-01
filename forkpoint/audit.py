@@ -206,6 +206,8 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
     )
     health = compute_health_score({"summary": {
         "contract_violations": len(contract_violations),
+        "trojan_source_findings": len(trojan_source),
+        "redos_findings": len(redos_findings),
         "historical_regressions": len(regressions),
         "dead_state_functions": dead_state_fns,
         "commutativity_counterexamples": comm_violations,
@@ -1359,6 +1361,8 @@ html[data-theme="dark"] .hm-cell.heat-high {{ color: #fda4af; }}
     <div class="policy-checks">
       <label class="policy-chk"><input type="checkbox" id="pol-regressions" checked onchange="evaluatePolicySim()"> Fail on Regressions</label>
       <label class="policy-chk"><input type="checkbox" id="pol-contracts" checked onchange="evaluatePolicySim()"> Fail on Contracts</label>
+      <label class="policy-chk"><input type="checkbox" id="pol-trojan_source" checked onchange="evaluatePolicySim()"> Fail on Trojan Source</label>
+      <label class="policy-chk"><input type="checkbox" id="pol-redos" checked onchange="evaluatePolicySim()"> Fail on ReDoS</label>
       <label class="policy-chk"><input type="checkbox" id="pol-dead_states" checked onchange="evaluatePolicySim()"> Fail on Dead States</label>
       <label class="policy-chk"><input type="checkbox" id="pol-idempotence" onchange="evaluatePolicySim()"> Fail on Idempotence</label>
       <label class="policy-chk"><input type="checkbox" id="pol-commutativity" onchange="evaluatePolicySim()"> Fail on Commutativity</label>
@@ -1514,8 +1518,37 @@ function updateTriageCounts() {{
       + (counts.muted > 0 ? ' · ' + counts.muted + ' muted' : '');
   }}
 }}
-function openDiffModal() {{ document.getElementById('diff-modal').classList.add('open'); }}
-function closeDiffModal() {{ document.getElementById('diff-modal').classList.remove('open'); }}
+let _modalReturnFocus = null;
+let _activeModalId = '';
+const _MODAL_IDS = ['inspector', 'cmdk', 'diff-modal', 'sim-modal', 'policy-modal', 'shortcuts-modal'];
+function _getModalFocusables(modalEl) {{
+  if (!modalEl || !modalEl.querySelectorAll) return [];
+  return Array.from(modalEl.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+    .filter(el => el.style.display !== 'none');
+}}
+function openModalById(id, focusEl) {{
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (!_activeModalId && document.activeElement) _modalReturnFocus = document.activeElement;
+  _activeModalId = id;
+  el.classList.add('open');
+  const target = focusEl || _getModalFocusables(el)[0];
+  if (target && target.focus) setTimeout(() => target.focus(), 15);
+}}
+function closeModalById(id) {{
+  const el = document.getElementById(id);
+  if (!el || !el.classList.contains('open')) return;
+  el.classList.remove('open');
+  const stillOpen = _MODAL_IDS.find(mid => {{ const m = document.getElementById(mid); return m && m.classList.contains('open'); }});
+  _activeModalId = stillOpen || '';
+  if (!_activeModalId && _modalReturnFocus && _modalReturnFocus.focus) {{
+    const prev = _modalReturnFocus;
+    _modalReturnFocus = null;
+    setTimeout(() => prev.focus(), 10);
+  }}
+}}
+function openDiffModal() {{ openModalById('diff-modal', document.getElementById('diff-file-input')); }}
+function closeDiffModal() {{ closeModalById('diff-modal'); }}
 function escHtml(s) {{
   return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }}
@@ -1527,6 +1560,12 @@ function extractFindingMap(rep) {{
   }};
   for (const cv of (rep.contract_violations || [])) {{
     add('contract', [cv.rule_id, cv.path, cv.function, cv.kind], true, cv.path, cv.function, (cv.rule_id || '') + ': ' + (cv.reason || ''));
+  }}
+  for (const ts of (rep.trojan_source_findings || [])) {{
+    add('trojan_source', [ts.path, ts.line, ts.kind, ts.cve], true, ts.path, ts.kind || 'unicode', (ts.cve || 'Unicode') + ': ' + (ts.escaped_line || ''));
+  }}
+  for (const rd of (rep.redos_findings || [])) {{
+    add('redos', [rd.path, rd.line, rd.kind, rd.pattern], true, rd.path, rd.call || 'regex', (rd.kind || 'regex') + ': ' + (rd.pattern || ''));
   }}
   for (const r of (rep.historical_regressions || [])) {{
     add('regression', [r.path, r.function, r.events], true, r.path, r.function, 'events=' + JSON.stringify(r.events || []));
@@ -1607,18 +1646,17 @@ function openInspector(btn) {{
   }} catch (e) {{
     document.getElementById('inspector-body').textContent = raw;
   }}
-  document.getElementById('inspector').classList.add('open');
+  openModalById('inspector');
 }}
-function closeInspector() {{ document.getElementById('inspector').classList.remove('open'); }}
+function closeInspector() {{ closeModalById('inspector'); }}
 
 function openCmdk() {{
-  document.getElementById('cmdk').classList.add('open');
   const inp = document.getElementById('cmdk-input');
   inp.value = '';
   filterCmdk();
-  setTimeout(() => inp.focus(), 20);
+  openModalById('cmdk', inp);
 }}
-function closeCmdk() {{ document.getElementById('cmdk').classList.remove('open'); }}
+function closeCmdk() {{ closeModalById('cmdk'); }}
 function filterCmdk() {{
   const q = document.getElementById('cmdk-input').value.trim().toLowerCase();
   for (const item of document.querySelectorAll('#cmdk-list .cmdk-item')) {{
@@ -1689,9 +1727,9 @@ function openSimulator(btn) {{
   if (slider) {{ slider.min = String(minVal); slider.max = String(maxVal); slider.value = String(bound); }}
   if (num) {{ num.value = String(bound); }}
   updateSimulator(bound);
-  document.getElementById('sim-modal').classList.add('open');
+  openModalById('sim-modal', document.getElementById('sim-slider'));
 }}
-function closeSimulator() {{ document.getElementById('sim-modal').classList.remove('open'); }}
+function closeSimulator() {{ closeModalById('sim-modal'); }}
 function stepSim(delta) {{
   if (!simWitness) return;
   const num = document.getElementById('sim-num');
@@ -1889,15 +1927,17 @@ function downloadAllTests() {{
 
 function openPolicyModal() {{
   evaluatePolicySim();
-  document.getElementById('policy-modal').classList.add('open');
+  openModalById('policy-modal');
 }}
-function closePolicyModal() {{ document.getElementById('policy-modal').classList.remove('open'); }}
+function closePolicyModal() {{ closeModalById('policy-modal'); }}
 function evaluatePolicySim() {{
   const rep = JSON.parse(document.getElementById('audit-json').textContent || '{{}}');
   const summary = rep.summary || {{}};
   const rules = [
     ['regressions', 'historical_regressions', 'regression'],
     ['contracts', 'contract_violations', 'contract'],
+    ['trojan_source', 'trojan_source_findings', 'contract'],
+    ['redos', 'redos_findings', 'contract'],
     ['dead_states', 'dead_state_functions', 'dead_state'],
     ['idempotence', 'idempotence_counterexamples', 'idempotence'],
     ['commutativity', 'commutativity_counterexamples', 'commutativity']
@@ -1980,8 +2020,8 @@ function triageFocusedCard(state) {{
   return false;
 }}
 
-function openShortcuts() {{ document.getElementById('shortcuts-modal').classList.add('open'); }}
-function closeShortcuts() {{ document.getElementById('shortcuts-modal').classList.remove('open'); }}
+function openShortcuts() {{ openModalById('shortcuts-modal'); }}
+function closeShortcuts() {{ closeModalById('shortcuts-modal'); }}
 
 document.addEventListener('keydown', (e) => {{
   const tag = (e.target && e.target.tagName || '').toLowerCase();
@@ -1993,6 +2033,18 @@ document.addEventListener('keydown', (e) => {{
     return;
   }}
   if (e.key === 'Escape') {{ closeInspector(); closeCmdk(); closeDiffModal(); closeSimulator(); closePolicyModal(); closeShortcuts(); return; }}
+  if (e.key === 'Tab' && _activeModalId) {{
+    const modalEl = document.getElementById(_activeModalId);
+    const focusables = _getModalFocusables(modalEl);
+    if (focusables.length) {{
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {{ e.preventDefault(); last.focus(); }}
+      else if (!e.shiftKey && document.activeElement === last) {{ e.preventDefault(); first.focus(); }}
+    }}
+    return;
+  }}
+  if (_activeModalId) return;
   if (inInput) return;
   const k = e.key.toLowerCase();
   if (e.key === '/') {{ e.preventDefault(); document.getElementById('q').focus(); }}
@@ -2094,10 +2146,10 @@ function filterCards() {{
   const af = document.getElementById('active-filters');
   if (af) {{
     const parts = [];
-    if (activeFile) parts.push('file: ' + activeFile);
-    if (activeLang) parts.push('lang: ' + activeLang);
-    if (activeTriage !== 'all') parts.push('triage: ' + activeTriage);
-    if (activePreset) parts.push('preset: ' + activePreset);
+    if (activeFile) parts.push('file: ' + escHtml(activeFile));
+    if (activeLang) parts.push('lang: ' + escHtml(activeLang));
+    if (activeTriage !== 'all') parts.push('triage: ' + escHtml(activeTriage));
+    if (activePreset) parts.push('preset: ' + escHtml(activePreset));
     af.innerHTML = 'Showing <strong id="visible-count">' + visible + '</strong> of {total_cards}'
       + (parts.length ? ' &middot; ' + parts.join(' &middot; ') : '');
   }}
@@ -2209,7 +2261,7 @@ def main():
     parser.add_argument(
         "--fail-on",
         default="",
-        help="comma-separated CI policy gates that exit 2 if triggered: regressions,idempotence,commutativity,dead_states,contracts,trojan_source,invariants,all",
+        help="comma-separated CI policy gates that exit 2 if triggered: regressions,idempotence,commutativity,dead_states,contracts,trojan_source,redos,invariants,all",
     )
     parser.add_argument(
         "--sign-key-env",

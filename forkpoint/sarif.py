@@ -48,6 +48,16 @@ RULES = [
         "shortDescription": {"text": "Committed code violated a declarative safety, liveness, monotonicity, or boundary contract"},
         "defaultConfiguration": {"level": "error"},
     },
+    {
+        "id": "FP009", "name": "TrojanSourceUnicodeAttack",
+        "shortDescription": {"text": "Suspicious Unicode bidi control character or mixed-script homoglyph identifier (CVE-2021-42574 / CVE-2021-42694)"},
+        "defaultConfiguration": {"level": "error"},
+    },
+    {
+        "id": "FP010", "name": "CatastrophicBacktrackingReDoS",
+        "shortDescription": {"text": "Regular expression literal exhibits nested quantifier or overlapping alternation ReDoS risk"},
+        "defaultConfiguration": {"level": "warning"},
+    },
 ]
 
 
@@ -108,6 +118,12 @@ def render_audit_sarif(report: dict) -> dict:
         line = cv["evidence"][0]["start_line"] if cv.get("evidence") else 1
         _add("FP008", "error", cv.get("path", "unknown"), line,
              f"Contract `{cv['rule_id']}` ({cv['kind']}) violated in `{cv['function']}`: {cv['reason']}")
+    for ts in report.get("trojan_source_findings", []):
+        _add("FP009", "error", str(ts.get("path", "unknown")), int(ts.get("line", 1) or 1),
+             f"Trojan Source ({ts.get('cve', 'Unicode')}) {ts.get('kind', 'unicode')}: {ts.get('escaped_line', '')}")
+    for rd in report.get("redos_findings", []):
+        _add("FP010", "warning", str(rd.get("path", "unknown")), int(rd.get("line", 1) or 1),
+             f"ReDoS ({rd.get('kind', 'regex')}) in `{rd.get('call', 'regex')}` pattern `{rd.get('pattern', '')}`: {rd.get('reason', '')}")
 
     return {
         "$schema": SARIF_SCHEMA,

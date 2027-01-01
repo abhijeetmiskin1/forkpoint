@@ -12,6 +12,8 @@ def compute_health_score(report: dict) -> dict:
     summary = report.get("summary", {})
     deductions = {
         "contract_violations": min(60, int(summary.get("contract_violations", 0)) * 20),
+        "trojan_source_findings": min(60, int(summary.get("trojan_source_findings", 0)) * 25),
+        "redos_findings": min(45, int(summary.get("redos_findings", 0)) * 15),
         "historical_regressions": min(45, int(summary.get("historical_regressions", 0)) * 15),
         "dead_state_functions": min(30, int(summary.get("dead_state_functions", 0)) * 10),
         "commutativity_counterexamples": min(24, int(summary.get("commutativity_counterexamples", 0)) * 8),
@@ -45,13 +47,25 @@ def _fp(category: str, parts: list[object]) -> str:
 def finding_fingerprints(report: dict) -> dict[str, dict]:
     """Extract stable SHA-256 fingerprints for all actionable findings in an audit report."""
     out: dict[str, dict] = {}
-    blocking_cats = {"contract", "regression", "dead_state", "commutativity", "idempotence"}
+    blocking_cats = {"contract", "trojan_source", "redos", "regression", "dead_state", "commutativity", "idempotence"}
 
     for cv in report.get("contract_violations", []):
         key = _fp("contract", [cv.get("rule_id"), cv.get("path"), cv.get("function"), cv.get("kind")])
         out[key] = {"fingerprint": key, "category": "contract", "blocking": True,
                     "path": cv.get("path", ""), "function": cv.get("function", ""),
                     "detail": f"{cv.get('rule_id', '')}: {cv.get('reason', '')}"}
+
+    for ts in report.get("trojan_source_findings", []):
+        key = _fp("trojan_source", [ts.get("path"), ts.get("line"), ts.get("kind"), ts.get("cve")])
+        out[key] = {"fingerprint": key, "category": "trojan_source", "blocking": True,
+                    "path": ts.get("path", ""), "function": ts.get("kind", "unicode"),
+                    "detail": f"{ts.get('cve', 'Unicode')} line {ts.get('line', 0)}: {ts.get('escaped_line', '')}"}
+
+    for rd in report.get("redos_findings", []):
+        key = _fp("redos", [rd.get("path"), rd.get("line"), rd.get("kind"), rd.get("pattern")])
+        out[key] = {"fingerprint": key, "category": "redos", "blocking": True,
+                    "path": rd.get("path", ""), "function": rd.get("call", "regex"),
+                    "detail": f"{rd.get('kind', 'regex')} `{rd.get('pattern', '')}`: {rd.get('reason', '')}"}
 
     for reg in report.get("historical_regressions", []):
         key = _fp("regression", [reg.get("path"), reg.get("function"), reg.get("events")])

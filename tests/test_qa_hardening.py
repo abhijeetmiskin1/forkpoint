@@ -1227,6 +1227,140 @@ class TestQAHardening(unittest.TestCase):
         self.assertEqual(js_hits[0]["kind"], "overlapping_alternation")
         self.assertEqual(js_hits[0]["language"], "TypeScript")
 
+    def test_sarif_baseline_and_presenters_cover_trojan_source_and_redos(self):
+        from forkpoint.baseline import compute_health_score, diff_audits
+        from forkpoint.present import render_findings_csv, render_pr_markdown, render_status_badge_svg
+        from forkpoint.sarif import render_audit_sarif
+
+        base_report = {
+            "repo": "demo",
+            "revision": "aaaaaaaaaaaa",
+            "languages": ["Python"],
+            "files_indexed": 1,
+            "summary": {"trojan_source_findings": 0, "redos_findings": 0},
+            "scorecard": {"total_witnesses": 0, "total_invariant_violations": 0},
+            "trojan_source_findings": [],
+            "redos_findings": [],
+        }
+        curr_report = {
+            **base_report,
+            "revision": "bbbbbbbbbbbb",
+            "summary": {"trojan_source_findings": 1, "redos_findings": 1},
+            "trojan_source_findings": [{
+                "path": "auth.py",
+                "line": 7,
+                "kind": "bidi_override",
+                "cve": "CVE-2021-42574",
+                "escaped_line": "if role == '\\u202eadmin':",
+            }],
+            "redos_findings": [{
+                "path": "validator.py",
+                "line": 12,
+                "language": "Python",
+                "call": "re.match",
+                "kind": "nested_quantifier",
+                "pattern": "^([a-z]+)+$",
+                "reason": "Nested quantifier can cause exponential backtracking",
+            }],
+        }
+
+        sarif = render_audit_sarif(curr_report)
+        rule_ids = {r["id"] for r in sarif["runs"][0]["tool"]["driver"]["rules"]}
+        self.assertIn("FP009", rule_ids)
+        self.assertIn("FP010", rule_ids)
+        res_ids = {r["ruleId"] for r in sarif["runs"][0]["results"]}
+        self.assertEqual(res_ids, {"FP009", "FP010"})
+        for r in sarif["runs"][0]["results"]:
+            self.assertGreaterEqual(r["locations"][0]["physicalLocation"]["region"]["startLine"], 1)
+
+        health = compute_health_score(curr_report)
+        self.assertLess(health["score"], 100)
+        self.assertIn("trojan_source_findings", health["deductions"])
+        self.assertIn("redos_findings", health["deductions"])
+
+        diff = diff_audits(base_report, curr_report)
+        self.assertEqual(diff["summary"]["new_count"], 2)
+        self.assertEqual(diff["summary"]["new_blocking_count"], 2)
+
+        md = render_pr_markdown(curr_report)
+        self.assertIn("REVIEW (2 finding(s) flagged)", md)
+        self.assertIn("Trojan Source Findings (1)", md)
+        self.assertIn("Static ReDoS Findings (1)", md)
+        csv_text = render_findings_csv(curr_report)
+        self.assertIn("trojan_source,Unicode,auth.py,7", csv_text)
+        self.assertIn("redos,Python,validator.py,12", csv_text)
+        badge = render_status_badge_svg(curr_report)
+        self.assertIn("#e11d48", badge)
+
+    def test_mcp_audit_supports_witness_yaml_and_rejects_diff_base_flag_injection(self):
+        from forkpoint.mcp_server import handle_message
+
+        repo = Path(__file__).resolve().parent.parent
+        resp = handle_message({
+            "jsonrpc": "2.0",
+            "id": 101,
+            "method": "tools/call",
+            "params": {
+                "name": "forkpoint_audit_repo",
+                "arguments": {"repo_path": str(repo), "format": "witness-yaml", "diff_base": "HEAD~1"},
+            },
+        }, authorized_root=repo.parent)
+        self.assertIsNotNone(resp)
+        self.assertIn("result", resp)
+        payload = json.loads(resp["result"]["content"][0]["text"])
+        self.assertEqual(payload["format"], "witness-yaml")
+        self.assertIn("SV-COMP Verification Witnesses 2.0", payload["yaml"])
+
+        bad = handle_message({
+            "jsonrpc": "2.0",
+            "id": 102,
+            "method": "tools/call",
+            "params": {
+                "name": "forkpoint_audit_repo",
+                "arguments": {"repo_path": str(repo), "diff_base": "--exec=id"},
+            },
+        }, authorized_root=repo.parent)
+        self.assertIn("error", bad)
+        self.assertEqual(bad["error"]["code"], -32602)
+
+    def test_all_cli_entry_points_support_version_flag(self):
+        import sys
+
+        modules = (
+            "forkpoint.audit",
+            "forkpoint.attestation",
+            "forkpoint.demo",
+            "forkpoint.mcp_server",
+            "forkpoint.baseline",
+            "forkpoint.contracts",
+            "forkpoint.repair",
+            "forkpoint.patch_gate",
+            "forkpoint.selfplay",
+        )
+        for mod in modules:
+            proc = subprocess.run([sys.executable, "-m", mod, "--version"], capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, f"{mod} --version failed: {proc.stderr}")
+            self.assertIn("forkpoint ", proc.stdout)
+
+    def test_html_dashboard_modal_focus_trap_and_xss_escaped_filters(self):
+        from forkpoint.audit import render_audit_html
+
+        html_out = render_audit_html({
+            "repo": "xss-check",
+            "revision": "1234567890ab",
+            "languages": ["Python"],
+            "files_indexed": 1,
+            "summary": {},
+            "scorecard": {"health_score": 100, "health_grade": "A"},
+        })
+        self.assertIn("openModalById", html_out)
+        self.assertIn("closeModalById", html_out)
+        self.assertIn("e.key === 'Tab' && _activeModalId", html_out)
+        self.assertIn("_modalReturnFocus", html_out)
+        self.assertIn("escHtml(activeFile)", html_out)
+        self.assertIn("pol-trojan_source", html_out)
+        self.assertIn("pol-redos", html_out)
+
 
 if __name__ == "__main__":
     unittest.main()

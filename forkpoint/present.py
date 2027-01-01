@@ -46,6 +46,8 @@ def _issue_total(report: dict) -> int:
         _invariant_count(report)
         + int(summary.get("historical_regressions", 0))
         + int(summary.get("contract_violations", 0))
+        + int(summary.get("trojan_source_findings", 0))
+        + int(summary.get("redos_findings", 0))
     )
 
 
@@ -77,6 +79,8 @@ def render_pr_markdown(report: dict) -> str:
         f"| Invariant Violations (Idempotence / Commutativity / Dead States) | {invariants} |",
         f"| Commit Regressions | {summary.get('historical_regressions', 0)} |",
         f"| Contract Violations | {summary.get('contract_violations', 0)} |",
+        f"| Trojan Source Findings | {summary.get('trojan_source_findings', 0)} |",
+        f"| Static ReDoS Findings | {summary.get('redos_findings', 0)} |",
         f"| Files Indexed | {report.get('files_indexed', 0)} |",
         "",
     ]
@@ -90,6 +94,30 @@ def render_pr_markdown(report: dict) -> str:
             lines.append(
                 f"| `{_md_cell(cv.get('rule_id', ''))}` | `{_md_cell(cv.get('path', ''))}` "
                 f"| `{_md_cell(cv.get('function', ''))}` | {_md_cell(cv.get('reason', ''))} |"
+            )
+        lines.append("\n</details>\n")
+
+    trojan = report.get("trojan_source_findings", [])
+    if trojan:
+        lines.append(f"<details open><summary><strong>Trojan Source Findings ({len(trojan)})</strong></summary>\n")
+        lines.append("| CVE | File:Line | Kind | Escaped Preview |")
+        lines.append("| :--- | :--- | :--- | :--- |")
+        for ts in trojan:
+            lines.append(
+                f"| `{_md_cell(ts.get('cve', 'Unicode'))}` | `{_md_cell(ts.get('path', ''))}:{ts.get('line', 0)}` "
+                f"| `{_md_cell(ts.get('kind', ''))}` | `{_md_cell(ts.get('escaped_line', ''))}` |"
+            )
+        lines.append("\n</details>\n")
+
+    redos = report.get("redos_findings", [])
+    if redos:
+        lines.append(f"<details open><summary><strong>Static ReDoS Findings ({len(redos)})</strong></summary>\n")
+        lines.append("| Language | File:Line | Call | Pattern | Reason |")
+        lines.append("| :--- | :--- | :--- | :--- | :--- |")
+        for rd in redos:
+            lines.append(
+                f"| {_md_cell(rd.get('language', ''))} | `{_md_cell(rd.get('path', ''))}:{rd.get('line', 0)}` "
+                f"| `{_md_cell(rd.get('call', ''))}` | `{_md_cell(rd.get('pattern', ''))}` | {_md_cell(rd.get('reason', ''))} |"
             )
         lines.append("\n</details>\n")
 
@@ -236,6 +264,12 @@ def render_findings_csv(report: dict) -> str:
             writer.writerow(["dead_state", "Python", rf.get("path", ""), "", rf.get("function", ""),
                              f"unreachable={rf.get('unreachable_declared_states')}",
                              repr(rf.get("reachable_states")), "dead_states_detected"])
+    for ts in report.get("trojan_source_findings", []):
+        writer.writerow(["trojan_source", "Unicode", ts.get("path", ""), ts.get("line", ""),
+                         ts.get("kind", ""), ts.get("escaped_line", ""), ts.get("cve", ""), "error"])
+    for rd in report.get("redos_findings", []):
+        writer.writerow(["redos", rd.get("language", ""), rd.get("path", ""), rd.get("line", ""),
+                         rd.get("call", ""), rd.get("reason", ""), rd.get("pattern", ""), rd.get("kind", "")])
     return buf.getvalue()
 
 

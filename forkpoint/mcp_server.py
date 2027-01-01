@@ -17,6 +17,7 @@ from .repair import synthesize_repository_repair
 from .repository import snapshot
 from .sarif import render_audit_sarif
 from .selfplay import export_repo_selfplay_jsonl
+from .witness_yaml import render_svcomp_witness_yaml
 
 
 SERVER_INFO = {"name": "forkpoint-verifier", "version": __version__}
@@ -30,7 +31,8 @@ TOOLS = [
             "type": "object",
             "properties": {
                 "repo_path": {"type": "string"},
-                "format": {"type": "string", "enum": ["json", "sarif", "intoto"], "default": "json"},
+                "format": {"type": "string", "enum": ["json", "sarif", "intoto", "witness-yaml"], "default": "json"},
+                "diff_base": {"type": "string", "description": "Optional Git revision to scope audit to changed files"},
             },
             "required": ["repo_path"],
         },
@@ -138,12 +140,20 @@ TOOLS = [
 
 def _call_tool(name: str, arguments: dict, authorized_root: Path) -> dict:
     if name == "forkpoint_audit_repo":
-        report = audit_repository(arguments["repo_path"], authorized_root=authorized_root)
+        diff_base = arguments.get("diff_base")
+        if diff_base is not None:
+            ref_check = str(diff_base).strip()
+            if not ref_check or ref_check.startswith("-") or ".." in ref_check or any(ch.isspace() for ch in ref_check):
+                raise ValueError(f"Invalid diff_base revision: {diff_base!r}")
+            diff_base = ref_check
+        report = audit_repository(arguments["repo_path"], authorized_root=authorized_root, diff_base=diff_base)
         fmt = arguments.get("format", "json")
         if fmt == "sarif":
             return render_audit_sarif(report)
         if fmt == "intoto":
             return to_intoto_statement(report)
+        if fmt == "witness-yaml":
+            return {"format": "witness-yaml", "yaml": render_svcomp_witness_yaml(report)}
         return report
     if name == "forkpoint_export_selfplay":
         pairs = export_repo_selfplay_jsonl(arguments["repo_path"], authorized_root=authorized_root)

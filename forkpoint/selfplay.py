@@ -172,7 +172,10 @@ def export_repo_selfplay_jsonl(repo_path: str | Path, *, authorized_root: str | 
 
 
 def main():
+    from . import __version__
+
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"forkpoint {__version__}")
     parser.add_argument("repository", type=Path)
     parser.add_argument("--authorized-root", type=Path, required=True)
     parser.add_argument("--out", type=Path, help="optional JSONL output path")

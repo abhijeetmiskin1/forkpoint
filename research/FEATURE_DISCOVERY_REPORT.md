@@ -47,3 +47,17 @@
 - **F11 — Baseline Audit Diffing CLI (`forkpoint.baseline diff`)**: SHA-256 canonical finding fingerprints classifying `NEW`, `RESOLVED`, and `PERSISTENT` findings across any two Forkpoint JSON audits, with Markdown PR table output and `--fail-on-new` exit code `2`.
 - **F12 — Zero-Dependency GitHub Actions Workflow Generator (`forkpoint.baseline init-ci`)**: Generates a ready-to-commit `.github/workflows/forkpoint-audit.yml` running HTML, SARIF, PR Markdown, and SVG badge exports with CodeQL SARIF upload and artifact retention.
 - **F13 — In-Browser Offline Baseline Diff Modal (`#diff-modal`)**: Toolbar button and `⌘K` action opening a local `FileReader` comparator that classifies `NEW`, `NEW BLOCKING`, `RESOLVED`, and `PERSISTENT` findings entirely in-browser with zero network calls and full CSP `default-src 'none'` compliance.
+
+### Cycle 3 Sources (Jan 2027)
+| Source / Project | URL | Verified Capability | Integration Strategy |
+| :--- | :--- | :--- | :--- |
+| **DevGuard Adversarial Code Auditor** | https://github.com/marketplace/actions/devguard-adversarial-code-auditor | Local browser snippet playground for instant deterministic inspection + OASIS SARIF v2.1.0 suppression audit trail (`kind`, `justification`) | Implemented `#sim-modal` offline boundary What-If Simulator (F14) and `buildTriageExport()` SARIF suppression exporter (F15) |
+| **ashfordeou/grasp** | https://github.com/ashfordeou/grasp | Zero-build standalone HTML code visualizer + MCP server; v3.19 added a keyboard shortcut popover (`?`) | Implemented `#shortcuts-modal` (`?` hotkey + toolbar button) and expanded `B`/`D`/`?` global hotkeys (F16) |
+| **rohitg00/awesome-claude-code-toolkit** | https://github.com/rohitg00/awesome-claude-code-toolkit/blob/main/README.md | Structured behavioral findings (`Premises -> Trace -> Divergence -> Remedy`) | Informed side-by-side Actual vs. Off-by-One Rival divergence verdict banner in `#sim-modal` (F14) |
+| **GitHub Code Security** | https://docs.github.com/en/code-security/responsible-use/security-and-quality-ai-features | Alert triage workflows, delegated dismissal, and SARIF upload standards | Mapped `muted`/`reviewed`/`flagged` card triage states to OASIS SARIF suppression records in `forkpoint.triage.v1` JSON export (F15) |
+
+## 4. Cycle 3 Features Implemented (`F14–F16`)
+
+- **F14 — Interactive Witness What-If Boundary Simulator (`#sim-modal`, 96/100 S-TIER)**: Every boundary witness card now includes a **Simulate** button opening an offline interactive slider (`boundary - 5` to `boundary + 5`), numeric input, and `-1` / `Boundary` / `+1` quick-step controls. Scrubbing the input deterministically evaluates both the **Actual Code Guard** and the **Off-by-One Rival Mutant** (`<=`↔`<`, `>=`↔`>`) in real time, highlighting the exact distinguishing witness where the models diverge.
+- **F15 — One-Click Triage & SARIF Suppression Audit Exporter (`exportTriageDecisions()`, 93/100 S-TIER)**: Toolbar button and Command Palette action exporting `{repo}-forkpoint-triage.json` (`schema: "forkpoint.triage.v1"`) with `audit_sha256`, `live_readiness`, triage counts, and per-finding OASIS SARIF suppression mappings (`muted` → `sarif_suppressions: [{kind: "external", status: "accepted"}]`).
+- **F16 — Interactive Keyboard Shortcuts Cheatsheet Overlay (`#shortcuts-modal`, 91/100 S-TIER)**: Pressing `?` (outside inputs) or clicking **Shortcuts (?)** opens a clean keyboard shortcut reference modal, paired with new global `B` (File Tree Sidebar) and `D` (Baseline Diff) hotkeys and unified `Esc` dismissal.

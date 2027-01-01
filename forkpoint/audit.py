@@ -362,6 +362,10 @@ def render_audit_html(report: dict) -> str:
         finding_key = hashlib.sha256(
             f"{kind}:{norm_path}:{title_html}:{raw_attr[:120]}".encode("utf-8")
         ).hexdigest()[:14]
+        sim_btn = (
+            f'<button class="mini-btn sim-btn" type="button" data-copy="{raw_attr}" onclick="openSimulator(this)">Simulate</button>'
+            if kind == "boundary" else ""
+        )
         cards_html.append(
             f'<article class="card" style="--i:{idx}" data-id="{finding_key}" '
             f'data-kind="{kind}" data-score-cat="{score_cat}" data-path="{esc(norm_path)}" data-lang="{esc(norm_lang)}" '
@@ -375,6 +379,7 @@ def render_audit_html(report: dict) -> str:
             f'<option value="flagged">Flagged</option>'
             f'<option value="muted">Muted</option>'
             f'</select>'
+            f'{sim_btn}'
             f'<button class="mini-btn inspect-btn" type="button" data-copy="{raw_attr}" data-title="{esc(tag_label)}" onclick="openInspector(this)">Inspect</button>'
             f'<button class="mini-btn" type="button" data-copy="{raw_attr}" onclick="copyFromAttr(this, \'Witness JSON copied\')">Copy</button>'
             f'</div>'
@@ -978,6 +983,24 @@ pre code {{ background: transparent; border: 0; padding: 0; }}
 .diff-row.new {{ border-left: 3.5px solid #f43f5e; }}
 .diff-row.resolved {{ border-left: 3.5px solid #10b981; }}
 .diff-file-input {{ width: 100%; padding: 10px; border: 1.5px dashed var(--silver-400); border-radius: 10px; background: var(--surface-alt); color: var(--ink); cursor: pointer; }}
+.sim-btn {{ border-color: rgba(0, 180, 255, 0.55); color: #0077b6; }}
+html[data-theme="dark"] .sim-btn {{ color: #38bdf8; }}
+.sim-controls {{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0; padding: 12px; border-radius: 12px; background: var(--surface-alt); border: 1px solid var(--silver-200); }}
+.sim-slider {{ flex: 1 1 200px; accent-color: var(--gold); cursor: pointer; }}
+.sim-num {{ width: 92px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--silver-200); background: var(--surface); color: var(--ink); font-family: ui-monospace, Menlo, monospace; font-weight: 700; }}
+.sim-grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }}
+.sim-panel {{ padding: 12px 14px; border-radius: 12px; background: var(--surface-alt); border: 1.5px solid var(--silver-200); }}
+.sim-panel.diverge {{ border-color: #f43f5e; background: rgba(244, 63, 94, 0.08); }}
+.sim-panel.agree {{ border-color: #10b981; }}
+.sim-panel h4 {{ margin: 0 0 6px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--silver-600); }}
+.sim-outcome {{ font-size: 1.15rem; font-weight: 800; font-family: ui-monospace, Menlo, monospace; color: var(--ink); margin-top: 6px; }}
+.sim-verdict {{ padding: 10px 14px; border-radius: 10px; font-weight: 750; font-size: 0.88rem; margin-top: 10px; }}
+.sim-verdict.diverge {{ background: rgba(244, 63, 94, 0.14); border: 1.5px solid #f43f5e; color: #be123c; }}
+html[data-theme="dark"] .sim-verdict.diverge {{ color: #fda4af; }}
+.sim-verdict.agree {{ background: rgba(16, 185, 129, 0.14); border: 1.5px solid #10b981; color: #047857; }}
+html[data-theme="dark"] .sim-verdict.agree {{ color: #6ee7b7; }}
+.kbd-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; margin-top: 10px; }}
+.kbd-row {{ display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--silver-200); font-size: 0.84rem; }}
 @media (max-width: 900px) {{
   .workspace {{ grid-template-columns: minmax(0, 1fr); }}
   .file-tree {{ position: static; max-height: 280px; }}
@@ -1008,7 +1031,7 @@ pre code {{ background: transparent; border: 0; padding: 0; }}
           <span>Files: <strong>{report.get("files_indexed", 0)}</strong></span>
           <span>Elapsed: <strong>{elapsed} ms</strong></span>
           <span>Cache Hit Rate: <strong>{hit_rate}</strong></span>
-          <span>Shortcuts: <kbd class="kbd">&#8984;K</kbd> <kbd class="kbd">/</kbd> <kbd class="kbd">T</kbd></span>
+          <span>Shortcuts: <kbd class="kbd">&#8984;K</kbd> <kbd class="kbd">/</kbd> <kbd class="kbd">T</kbd> <kbd class="kbd">B</kbd> <kbd class="kbd">D</kbd> <kbd class="kbd">?</kbd></span>
         </div>
       </div>
       <div class="seal">
@@ -1024,13 +1047,15 @@ pre code {{ background: transparent; border: 0; padding: 0; }}
       <button class="btn" type="button" onclick="downloadBlob('audit-markdown', '{safe_file_prefix}-forkpoint-pr.md', 'text/markdown')">PR Markdown</button>
       <button class="btn" type="button" onclick="downloadBlob('audit-mermaid', '{safe_file_prefix}-forkpoint.mmd', 'text/plain')">Mermaid</button>
       <button class="btn" type="button" onclick="downloadBlob('audit-csv', '{safe_file_prefix}-forkpoint.csv', 'text/csv')">CSV</button>
+      <button class="btn" type="button" onclick="exportTriageDecisions()">Export Triage</button>
       <button class="btn" type="button" data-copy="{esc(full_sha)}" onclick="copyFromAttr(this, 'Audit SHA-256 copied')">Copy SHA-256</button>
-      <button class="btn" type="button" onclick="openDiffModal()">Compare Baseline</button>
+      <button class="btn" type="button" onclick="openDiffModal()">Compare Baseline (D)</button>
       <button class="btn" type="button" onclick="openCmdk()">Commands (&#8984;K)</button>
       <button class="btn" type="button" onclick="toggleTheme()" id="theme-btn">Dark Mode (T)</button>
-      <button class="btn" type="button" onclick="toggleSidebar()">File Tree</button>
+      <button class="btn" type="button" onclick="toggleSidebar()">File Tree (B)</button>
       <button class="btn" type="button" onclick="toggleRgbAura()">RGB Aura</button>
       <button class="btn" type="button" onclick="toggleAllTests()">Tests</button>
+      <button class="btn" type="button" onclick="openShortcuts()">Shortcuts (?)</button>
       <button class="btn" type="button" onclick="window.print()">Print / PDF</button>
     </div>
   </header>
@@ -1111,8 +1136,9 @@ pre code {{ background: transparent; border: 0; padding: 0; }}
     <input id="cmdk-input" class="cmdk-input" type="search" placeholder="Type a command..." oninput="filterCmdk()">
     <div class="cmdk-list" id="cmdk-list">
       <button class="cmdk-item" type="button" onclick="closeCmdk();toggleTheme()"><span>Toggle Dark / Light Theme</span><kbd class="kbd">T</kbd></button>
-      <button class="cmdk-item" type="button" onclick="closeCmdk();toggleSidebar()"><span>Toggle File Tree Sidebar</span><kbd class="kbd">Sidebar</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();toggleSidebar()"><span>Toggle File Tree Sidebar</span><kbd class="kbd">B</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();resetFilters()"><span>Reset All Filters</span><kbd class="kbd">All</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();exportTriageDecisions()"><span>Export Triage &amp; SARIF Suppressions JSON</span><kbd class="kbd">Triage</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-markdown', '{safe_file_prefix}-forkpoint-pr.md', 'text/markdown')"><span>Download PR Markdown Summary</span><kbd class="kbd">.md</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-mermaid', '{safe_file_prefix}-forkpoint.mmd', 'text/plain')"><span>Download Mermaid stateDiagram-v2</span><kbd class="kbd">.mmd</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-csv', '{safe_file_prefix}-forkpoint.csv', 'text/csv')"><span>Download Findings CSV</span><kbd class="kbd">.csv</kbd></button>
@@ -1120,7 +1146,8 @@ pre code {{ background: transparent; border: 0; padding: 0; }}
       <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-json', '{safe_file_prefix}-forkpoint-audit.json', 'application/json')"><span>Download JSON Audit Report</span><kbd class="kbd">.json</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();toggleAllTests()"><span>Expand / Collapse Regression Tests</span><kbd class="kbd">Tests</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();toggleRgbAura()"><span>Toggle RGB Aura</span><kbd class="kbd">UI</kbd></button>
-      <button class="cmdk-item" type="button" onclick="closeCmdk();openDiffModal()"><span>Compare Against Baseline audit.json</span><kbd class="kbd">Diff</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();openDiffModal()"><span>Compare Against Baseline audit.json</span><kbd class="kbd">D</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();openShortcuts()"><span>Keyboard Shortcuts Cheatsheet</span><kbd class="kbd">?</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();window.print()"><span>Print / Save PDF</span><kbd class="kbd">Print</kbd></button>
     </div>
   </div>
@@ -1134,6 +1161,54 @@ pre code {{ background: transparent; border: 0; padding: 0; }}
     <p class="muted">Select any prior Forkpoint <code>audit.json</code> from your computer to classify <strong>NEW</strong>, <strong>RESOLVED</strong>, and <strong>PERSISTENT</strong> findings locally (zero upload, zero network).</p>
     <input id="diff-file-input" class="diff-file-input" type="file" accept=".json,application/json" onchange="handleBaselineFile(this)">
     <div id="diff-results" style="margin-top:12px;"><p class="muted">No baseline loaded yet.</p></div>
+  </div>
+</div>
+<div id="sim-modal" class="modal-backdrop" onclick="if(event.target===this)closeSimulator()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sim-title">
+    <div class="modal-head">
+      <h3 id="sim-title">Witness What-If Boundary Simulator</h3>
+      <button class="mini-btn" type="button" onclick="closeSimulator()">Esc</button>
+    </div>
+    <p class="muted" id="sim-meta">Scrub input values around the boundary to watch the actual guard and off-by-one rival mutant diverge (100% offline, zero execution).</p>
+    <div class="sim-controls">
+      <label for="sim-num" class="muted" id="sim-param-lbl">Input:</label>
+      <input id="sim-slider" class="sim-slider" type="range" step="1" oninput="updateSimulator(this.value)">
+      <input id="sim-num" class="sim-num" type="number" step="1" oninput="updateSimulator(this.value)">
+      <button class="mini-btn" type="button" onclick="stepSim(-1)">-1</button>
+      <button class="mini-btn inspect-btn" type="button" onclick="jumpSimBoundary()">Boundary</button>
+      <button class="mini-btn" type="button" onclick="stepSim(1)">+1</button>
+    </div>
+    <div class="sim-grid">
+      <div class="sim-panel" id="sim-actual-panel">
+        <h4>Actual Code Guard</h4>
+        <code id="sim-actual-expr"></code>
+        <div class="sim-outcome" id="sim-actual-out"></div>
+      </div>
+      <div class="sim-panel" id="sim-rival-panel">
+        <h4>Off-by-One Rival Mutant</h4>
+        <code id="sim-rival-expr"></code>
+        <div class="sim-outcome" id="sim-rival-out"></div>
+      </div>
+    </div>
+    <div class="sim-verdict" id="sim-verdict"></div>
+  </div>
+</div>
+<div id="shortcuts-modal" class="modal-backdrop" onclick="if(event.target===this)closeShortcuts()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+    <div class="modal-head">
+      <h3 id="shortcuts-title">Keyboard Shortcuts</h3>
+      <button class="mini-btn" type="button" onclick="closeShortcuts()">Esc</button>
+    </div>
+    <p class="muted">Fast offline navigation across witnesses, filters, baseline diff, and exports.</p>
+    <div class="kbd-grid">
+      <div class="kbd-row"><span>Command Palette</span><kbd class="kbd">&#8984;K / Ctrl+K</kbd></div>
+      <div class="kbd-row"><span>Focus Search</span><kbd class="kbd">/</kbd></div>
+      <div class="kbd-row"><span>Toggle Dark / Light Theme</span><kbd class="kbd">T</kbd></div>
+      <div class="kbd-row"><span>Toggle File Tree Sidebar</span><kbd class="kbd">B</kbd></div>
+      <div class="kbd-row"><span>Compare Baseline Diff</span><kbd class="kbd">D</kbd></div>
+      <div class="kbd-row"><span>Keyboard Shortcuts</span><kbd class="kbd">?</kbd></div>
+      <div class="kbd-row"><span>Close Active Modal</span><kbd class="kbd">Esc</kbd></div>
+    </div>
   </div>
 </div>
 
@@ -1358,6 +1433,135 @@ function focusTraceNode(node) {{
   if (cap) cap.textContent = node.dataset.detail || 'Selected state';
 }}
 
+let simWitness = null;
+function rivalOp(op) {{
+  const map = {{ '<': '<=', '<=': '<', '>': '>=', '>=': '>' }};
+  return map[op] || op;
+}}
+function evalCmp(val, op, bound) {{
+  if (op === '<') return val < bound;
+  if (op === '<=') return val <= bound;
+  if (op === '>') return val > bound;
+  if (op === '>=') return val >= bound;
+  return val === bound;
+}}
+function openSimulator(btn) {{
+  try {{
+    simWitness = JSON.parse(btn.getAttribute('data-copy') || '{{}}');
+  }} catch (e) {{
+    showToast('Unable to parse witness');
+    return;
+  }}
+  const bound = Number(simWitness.argument);
+  const param = simWitness.parameter || 'x';
+  const fn = simWitness.function || param;
+  const lang = simWitness.language || 'Code';
+  document.getElementById('sim-title').textContent = 'What-If Simulator: ' + fn + ' (' + lang + ')';
+  document.getElementById('sim-meta').textContent = (simWitness.path || '') + ':' + (simWitness.line || '') + ' — scrub ' + param + ' around boundary ' + bound;
+  document.getElementById('sim-param-lbl').textContent = param + ' =';
+  const slider = document.getElementById('sim-slider');
+  const num = document.getElementById('sim-num');
+  const minVal = bound - 5;
+  const maxVal = bound + 5;
+  if (slider) {{ slider.min = String(minVal); slider.max = String(maxVal); slider.value = String(bound); }}
+  if (num) {{ num.value = String(bound); }}
+  updateSimulator(bound);
+  document.getElementById('sim-modal').classList.add('open');
+}}
+function closeSimulator() {{ document.getElementById('sim-modal').classList.remove('open'); }}
+function stepSim(delta) {{
+  if (!simWitness) return;
+  const num = document.getElementById('sim-num');
+  const cur = Number(num ? num.value : simWitness.argument);
+  updateSimulator((isNaN(cur) ? Number(simWitness.argument) : cur) + delta);
+}}
+function jumpSimBoundary() {{
+  if (!simWitness) return;
+  updateSimulator(Number(simWitness.argument));
+}}
+function updateSimulator(rawVal) {{
+  if (!simWitness) return;
+  const v = Number(rawVal);
+  if (isNaN(v)) return;
+  const bound = Number(simWitness.argument);
+  const op = String(simWitness.comparison || '>=');
+  const rop = rivalOp(op);
+  const param = String(simWitness.parameter || 'x');
+  const slider = document.getElementById('sim-slider');
+  const num = document.getElementById('sim-num');
+  if (slider && v >= Number(slider.min) && v <= Number(slider.max)) slider.value = String(v);
+  if (num) num.value = String(v);
+  const actAtB = evalCmp(bound, op, bound);
+  const actRes = evalCmp(v, op, bound);
+  const rivRes = evalCmp(v, rop, bound);
+  const actOut = actRes === actAtB ? simWitness.expected : simWitness.alternative;
+  const rivOut = rivRes === actAtB ? simWitness.expected : simWitness.alternative;
+  const diverges = actRes !== rivRes;
+  document.getElementById('sim-actual-expr').textContent = param + ' ' + op + ' ' + bound + '  ->  ' + String(actRes);
+  document.getElementById('sim-rival-expr').textContent = param + ' ' + rop + ' ' + bound + '  ->  ' + String(rivRes);
+  document.getElementById('sim-actual-out').textContent = JSON.stringify(actOut);
+  document.getElementById('sim-rival-out').textContent = JSON.stringify(rivOut);
+  const ap = document.getElementById('sim-actual-panel');
+  const rp = document.getElementById('sim-rival-panel');
+  const vd = document.getElementById('sim-verdict');
+  if (ap) {{ ap.classList.toggle('diverge', diverges); ap.classList.toggle('agree', !diverges); }}
+  if (rp) {{ rp.classList.toggle('diverge', diverges); rp.classList.toggle('agree', !diverges); }}
+  if (vd) {{
+    vd.className = 'sim-verdict ' + (diverges ? 'diverge' : 'agree');
+    vd.textContent = diverges
+      ? 'DISTINGUISHING WITNESS (' + param + ' = ' + v + '): Actual and off-by-one rival diverge!'
+      : 'Models Agree (' + param + ' = ' + v + '): Both actual and rival return ' + JSON.stringify(actOut) + '.';
+  }}
+}}
+
+function buildTriageExport() {{
+  const rep = JSON.parse(document.getElementById('audit-json').textContent || '{{}}');
+  const counts = {{ open: 0, reviewed: 0, flagged: 0, muted: 0 }};
+  const decisions = [];
+  for (const card of document.querySelectorAll('#cards .card[data-id]')) {{
+    const state = card.dataset.triage || 'open';
+    counts[state] = (counts[state] || 0) + 1;
+    if (state !== 'open') {{
+      const item = {{
+        id: card.dataset.id,
+        path: card.dataset.path || '',
+        kind: card.dataset.kind || '',
+        triage: state,
+        sarif_status: state === 'muted' ? 'suppressed' : (state === 'reviewed' ? 'reviewed' : 'action_required')
+      }};
+      if (state === 'muted') {{
+        item.sarif_suppressions = [{{ kind: 'external', status: 'accepted', justification: 'Muted in Forkpoint dashboard triage' }}];
+      }}
+      decisions.push(item);
+    }}
+  }}
+  const pill = document.getElementById('live-readiness');
+  return {{
+    schema: 'forkpoint.triage.v1',
+    repo: rep.repo || '',
+    revision: rep.revision || '',
+    audit_sha256: rep.audit_sha256 || '',
+    live_readiness: pill ? pill.textContent : '',
+    counts: counts,
+    decisions: decisions
+  }};
+}}
+function exportTriageDecisions() {{
+  const payload = buildTriageExport();
+  const data = JSON.stringify(payload, null, 2);
+  const filename = '{safe_file_prefix}-forkpoint-triage.json';
+  const blob = new Blob([data], {{ type: 'application/json' }});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('Exported ' + payload.decisions.length + ' triage decision(s)');
+  return payload;
+}}
+
+function openShortcuts() {{ document.getElementById('shortcuts-modal').classList.add('open'); }}
+function closeShortcuts() {{ document.getElementById('shortcuts-modal').classList.remove('open'); }}
+
 document.addEventListener('keydown', (e) => {{
   const tag = (e.target && e.target.tagName || '').toLowerCase();
   const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
@@ -1367,10 +1571,13 @@ document.addEventListener('keydown', (e) => {{
     if (open) closeCmdk(); else openCmdk();
     return;
   }}
-  if (e.key === 'Escape') {{ closeInspector(); closeCmdk(); closeDiffModal(); return; }}
+  if (e.key === 'Escape') {{ closeInspector(); closeCmdk(); closeDiffModal(); closeSimulator(); closeShortcuts(); return; }}
   if (inInput) return;
   if (e.key === '/') {{ e.preventDefault(); document.getElementById('q').focus(); }}
   if (e.key.toLowerCase() === 't') {{ toggleTheme(); }}
+  if (e.key.toLowerCase() === 'b') {{ toggleSidebar(); }}
+  if (e.key.toLowerCase() === 'd') {{ openDiffModal(); }}
+  if (e.key === '?') {{ e.preventDefault(); const open = document.getElementById('shortcuts-modal').classList.contains('open'); if (open) closeShortcuts(); else openShortcuts(); }}
 }});
 
 function showToast(msg) {{

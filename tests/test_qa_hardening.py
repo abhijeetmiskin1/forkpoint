@@ -353,6 +353,130 @@ class TestQAHardening(unittest.TestCase):
         )
         self.assertEqual(language_witnesses(rust_neg), [])
 
+    @unittest.skipUnless(shutil.which("osascript"), "macOS JavaScriptCore required")
+    def test_cycle3_simulator_triage_export_and_shortcuts_live_jsc(self):
+        report = {
+            "status": "audited",
+            "repo": "cycle3-demo",
+            "revision": "c3c3c3c3c3c3",
+            "languages": ["Python", "TypeScript"],
+            "files_indexed": 2,
+            "audit_sha256": "3" * 64,
+            "telemetry": {"elapsed_ms": 1.5, "analysis_cache": {"hit_rate": 0.5}},
+            "summary": {"contract_violations": 1, "boundary_witnesses": 1},
+            "scorecard": {"total_witnesses": 1, "total_invariant_violations": 0},
+            "boundary_witnesses": [{
+                "path": "calc.py", "language": "Python", "line": 4, "function": "clamp",
+                "parameter": "len(items)", "comparison": ">=", "argument": 10,
+                "expected": True, "alternative": False,
+            }],
+            "stateful_witnesses": [], "composed_witnesses": [], "idempotence_findings": [],
+            "commutativity_findings": [], "reachability_findings": [], "historical_regressions": [],
+            "contract_violations": [{
+                "rule_id": "C1", "path": "auth.py", "function": "verify", "kind": "invariant",
+                "status": "violated", "reason": "bypass",
+                "evidence": [{"path": "auth.py", "start_line": 5, "end_line": 5}],
+            }],
+            "exported_tests": {},
+        }
+        html_doc = render_audit_html(report)
+        self.assertIn('id="sim-modal"', html_doc)
+        self.assertIn('id="shortcuts-modal"', html_doc)
+        self.assertIn("openSimulator(this)", html_doc)
+        self.assertIn("exportTriageDecisions()", html_doc)
+
+        scripts = re.findall(r"<script(?![^>]*type=)[^>]*>(.*?)</script>", html_doc, flags=re.S)
+        js_src = scripts[-1]
+        harness = f"""
+        var _store = {{}};
+        var localStorage = {{
+          getItem: function(k) {{ return Object.prototype.hasOwnProperty.call(_store, k) ? _store[k] : null; }},
+          setItem: function(k, v) {{ _store[k] = String(v); }}
+        }};
+        var _els = {{}};
+        function mkEl(id) {{
+          return {{
+            id: id, textContent: '', innerHTML: '', value: '', min: '0', max: '100', className: '', style: {{}}, dataset: {{}},
+            classList: {{
+              _s: new Set(),
+              add: function(c) {{ this._s.add(c); }},
+              remove: function(c) {{ this._s.delete(c); }},
+              toggle: function(c, f) {{ if (f === undefined) {{ if (this._s.has(c)) this._s.delete(c); else this._s.add(c); }} else if (f) this._s.add(c); else this._s.delete(c); }},
+              contains: function(c) {{ return this._s.has(c); }}
+            }},
+            getAttribute: function(a) {{ return this['_attr_' + a] || null; }},
+            setAttribute: function(a, v) {{ this['_attr_' + a] = String(v); }},
+            querySelector: function() {{ return null; }},
+            querySelectorAll: function() {{ return []; }},
+            focus: function() {{}}
+          }};
+        }}
+        ['q','visible-count','active-filters','toast','theme-btn','workspace','cmdk','cmdk-input','inspector','inspector-title','inspector-body','diff-modal','diff-results','live-readiness','tc-all','tc-open','tc-reviewed','tc-flagged','tc-muted','sim-modal','sim-title','sim-meta','sim-param-lbl','sim-slider','sim-num','sim-actual-expr','sim-rival-expr','sim-actual-out','sim-rival-out','sim-actual-panel','sim-rival-panel','sim-verdict','shortcuts-modal','audit-json'].forEach(function(id){{ _els[id] = mkEl(id); }});
+        _els['audit-json'].textContent = {json.dumps(json.dumps(report))};
+        var _card1 = mkEl('c1'); _card1.dataset = {{ id: 'k1', kind: 'regression', scoreCat: 'contract', path: 'auth.py', lang: 'Contract', triage: 'muted', text: 'auth.py verify' }};
+        var _card2 = mkEl('c2'); _card2.dataset = {{ id: 'k2', kind: 'boundary', scoreCat: 'witness', path: 'calc.py', lang: 'Python', triage: 'reviewed', text: 'calc.py clamp' }};
+        var _cards = [_card1, _card2];
+        var document = {{
+          documentElement: mkEl('html'),
+          body: mkEl('body'),
+          getElementById: function(id) {{ return _els[id] || null; }},
+          querySelector: function() {{ return null; }},
+          querySelectorAll: function(sel) {{
+            if (sel === '#cards .card[data-id]' || sel === '#cards .card') return _cards;
+            return [];
+          }},
+          addEventListener: function() {{}}
+        }};
+        function setTimeout(fn) {{ return 1; }}
+        function clearTimeout() {{}}
+        {js_src}
+        var simBtn = mkEl('sb');
+        simBtn.setAttribute('data-copy', {json.dumps(json.dumps(report["boundary_witnesses"][0]))});
+        openSimulator(simBtn);
+        var atBoundary = {{
+          open: _els['sim-modal'].classList.contains('open'),
+          verdict: _els['sim-verdict'].textContent,
+          actOut: _els['sim-actual-out'].textContent,
+          rivOut: _els['sim-rival-out'].textContent
+        }};
+        stepSim(1);
+        var atEleven = {{
+          verdict: _els['sim-verdict'].textContent,
+          actOut: _els['sim-actual-out'].textContent,
+          rivOut: _els['sim-rival-out'].textContent
+        }};
+        closeSimulator();
+        openShortcuts();
+        var shortcutsOpen = _els['shortcuts-modal'].classList.contains('open');
+        closeShortcuts();
+        var shortcutsClosed = !_els['shortcuts-modal'].classList.contains('open');
+        _card1.dataset.triage = 'muted';
+        _card2.dataset.triage = 'reviewed';
+        updateTriageCounts();
+        var triageExport = buildTriageExport();
+        JSON.stringify({{ atBoundary: atBoundary, atEleven: atEleven, shortcutsOpen: shortcutsOpen, shortcutsClosed: shortcutsClosed, triageExport: triageExport }});
+        """
+        proc = subprocess.run(["osascript", "-l", "JavaScript", "-e", harness], capture_output=True, text=True, check=False)
+        self.assertEqual(proc.returncode, 0, f"JSC failed: {proc.stderr}")
+        out = json.loads(proc.stdout.strip())
+        self.assertTrue(out["atBoundary"]["open"])
+        self.assertIn("DISTINGUISHING WITNESS", out["atBoundary"]["verdict"])
+        self.assertEqual(out["atBoundary"]["actOut"], "true")
+        self.assertEqual(out["atBoundary"]["rivOut"], "false")
+        self.assertIn("Models Agree", out["atEleven"]["verdict"])
+        self.assertEqual(out["atEleven"]["actOut"], "true")
+        self.assertEqual(out["atEleven"]["rivOut"], "true")
+        self.assertTrue(out["shortcutsOpen"])
+        self.assertTrue(out["shortcutsClosed"])
+        te = out["triageExport"]
+        self.assertEqual(te["schema"], "forkpoint.triage.v1")
+        self.assertEqual(te["counts"]["muted"], 1)
+        self.assertEqual(te["counts"]["reviewed"], 1)
+        self.assertEqual(len(te["decisions"]), 2)
+        muted_dec = [d for d in te["decisions"] if d["triage"] == "muted"][0]
+        self.assertEqual(muted_dec["sarif_status"], "suppressed")
+        self.assertEqual(muted_dec["sarif_suppressions"][0]["kind"], "external")
+
 
 if __name__ == "__main__":
     unittest.main()

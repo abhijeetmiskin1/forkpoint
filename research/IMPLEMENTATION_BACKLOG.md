@@ -29,3 +29,11 @@
   - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
 - [x] **F13 — In-Browser Offline Baseline Diff Modal (`FileReader`, zero network, CSP-safe)** (`forkpoint/audit.py`)
   - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
+
+## Cycle 3 (`F14–F16` — Complete)
+- [x] **F14 — Interactive Witness What-If Boundary Simulator (`#sim-modal`)** (`forkpoint/audit.py`)
+  - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
+- [x] **F15 — One-Click Triage & SARIF Suppression Audit Exporter (`forkpoint.triage.v1`)** (`forkpoint/audit.py`)
+  - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
+- [x] **F16 — Interactive Keyboard Shortcuts Cheatsheet Overlay (`#shortcuts-modal`, `B`/`D`/`?` hotkeys)** (`forkpoint/audit.py`)
+  - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified

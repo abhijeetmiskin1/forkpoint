@@ -9,7 +9,7 @@
 <p align="center">
   <code>CI: GitHub Actions Behavioral Gate</code> ·
   <code>Runtime: Python 3.11 Stdlib + Git (Zero Deps)</code> ·
-  <code>Tests: 156 / 156 PASS</code> ·
+  <code>Tests: 157 / 157 PASS</code> ·
   <code>QA Score: 95 / 100</code> ·
   <code>Standards: SARIF 2.1.0 | DSSE in-toto v1 | MCP</code>
 </p>
@@ -63,7 +63,7 @@ Requires **Python 3.11+** and **Git** (zero `pip install` needed):
 ```sh
 bash scripts/judge-demo.sh
 ```
-*(Runs all 156 tests, stdlib-only audit, Directive 06, Campaign Generalization holdout, 7-method `A4` latency replay, and isolated `+10` bonus sourcing fairness check.)*
+*(Runs all 157 tests, stdlib-only audit, Directive 06, Campaign Generalization holdout, 7-method `A4` latency replay, and isolated `+10` bonus sourcing fairness check.)*
 
 ### 1. Generate the Interactive Polyglot Visual Dashboard
 ```sh

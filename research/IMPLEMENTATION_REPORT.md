@@ -1,7 +1,7 @@
-# Forkpoint Product Evolution — Implementation Report (Cycles 1 & 2)
+# Forkpoint Product Evolution — Implementation Report (Cycles 1, 2 & 3)
 
 ## Summary
-All thirteen visible user-facing features (**F1–F13**) are implemented, tested, and verified using **Python 3.11 standard library + Git only** (zero third-party runtime dependencies, zero network calls, zero candidate code execution).
+All sixteen visible user-facing features (**F1–F16**) are implemented, tested, and verified using **Python 3.11 standard library + Git only** (zero third-party runtime dependencies, zero network calls, zero candidate code execution).
 
 ## Cycle 1 (`F1–F9`, committed at `4c39043`)
 | ID | Feature | File(s) | Entry Point |
@@ -16,7 +16,7 @@ All thirteen visible user-facing features (**F1–F13**) are implemented, tested
 | **F8** | Persistent Finding Triage (`Open`/`Reviewed`/`Flagged`/`Muted`) | `forkpoint/audit.py` | `render_audit_html()` (`.triage-select`) |
 | **F9** | Click-to-Focus SVG State Trace Nodes + Markdown/Mermaid/CSV Downloads | `forkpoint/audit.py` | `render_audit_html()` (`focusTraceNode`) |
 
-## Cycle 2 (`F10–F13`)
+## Cycle 2 (`F10–F13`, committed at `bf17274`)
 | ID | Feature | File(s) | Entry Point |
 | :--- | :--- | :--- | :--- |
 | **F10** | Deterministic 0–100 Health Score (A–F grades) + immutable hero seal badge + live triage-adjusted Readiness pill | `forkpoint/baseline.py`, `forkpoint/audit.py`, `forkpoint/present.py` | `compute_health_score()`, `#verified-health`, `#live-readiness` |
@@ -24,16 +24,22 @@ All thirteen visible user-facing features (**F1–F13**) are implemented, tested
 | **F12** | Zero-dependency GitHub Actions workflow generator (HTML, SARIF upload, PR Markdown, Badge) | `forkpoint/baseline.py` | `python3.11 -m forkpoint.baseline init-ci` |
 | **F13** | Offline in-browser Baseline Diff modal (`FileReader`, zero network, CSP-safe) + Command Palette shortcut | `forkpoint/audit.py` | `render_audit_html()` (`#diff-modal`, `handleBaselineFile`) |
 
-## Verification Results (Cycle 2)
+## Cycle 3 (`F14–F16`)
+| ID | Feature | File(s) | Entry Point |
+| :--- | :--- | :--- | :--- |
+| **F14** | Interactive Witness What-If Boundary Simulator (offline slider + `-1`/`Boundary`/`+1` controls evaluating Actual Guard vs. Off-by-One Rival Mutant in real time) | `forkpoint/audit.py` | `render_audit_html()` (`.sim-btn`, `#sim-modal`, `openSimulator`, `updateSimulator`) |
+| **F15** | One-Click Triage & OASIS SARIF Suppression Audit Exporter (`forkpoint.triage.v1` JSON with `audit_sha256`, `live_readiness`, counts, and SARIF suppression records) | `forkpoint/audit.py` | `render_audit_html()` (`buildTriageExport`, `exportTriageDecisions`) |
+| **F16** | Interactive Keyboard Shortcuts Cheatsheet Overlay (`?` hotkey + toolbar button) and global `B` (File Tree) & `D` (Baseline Diff) hotkeys | `forkpoint/audit.py` | `render_audit_html()` (`#shortcuts-modal`, `openShortcuts`, `keydown`) |
+
+## Verification Results (Cycle 3 — `bash scripts/judge-demo.sh`)
 - **Compile check:** `/opt/homebrew/bin/python3.11 -m compileall -q forkpoint tests` — **PASS** (exit 0)
 - **Stdlib-only AST check on `forkpoint/`:** `NON_STDLIB_IMPORTS: []` — **PASS**
-- **Inline dashboard JS syntax check (macOS JavaScriptCore):** `JSC_EXIT: 0 OUT: JS_SYNTAX_OK` — **PASS**
-- **Full unit test suite:** `/opt/homebrew/bin/python3.11 -m unittest discover -s tests -q` — **143/143 PASS** (`11.940s`)
-- **Directive 06 benchmark:** `/opt/homebrew/bin/python3.11 -m benchmarks.directive06_semantic_audit --engine .` — **29/29 PASS** (`mismatches: []`, `median 8.42 µs/case`, `p95 9.21 µs/case`)
-- **CLI workflow generator:** `python3.11 -m forkpoint.baseline init-ci --repo-name forkpoint --out research/screenshots/forkpoint-audit.yml` — **PASS**
+- **Full unit, security & live JavaScriptCore DOM test suite:** **157/157 PASS** (`8.893s`), including `test_cycle3_simulator_triage_export_and_shortcuts_live_jsc`
+- **Directive 06 benchmark:** **29/29 PASS** (`mismatches: []`, `median 5.64 µs/case`, `p95 6.46 µs/case`)
+- **Campaign Generalization (5-language holdout):** **5/5 verified**, `2` unsupported abstentions
+- **Live MCP stdio protocol check:** `MCP_STDIO_OK: 3 responses, 2 notifications silent, 9 tools registered`
+- **Live 7-method official `A4` harness replay & `+10` bonus candidate sourcing:** **PASS**
 
 ## Updated Preview Files (`research/screenshots/`)
-- `research/screenshots/showcase.html` (rebuilt with Health Score badge, live Readiness pill, and `#diff-modal`)
-- `research/screenshots/pr-summary.md` (updated with Health Score readout)
-- `research/screenshots/share-card.svg` (updated with `HEALTH X/100 (G)` footer)
-- `research/screenshots/forkpoint-audit.yml` (generated GitHub Actions workflow)
+- `research/screenshots/showcase.html` (rebuilt with F14 `#sim-modal`, F15 `Export Triage`, and F16 `#shortcuts-modal`)
+- `research/screenshots/showcase.sarif` & `research/screenshots/showcase.intoto.json` (regenerated alongside showcase)

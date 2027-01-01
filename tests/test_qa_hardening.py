@@ -1177,5 +1177,56 @@ class TestQAHardening(unittest.TestCase):
         self.assertIsInstance(res, list)
 
 
+    def test_svcomp_2_0_witness_yaml_export_and_cli(self):
+        import sys
+        from forkpoint.witness_yaml import render_svcomp_witness_yaml
+
+        root = Path(__file__).resolve().parent.parent
+        proc = subprocess.run(
+            [sys.executable, "-m", "forkpoint.audit", str(root), "--authorized-root", str(root), "--format", "witness-yaml"],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        yaml_text = proc.stdout
+        self.assertIn('format_version: "2.0"', yaml_text)
+        self.assertIn('name: "Forkpoint"', yaml_text)
+        self.assertIn("input_file_hashes:", yaml_text)
+        self.assertIn("waypoint:", yaml_text)
+        # Empty report produces valid empty YAML list
+        empty_yaml = render_svcomp_witness_yaml({"repo": "empty", "revision": "0" * 40, "audit_sha256": "0" * 64})
+        self.assertIn("[]", empty_yaml)
+
+    def test_static_redos_detector_python_and_polyglot(self):
+        from forkpoint.redos_audit import scan_redos_patterns
+        from forkpoint.repository import Source
+
+        py_evil = Source(
+            repo="demo",
+            path="validator.py",
+            text=(
+                "import re\n"
+                "def check_email(s):\n"
+                "    return re.match(r'^([a-z]+)+$', s)\n"
+                "def safe_check(s):\n"
+                "    return re.match(r'^[a-z]+$', s)\n"
+            ),
+        )
+        hits = scan_redos_patterns(py_evil)
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0]["kind"], "nested_quantifier")
+        self.assertEqual(hits[0]["function"], "check_email")
+        self.assertEqual(hits[0]["call"], "re.match")
+
+        js_evil = Source(
+            repo="demo",
+            path="parser.ts",
+            text='const rx = new RegExp("(a|a)+$");\nconst ok = new RegExp("^[a-z]+$");\n',
+        )
+        js_hits = scan_redos_patterns(js_evil)
+        self.assertEqual(len(js_hits), 1)
+        self.assertEqual(js_hits[0]["kind"], "overlapping_alternation")
+        self.assertEqual(js_hits[0]["language"], "TypeScript")
+
+
 if __name__ == "__main__":
     unittest.main()

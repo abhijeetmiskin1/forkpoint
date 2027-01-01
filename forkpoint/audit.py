@@ -27,12 +27,14 @@ from .present import (
     render_share_card_svg,
     render_status_badge_svg,
 )
+from .redos_audit import scan_redos_patterns
 from .repo_intelligence import inspect_repository
 from .repository import changed_paths_since, snapshot, snapshot_with_history
 from .sarif import render_audit_sarif
 from .stateful import stateful_witnesses
 from .unicode_audit import scan_trojan_source
 from .witness import witnesses
+from .witness_yaml import render_svcomp_witness_yaml
 
 
 def _seal(payload: dict) -> str:
@@ -89,10 +91,12 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
     reachability = []
     regressions = []
     trojan_source = []
+    redos_findings = []
     exported_tests = {}
 
     for src in active_sources:
         trojan_source.extend(scan_trojan_source(src))
+        redos_findings.extend(scan_redos_patterns(src))
         if src.path.endswith(".py"):
             for w in witnesses(src):
                 boundaries.append({
@@ -224,6 +228,7 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
             "historical_regressions": len(regressions),
             "contract_violations": len(contract_violations),
             "trojan_source_findings": len(trojan_source),
+            "redos_findings": len(redos_findings),
             "exportable_test_files": len(exported_tests),
         },
         "scorecard": {
@@ -244,6 +249,7 @@ def audit_repository(repo_path: str | Path, *, authorized_root: str | Path,
         "historical_regressions": regressions,
         "contract_violations": contract_violations,
         "trojan_source_findings": trojan_source,
+        "redos_findings": redos_findings,
         "exported_tests": exported_tests,
     }
     if diff_scope is not None:
@@ -260,8 +266,9 @@ POLICY_GATE_KEYS = {
     "dead_states": ("dead_state_functions",),
     "contracts": ("contract_violations",),
     "trojan_source": ("trojan_source_findings",),
+    "redos": ("redos_findings",),
     "invariants": ("idempotence_counterexamples", "commutativity_counterexamples", "dead_state_functions"),
-    "all": ("historical_regressions", "idempotence_counterexamples", "commutativity_counterexamples", "dead_state_functions", "contract_violations", "trojan_source_findings"),
+    "all": ("historical_regressions", "idempotence_counterexamples", "commutativity_counterexamples", "dead_state_functions", "contract_violations", "trojan_source_findings", "redos_findings"),
 }
 
 
@@ -495,6 +502,15 @@ def render_audit_html(report: dict) -> str:
             f'{esc(str(ts.get("kind", "unicode")))} <span class="muted">at {esc(str(ts.get("path", "")))}:{ts.get("line", 0)}</span>',
             f'<p>Escaped preview: <code>{esc(str(ts.get("escaped_line", "")))}</code></p>',
             ts, score_cat="contract",
+        )
+    for rd in report.get("redos_findings", []):
+        _add_card(
+            "regression", str(rd.get("path", "")), str(rd.get("language", "Regex")),
+            f"{rd.get('path', '')} {rd.get('kind', '')} {rd.get('pattern', '')} redos regex backtracking",
+            "warn", f'ReDoS ({esc(str(rd.get("kind", "regex")))})',
+            f'{esc(str(rd.get("call", "regex")))} <span class="muted">at {esc(str(rd.get("path", "")))}:{rd.get("line", 0)}</span>',
+            f'<p>Pattern <code>{esc(str(rd.get("pattern", "")))}</code>: {esc(str(rd.get("reason", "")))}</p>',
+            rd, score_cat="contract",
         )
     for bw in report.get("boundary_witnesses", []):
         _add_card(
@@ -2181,7 +2197,7 @@ def main():
     parser.add_argument("--authorized-root", type=Path, required=True)
     parser.add_argument(
         "--format",
-        choices=("json", "html", "sarif", "intoto", "markdown", "mermaid", "badge", "card", "csv"),
+        choices=("json", "html", "sarif", "intoto", "markdown", "mermaid", "badge", "card", "csv", "witness-yaml"),
         default="json",
     )
     parser.add_argument("--out", type=Path, help="optional output path")
@@ -2263,6 +2279,8 @@ def main():
         output = render_share_card_svg(report)
     elif args.format == "csv":
         output = render_findings_csv(report)
+    elif args.format == "witness-yaml":
+        output = render_svcomp_witness_yaml(report)
     else:
         output = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False)
     gate = evaluate_policy_gate(report, fail_rules) if fail_rules else {"passed": True, "triggered": {}}

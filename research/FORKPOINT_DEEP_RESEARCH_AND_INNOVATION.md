@@ -2,7 +2,7 @@
 
 **Repository**: `/Users/abhijeetmiskin/AppData/IICPC` (`main` branch)  
 **Target Environment**: Python 3.11 stdlib + Git only (`NON_STDLIB_IMPORTS: []`, `dependencies = []`, zero network calls, zero candidate execution)  
-**Verification Status**: `166/166 PASS` (`bash scripts/judge-demo.sh` exit `0`, `10.610s`), live `A4` replay (`35.659 ms`), MCP stdio (`9` tools, `2` notifications silent), Safari Desktop UI & Policy Gate modal live-verified.
+**Verification Status**: `168/168 PASS` (`bash scripts/judge-demo.sh` exit `0`, `12.201s`), live `A4` replay (`38.856 ms`), MCP stdio (`9` tools, `2` notifications silent), Safari Desktop UI & Policy Gate modal live-verified.
 
 ---
 
@@ -110,9 +110,9 @@ Our formal-methods & security review identified 5 concrete attack/failure vector
 | **2** | **SLSA-Compliant Offline Attestation Verifier (`0/1/2` Exit Codes + `UNVERIFIED_SIGNATURE`)** | 23 | 24 | 20 | 15 | 12 | **94** | **Tier A (Implemented)** |
 | **3** | **Incremental `--diff-base <rev>` Git-Diff Audit Scoping** (flag-injection-safe Git plumbing) | 21 | 23 | 20 | 15 | 15 | **94** | **Tier A (Implemented)** |
 | **4** | **SA-Fuzzer Metamorphic Invariance & AST Recursion Bomb Test Harness** | 22 | 22 | 20 | 15 | 11 | **90** | **Tier A (Implemented)** |
-| 5 | SV-COMP 2.0 YAML Witness Exporter | 21 | 19 | 19 | 12 | 9 | 80 | Tier B (Roadmap) |
+| 5 | **SV-COMP 2.0 YAML Witness Exporter** (`forkpoint/witness_yaml.py`, `--format witness-yaml`) | 21 | 19 | 19 | 12 | 9 | **80** | **Tier B (Implemented)** |
 | 6 | Cross-Repo Monorepo Workspace Audit Index | 16 | 17 | 18 | 11 | 13 | 75 | Tier B (Roadmap) |
-| 7 | Static ReDoS Catastrophic Backtracking Detector | 18 | 18 | 17 | 10 | 11 | 74 | Tier B (Roadmap) |
+| 7 | **Static ReDoS Catastrophic Backtracking Detector** (`forkpoint/redos_audit.py`, `--fail-on redos`) | 18 | 18 | 17 | 10 | 11 | **74** | **Tier B (Implemented)** |
 | 8 | Patch2QL-Style Auto-Contract Synthesis from Git Diffs | 22 | 20 | 14 | 8 | 10 | 74 | Tier C (Future) |
 | 9 | GitHub PR Inline Review Bot Action | 10 | 14 | 10 | 12 | 14 | 60 | Tier C (Out-of-Core) |
 

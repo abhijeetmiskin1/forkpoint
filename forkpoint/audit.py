@@ -345,6 +345,7 @@ def render_audit_html(report: dict) -> str:
 
     cards_html = []
     file_counts = Counter()
+    file_kind_counts = Counter()
     lang_counts = Counter()
     kind_counts = Counter()
     idx = 0
@@ -356,6 +357,7 @@ def render_audit_html(report: dict) -> str:
         norm_path = str(path or "unknown")
         norm_lang = str(language or "Python")
         file_counts[norm_path] += 1
+        file_kind_counts[(norm_path, kind)] += 1
         lang_counts[norm_lang] += 1
         kind_counts[kind] += 1
         raw_attr = esc(json.dumps(raw_obj, ensure_ascii=True, allow_nan=False))
@@ -539,6 +541,39 @@ def render_audit_html(report: dict) -> str:
 
     lang_chart = _bar_chart_svg(lang_counts.most_common(), "lang", "Findings by Language")
     cat_chart = _bar_chart_svg(kind_counts.most_common(), "kind", "Findings by Category")
+
+    # F23: File x Category Risk Hotspot Matrix
+    hotspot_kinds = ("regression", "invariant", "stateful", "composed", "boundary")
+    ranked_files = sorted(
+        file_counts.keys(),
+        key=lambda fp: (
+            -(file_kind_counts[(fp, "regression")] * 3 + file_kind_counts[(fp, "invariant")] * 2 + file_counts[fp]),
+            fp,
+        ),
+    )[:8]
+    hm_rows = []
+    for fp in ranked_files:
+        cells = []
+        for hk in hotspot_kinds:
+            cnt = file_kind_counts[(fp, hk)]
+            heat = "heat-0" if cnt == 0 else ("heat-high" if hk in ("regression", "invariant") else "heat-med")
+            cells.append(
+                f'<td><button class="hm-cell {heat}" type="button" data-file="{esc(fp)}" data-kind="{hk}" '
+                f'onclick="applyHotspotCell(this.dataset.file, this.dataset.kind)">{cnt}</button></td>'
+            )
+        hm_rows.append(
+            f'<tr><th scope="row"><button class="hm-file" type="button" data-file="{esc(fp)}" '
+            f'onclick="applyHotspotCell(this.dataset.file, \'all\')">{esc(fp)}</button></th>'
+            f'{chr(10).join(cells)}</tr>'
+        )
+    hotspot_html = (
+        '<section class="chart-card hotspot-card" id="hotspot-matrix">'
+        '<div class="chart-title">File &times; Category Risk Hotspot Matrix '
+        '<span class="muted">(click any cell or file to filter)</span></div>'
+        '<div class="hm-wrap"><table class="hm-table"><thead><tr>'
+        '<th>File</th><th>Regressions</th><th>Invariants</th><th>Stateful</th><th>Composed</th><th>Boundary</th>'
+        '</tr></thead><tbody>' + "".join(hm_rows) + '</tbody></table></div></section>'
+    ) if hm_rows else ""
 
     health = compute_health_score(report)
     health_score = int(health["score"])
@@ -1015,6 +1050,22 @@ html[data-theme="dark"] .sim-verdict.agree {{ color: #6ee7b7; }}
 .card-note {{ width: 100%; border: 1px solid var(--silver-200); background: var(--surface); color: var(--ink); font-size: 0.78rem; padding: 5px 9px; border-radius: 8px; outline: none; }}
 .card-note:focus {{ border-color: var(--gold); box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.18); }}
 .bulk-actions {{ display: inline-flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-left: 4px; }}
+.hotspot-card {{ margin-bottom: 18px; }}
+.hm-wrap {{ overflow-x: auto; }}
+.hm-table {{ width: 100%; border-collapse: collapse; font-size: 0.78rem; }}
+.hm-table th, .hm-table td {{ padding: 5px 8px; border-bottom: 1px solid var(--silver-100); text-align: center; }}
+.hm-table th:first-child {{ text-align: left; }}
+.hm-file {{ appearance: none; border: 0; background: transparent; color: var(--ink); font-family: ui-monospace, Menlo, monospace; font-size: 0.76rem; font-weight: 650; cursor: pointer; text-align: left; padding: 2px 4px; border-radius: 5px; }}
+.hm-file:hover {{ background: var(--gold-soft); color: var(--gold-deep); }}
+.hm-cell {{ appearance: none; min-width: 34px; padding: 3px 8px; border-radius: 7px; border: 1px solid transparent; font-weight: 750; font-size: 0.76rem; cursor: pointer; }}
+.hm-cell.heat-0 {{ background: var(--silver-100); color: var(--silver-400); }}
+.hm-cell.heat-med {{ background: var(--gold-soft); color: var(--gold-deep); border-color: rgba(212,175,55,0.45); }}
+.hm-cell.heat-high {{ background: rgba(244,63,94,0.14); color: #be123c; border-color: rgba(244,63,94,0.45); }}
+html[data-theme="dark"] .hm-cell.heat-high {{ color: #fda4af; }}
+.grid.compact-view {{ grid-template-columns: minmax(0, 1fr); gap: 8px; }}
+.grid.compact-view .card {{ padding: 10px 14px; }}
+.grid.compact-view .card p, .grid.compact-view .trace-block, .grid.compact-view .card-note-wrap {{ display: none; }}
+.grid.compact-view .card h3 {{ margin: 2px 0 0; font-size: 0.92rem; }}
 @media (max-width: 900px) {{
   .workspace {{ grid-template-columns: minmax(0, 1fr); }}
   .file-tree {{ position: static; max-height: 280px; }}
@@ -1095,6 +1146,7 @@ html[data-theme="dark"] .sim-verdict.agree {{ color: #6ee7b7; }}
     {lang_chart}
     {cat_chart}
   </section>
+  {hotspot_html}
 
   <div class="workspace" id="workspace">
     <aside class="file-tree" id="file-tree" aria-label="File tree filter">
@@ -1112,7 +1164,17 @@ html[data-theme="dark"] .sim-verdict.agree {{ color: #6ee7b7; }}
           <button class="pill-tab" data-kind-btn="invariant" type="button" onclick="setKind('invariant', this)">Invariants ({kind_counts.get("invariant", 0)})</button>
           <button class="pill-tab" data-kind-btn="regression" type="button" onclick="setKind('regression', this)">Regressions ({kind_counts.get("regression", 0)})</button>
         </div>
-        <input id="q" class="search" type="search" placeholder="Search file, function, language... (/)" oninput="filterCards()">
+        <div class="card-actions">
+          <select id="sort-select" class="triage-select" aria-label="Sort findings" onchange="sortCards(this.value)">
+            <option value="default">Sort: Default</option>
+            <option value="severity">Sort: Blocking First</option>
+            <option value="file">Sort: File (A-Z)</option>
+            <option value="lang">Sort: Language</option>
+            <option value="triage">Sort: Triage Status</option>
+          </select>
+          <button class="mini-btn" id="compact-btn" type="button" onclick="toggleCompactView()">Compact View</button>
+          <input id="q" class="search" type="search" placeholder="Search file, function, language... (/)" oninput="filterCards()">
+        </div>
       </section>
       <section class="filter-bar">
         <div class="triage-tabs" role="group" aria-label="Finding triage filter">
@@ -1866,6 +1928,49 @@ function downloadBlob(scriptId, filename, mime) {{
 function toggleRgbAura() {{
   document.body.classList.toggle('rgb-aura');
   showToast(document.body.classList.contains('rgb-aura') ? 'RGB Aura enabled' : 'Classic mode');
+}}
+function applyHotspotCell(file, kind) {{
+  activeFile = file || '';
+  activeKind = kind || 'all';
+  for (const b of document.querySelectorAll('[data-kind-btn]')) b.classList.toggle('active', b.dataset.kindBtn === activeKind);
+  for (const b of document.querySelectorAll('#file-tree .tree-item')) b.classList.toggle('active', b.dataset.file === activeFile);
+  filterCards();
+  showToast('Filtered: ' + (activeFile || 'all') + ' (' + activeKind + ')');
+}}
+function sortCards(mode) {{
+  const grid = document.getElementById('cards');
+  if (!grid) return [];
+  const cards = Array.from(document.querySelectorAll('#cards .card[data-id]'));
+  const sevRank = {{ contract: 0, regression: 1, dead_state: 2, commutativity: 3, idempotence: 4, witness: 5 }};
+  const triRank = {{ flagged: 0, open: 1, reviewed: 2, muted: 3 }};
+  cards.sort((a, b) => {{
+    if (mode === 'severity') {{
+      const ra = sevRank[a.dataset.scoreCat] ?? 9;
+      const rb = sevRank[b.dataset.scoreCat] ?? 9;
+      if (ra !== rb) return ra - rb;
+    }} else if (mode === 'file') {{
+      return String(a.dataset.path || '').localeCompare(String(b.dataset.path || ''));
+    }} else if (mode === 'lang') {{
+      return String(a.dataset.lang || '').localeCompare(String(b.dataset.lang || ''));
+    }} else if (mode === 'triage') {{
+      const ta = triRank[a.dataset.triage || 'open'] ?? 9;
+      const tb = triRank[b.dataset.triage || 'open'] ?? 9;
+      if (ta !== tb) return ta - tb;
+    }}
+    return String(a.dataset.id || '').localeCompare(String(b.dataset.id || ''));
+  }});
+  if (grid.appendChild) {{ for (const c of cards) grid.appendChild(c); }}
+  return cards.map(c => c.dataset.id);
+}}
+function toggleCompactView() {{
+  const grid = document.getElementById('cards');
+  if (!grid) return false;
+  grid.classList.toggle('compact-view');
+  const compact = grid.classList.contains('compact-view');
+  const btn = document.getElementById('compact-btn');
+  if (btn) btn.textContent = compact ? 'Card View' : 'Compact View';
+  showToast(compact ? 'Compact view enabled' : 'Card view enabled');
+  return compact;
 }}
 function toggleAllTests() {{
   const boxes = Array.from(document.querySelectorAll('#tests details'));

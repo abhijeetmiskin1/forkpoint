@@ -1,7 +1,7 @@
-# Forkpoint Product Evolution — Implementation Report (Cycles 1–5)
+# Forkpoint Product Evolution — Implementation Report (Cycles 1–6)
 
 ## Summary
-All twenty-two visible user-facing features (**F1–F22**) are implemented, tested, and verified using **Python 3.11 standard library + Git only** (zero third-party runtime dependencies, zero network calls, zero candidate code execution).
+All twenty-four visible user-facing features (**F1–F24**) are implemented, tested, and verified using **Python 3.11 standard library + Git only** (zero third-party runtime dependencies, zero network calls, zero candidate code execution).
 
 ## Cycle 1 (`F1–F9`, committed at `4c39043`)
 | ID | Feature | File(s) | Entry Point |
@@ -38,17 +38,23 @@ All twenty-two visible user-facing features (**F1–F22**) are implemented, test
 | **F18** | Bulk Triage Actions (`Review Visible`, `Mute Visible`, `Reset Visible`) + Persistent Per-Finding Reviewer Notes wired into SARIF suppressions | `forkpoint/audit.py` | `render_audit_html()` (`bulkSetTriage`, `setCardNote`, `.card-note`) |
 | **F19** | One-Click Combined Regression Test Suite Exporter (bundles all exported tests into `{repo}-forkpoint-tests.py`) | `forkpoint/audit.py` | `render_audit_html()` (`buildCombinedTests`, `downloadAllTests`) |
 
-## Cycle 5 (`F20–F22`)
+## Cycle 5 (`F20–F22`, committed at `9e9412c`)
 | ID | Feature | File(s) | Entry Point |
 | :--- | :--- | :--- | :--- |
 | **F20** | Round-Trip Offline Triage Import (`FileReader` restoring `forkpoint.triage.v1` decisions, reviewer notes, `localStorage`, and live Readiness) | `forkpoint/audit.py` | `render_audit_html()` (`triggerTriageImport`, `applyTriagePayload`) |
 | **F21** | One-Click Copy-as-GitHub-Issue / PR-Comment Markdown per Finding Card | `forkpoint/audit.py` | `render_audit_html()` (`buildFindingIssueMarkdown`, `copyFindingIssue`) |
 | **F22** | One-Click Quick Filter Presets (`Blocking Only`, `Needs Review`, `With Notes`) | `forkpoint/audit.py` | `render_audit_html()` (`applyPreset`) |
 
-## Verification Results (Cycle 5 — `bash scripts/judge-demo.sh`)
+## Cycle 6 (`F23–F24`)
+| ID | Feature | File(s) | Entry Point |
+| :--- | :--- | :--- | :--- |
+| **F23** | Interactive File × Category Risk Hotspot Matrix (clickable heat-colored cells toggling file + category intersection filter) | `forkpoint/audit.py` | `render_audit_html()` (`#hotspot-matrix`, `applyHotspotCell`) |
+| **F24** | Finding Sort Selector (`Default` / `Severity` / `File Path` / `Category`) & persistent Compact/Card View Mode | `forkpoint/audit.py` | `render_audit_html()` (`#sort-select`, `#compact-btn`, `sortCards`, `toggleCompactView`) |
+
+## Verification Results (Cycle 6 — `bash scripts/judge-demo.sh`)
 - **Compile check:** `/opt/homebrew/bin/python3.11 -m compileall -q forkpoint tests` — **PASS** (exit 0)
 - **Stdlib-only AST check on `forkpoint/`:** `NON_STDLIB_IMPORTS: []` — **PASS**
-- **Full unit, security & live JavaScriptCore DOM test suite:** **159/159 PASS**, including `test_cycle5_triage_import_issue_md_and_presets_live_jsc`
+- **Full unit, security & live JavaScriptCore DOM test suite:** **160/160 PASS**, including `test_cycle6_hotspot_matrix_sort_and_compact_view_live_jsc`
 - **Directive 06 benchmark:** **29/29 PASS** (`mismatches: []`)
 - **Campaign Generalization (5-language holdout):** **5/5 verified**, `2` unsupported abstentions
 - **Live MCP stdio protocol check:** `MCP_STDIO_OK: 3 responses, 2 notifications silent, 9 tools registered`

@@ -53,3 +53,9 @@
   - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
 - [x] **F22 — One-Click Quick Filter Presets (`Blocking Only`, `Needs Review`, `With Notes`)** (`forkpoint/audit.py`)
   - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
+
+## Cycle 6 (`F23–F24` — Complete)
+- [x] **F23 — Interactive File × Category Risk Hotspot Matrix (`#hotspot-matrix`, `applyHotspotCell`)** (`forkpoint/audit.py`)
+  - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
+- [x] **F24 — Finding Sort Selector & Compact/Card View Mode (`#sort-select`, `#compact-btn`, `sortCards`, `toggleCompactView`)** (`forkpoint/audit.py`)
+  - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified

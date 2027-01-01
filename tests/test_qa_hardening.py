@@ -888,5 +888,52 @@ class TestQAHardening(unittest.TestCase):
         self.assertEqual(out["afterMuteScore"], 100)
 
 
+    def test_cli_graceful_errors_for_malformed_contracts_and_invalid_fail_on(self):
+        import sys
+        import tempfile
+
+        root = Path(__file__).resolve().parent.parent
+        # 1. Invalid --fail-on policy exits 2 with clean message (no Python traceback)
+        proc_fail = subprocess.run(
+            [sys.executable, "-m", "forkpoint.audit", str(root), "--authorized-root", str(root), "--fail-on", "bogus_rule"],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(proc_fail.returncode, 2)
+        self.assertIn("Unsupported --fail-on policy", proc_fail.stderr)
+        self.assertNotIn("Traceback", proc_fail.stderr)
+
+        # 2. Missing --contracts file exits 2 cleanly
+        proc_missing = subprocess.run(
+            [sys.executable, "-m", "forkpoint.audit", str(root), "--authorized-root", str(root), "--contracts", str(root / "nonexistent_contract_999.json")],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(proc_missing.returncode, 2)
+        self.assertIn("Invalid --contracts file", proc_missing.stderr)
+        self.assertNotIn("Traceback", proc_missing.stderr)
+
+        # 3. Malformed JSON --contracts file exits 2 cleanly
+        with tempfile.TemporaryDirectory() as td:
+            bad_json = Path(td) / "bad.json"
+            bad_json.write_text("{not valid json", encoding="utf-8")
+            proc_bad = subprocess.run(
+                [sys.executable, "-m", "forkpoint.audit", str(root), "--authorized-root", str(root), "--contracts", str(bad_json)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc_bad.returncode, 2)
+            self.assertIn("Invalid --contracts file", proc_bad.stderr)
+            self.assertNotIn("Traceback", proc_bad.stderr)
+
+            # 4. Non-object JSON --contracts file exits 2 cleanly
+            arr_json = Path(td) / "arr.json"
+            arr_json.write_text("[1, 2, 3]", encoding="utf-8")
+            proc_arr = subprocess.run(
+                [sys.executable, "-m", "forkpoint.audit", str(root), "--authorized-root", str(root), "--contracts", str(arr_json)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc_arr.returncode, 2)
+            self.assertIn("top-level JSON value must be an object", proc_arr.stderr)
+            self.assertNotIn("Traceback", proc_arr.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

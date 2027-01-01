@@ -2165,7 +2165,19 @@ def main():
         help="optional env var holding HMAC-SHA256 key to wrap --format intoto in a signed DSSE envelope",
     )
     args = parser.parse_args()
-    contract_obj = json.loads(args.contracts.read_text(encoding="utf-8")) if args.contracts else None
+    fail_rules = [p.strip() for p in args.fail_on.split(",") if p.strip()]
+    invalid_rules = [r for r in fail_rules if r.lower() not in POLICY_GATE_KEYS]
+    if invalid_rules:
+        valid_list = ", ".join(sorted(POLICY_GATE_KEYS))
+        parser.error(f"Unsupported --fail-on policy: {', '.join(invalid_rules)}. Valid policies: {valid_list}")
+    contract_obj = None
+    if args.contracts:
+        try:
+            contract_obj = json.loads(args.contracts.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            parser.error(f"Invalid --contracts file '{args.contracts}': {exc}")
+        if not isinstance(contract_obj, dict):
+            parser.error(f"Invalid --contracts file '{args.contracts}': top-level JSON value must be an object")
     report = audit_repository(args.repository, authorized_root=args.authorized_root, contract=contract_obj)
     if args.format == "html":
         output = render_audit_html(report)
@@ -2189,7 +2201,7 @@ def main():
         output = render_findings_csv(report)
     else:
         output = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False)
-    gate = evaluate_policy_gate(report, [p for p in args.fail_on.split(",") if p.strip()]) if args.fail_on else {"passed": True, "triggered": {}}
+    gate = evaluate_policy_gate(report, fail_rules) if fail_rules else {"passed": True, "triggered": {}}
     if args.out:
         args.out.write_text(output, encoding="utf-8")
         print(json.dumps({"status": report["status"], "out": str(args.out),

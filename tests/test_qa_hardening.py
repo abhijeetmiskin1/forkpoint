@@ -1332,10 +1332,15 @@ class TestQAHardening(unittest.TestCase):
             "forkpoint.demo",
             "forkpoint.mcp_server",
             "forkpoint.baseline",
+            "forkpoint.present",
             "forkpoint.contracts",
             "forkpoint.repair",
             "forkpoint.patch_gate",
             "forkpoint.selfplay",
+            "forkpoint.chronograph",
+            "forkpoint.export",
+            "forkpoint.differential",
+            "forkpoint.invariants",
         )
         for mod in modules:
             proc = subprocess.run([sys.executable, "-m", mod, "--version"], capture_output=True, text=True)
@@ -1455,6 +1460,32 @@ class TestQAHardening(unittest.TestCase):
         self.assertIn("line: 42", yaml_out)
         self.assertIn("line: 77", yaml_out)
         self.assertIn("line: 103", yaml_out)
+
+    def test_secondary_clis_reject_missing_and_malformed_inputs_without_traceback(self):
+        import sys
+        import tempfile
+
+        root = Path(__file__).resolve().parent.parent
+        with tempfile.TemporaryDirectory() as td:
+            bad_json = Path(td) / "bad.json"
+            bad_json.write_text("{not json", encoding="utf-8")
+            arr_json = Path(td) / "arr.json"
+            arr_json.write_text("[1, 2]", encoding="utf-8")
+            missing = Path(td) / "missing.json"
+            for mod in ("forkpoint.contracts", "forkpoint.repair"):
+                for arg in (bad_json, arr_json, missing):
+                    proc = subprocess.run(
+                        [sys.executable, "-m", mod, str(root), str(arg), "--authorized-root", str(root)],
+                        capture_output=True, text=True, check=False,
+                    )
+                    self.assertEqual(proc.returncode, 2, f"{mod} {arg.name}: {proc.stderr}")
+                    self.assertNotIn("Traceback", proc.stderr)
+            proc_pg = subprocess.run(
+                [sys.executable, "-m", "forkpoint.patch_gate", str(root), "forkpoint/witness.py", str(missing), "--authorized-root", str(root)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc_pg.returncode, 2, proc_pg.stderr)
+            self.assertNotIn("Traceback", proc_pg.stderr)
 
 
 if __name__ == "__main__":

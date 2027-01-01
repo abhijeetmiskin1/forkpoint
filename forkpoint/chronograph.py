@@ -190,7 +190,10 @@ def analyze_history(repo, path, *, authorized_root, function=None, limits=HISTOR
 
 
 def main():
+    from . import __version__
+
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"forkpoint {__version__}")
     parser.add_argument("repository", type=Path)
     parser.add_argument("source_path", help="repository-relative committed Python file")
     parser.add_argument("--authorized-root", type=Path, required=True)

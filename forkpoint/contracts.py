@@ -339,7 +339,12 @@ def main():
     parser.add_argument("contract_file", type=Path, help="JSON behavioral contract specification")
     parser.add_argument("--authorized-root", type=Path, required=True)
     args = parser.parse_args()
-    contract = json.loads(args.contract_file.read_text(encoding="utf-8"))
+    try:
+        contract = json.loads(args.contract_file.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        parser.error(f"Invalid contract_file `{args.contract_file}`: {exc}")
+    if not isinstance(contract, dict):
+        parser.error(f"Invalid contract_file `{args.contract_file}`: top-level JSON value must be an object.")
     report = check_repository_contract(args.repository, contract, authorized_root=args.authorized_root)
     print(json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False))
     if report.get("status") == "violated":

@@ -74,7 +74,10 @@ def compare_implementations(left_repo, left_path, left_function, right_repo, rig
 
 
 def main():
+    from . import __version__
+
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"forkpoint {__version__}")
     for side in ("left", "right"):
         parser.add_argument(f"{side}_repository", type=Path)
         parser.add_argument(f"{side}_source")

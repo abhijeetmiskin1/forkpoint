@@ -265,7 +265,10 @@ def main():
     if not committed.head or baseline is None:
         print(json.dumps({"status": "abstained", "reason": "Committed baseline source not found."}))
         sys.exit(2)
-    candidate_text = args.candidate_file.read_text(encoding="utf-8")
+    try:
+        candidate_text = args.candidate_file.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        parser.error(f"Invalid candidate_file `{args.candidate_file}`: {exc}")
     cert = verify_patch(baseline, candidate_text, committed.head["commit"])
     print(json.dumps(cert.to_dict(), indent=2, ensure_ascii=False, allow_nan=False))
     if cert.status in {"divergent", "verification_evasion"}:

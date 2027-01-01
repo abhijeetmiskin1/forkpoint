@@ -45,3 +45,11 @@
   - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
 - [x] **F19 — One-Click Combined Regression Test Suite Exporter (`downloadAllTests`)** (`forkpoint/audit.py`)
   - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
+
+## Cycle 5 (`F20–F22` — Complete)
+- [x] **F20 — Round-Trip Offline Triage Import (`applyTriagePayload`, `triggerTriageImport`)** (`forkpoint/audit.py`)
+  - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
+- [x] **F21 — One-Click Copy-as-GitHub-Issue Markdown per Finding Card (`buildFindingIssueMarkdown`, `copyFindingIssue`)** (`forkpoint/audit.py`)
+  - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
+- [x] **F22 — One-Click Quick Filter Presets (`Blocking Only`, `Needs Review`, `With Notes`)** (`forkpoint/audit.py`)
+  - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified

@@ -1,7 +1,7 @@
-# Forkpoint Product Evolution — Implementation Report (Cycles 1–4)
+# Forkpoint Product Evolution — Implementation Report (Cycles 1–5)
 
 ## Summary
-All nineteen visible user-facing features (**F1–F19**) are implemented, tested, and verified using **Python 3.11 standard library + Git only** (zero third-party runtime dependencies, zero network calls, zero candidate code execution).
+All twenty-two visible user-facing features (**F1–F22**) are implemented, tested, and verified using **Python 3.11 standard library + Git only** (zero third-party runtime dependencies, zero network calls, zero candidate code execution).
 
 ## Cycle 1 (`F1–F9`, committed at `4c39043`)
 | ID | Feature | File(s) | Entry Point |
@@ -31,18 +31,25 @@ All nineteen visible user-facing features (**F1–F19**) are implemented, tested
 | **F15** | One-Click Triage & OASIS SARIF Suppression Audit Exporter (`forkpoint.triage.v1` JSON) | `forkpoint/audit.py` | `render_audit_html()` (`buildTriageExport`, `exportTriageDecisions`) |
 | **F16** | Interactive Keyboard Shortcuts Cheatsheet Overlay (`?` hotkey + toolbar button) and global `B` & `D` hotkeys | `forkpoint/audit.py` | `render_audit_html()` (`#shortcuts-modal`, `openShortcuts`, `keydown`) |
 
-## Cycle 4 (`F17–F19`)
+## Cycle 4 (`F17–F19`, committed at `551f6bd`)
 | ID | Feature | File(s) | Entry Point |
 | :--- | :--- | :--- | :--- |
 | **F17** | Interactive SVG Behavioral Health Speedometer Gauge (`0–100` semi-circular arc gauge + centered score & grade in hero seal) | `forkpoint/audit.py` | `render_audit_html()` (`#health-gauge`) |
 | **F18** | Bulk Triage Actions (`Review Visible`, `Mute Visible`, `Reset Visible`) + Persistent Per-Finding Reviewer Notes wired into SARIF suppressions | `forkpoint/audit.py` | `render_audit_html()` (`bulkSetTriage`, `setCardNote`, `.card-note`) |
 | **F19** | One-Click Combined Regression Test Suite Exporter (bundles all exported tests into `{repo}-forkpoint-tests.py`) | `forkpoint/audit.py` | `render_audit_html()` (`buildCombinedTests`, `downloadAllTests`) |
 
-## Verification Results (Cycle 4 — `bash scripts/judge-demo.sh`)
+## Cycle 5 (`F20–F22`)
+| ID | Feature | File(s) | Entry Point |
+| :--- | :--- | :--- | :--- |
+| **F20** | Round-Trip Offline Triage Import (`FileReader` restoring `forkpoint.triage.v1` decisions, reviewer notes, `localStorage`, and live Readiness) | `forkpoint/audit.py` | `render_audit_html()` (`triggerTriageImport`, `applyTriagePayload`) |
+| **F21** | One-Click Copy-as-GitHub-Issue / PR-Comment Markdown per Finding Card | `forkpoint/audit.py` | `render_audit_html()` (`buildFindingIssueMarkdown`, `copyFindingIssue`) |
+| **F22** | One-Click Quick Filter Presets (`Blocking Only`, `Needs Review`, `With Notes`) | `forkpoint/audit.py` | `render_audit_html()` (`applyPreset`) |
+
+## Verification Results (Cycle 5 — `bash scripts/judge-demo.sh`)
 - **Compile check:** `/opt/homebrew/bin/python3.11 -m compileall -q forkpoint tests` — **PASS** (exit 0)
 - **Stdlib-only AST check on `forkpoint/`:** `NON_STDLIB_IMPORTS: []` — **PASS**
-- **Full unit, security & live JavaScriptCore DOM test suite:** **158/158 PASS** (`9.448s`), including `test_cycle4_gauge_bulk_triage_notes_and_test_bundle_live_jsc`
-- **Directive 06 benchmark:** **29/29 PASS** (`mismatches: []`, `median 5.65 µs/case`, `p95 6.20 µs/case`)
+- **Full unit, security & live JavaScriptCore DOM test suite:** **159/159 PASS**, including `test_cycle5_triage_import_issue_md_and_presets_live_jsc`
+- **Directive 06 benchmark:** **29/29 PASS** (`mismatches: []`)
 - **Campaign Generalization (5-language holdout):** **5/5 verified**, `2` unsupported abstentions
 - **Live MCP stdio protocol check:** `MCP_STDIO_OK: 3 responses, 2 notifications silent, 9 tools registered`
 - **Live 7-method official `A4` harness replay & `+10` bonus candidate sourcing:** **PASS**

@@ -381,6 +381,7 @@ def render_audit_html(report: dict) -> str:
             f'</select>'
             f'{sim_btn}'
             f'<button class="mini-btn inspect-btn" type="button" data-copy="{raw_attr}" data-title="{esc(tag_label)}" onclick="openInspector(this)">Inspect</button>'
+            f'<button class="mini-btn" type="button" data-copy="{raw_attr}" data-title="{esc(tag_label)}" onclick="copyFindingIssue(this)">Copy MD</button>'
             f'<button class="mini-btn" type="button" data-copy="{raw_attr}" onclick="copyFromAttr(this, \'Witness JSON copied\')">Copy</button>'
             f'</div>'
             f'</div>'
@@ -1068,6 +1069,8 @@ html[data-theme="dark"] .sim-verdict.agree {{ color: #6ee7b7; }}
       <button class="btn" type="button" onclick="downloadBlob('audit-csv', '{safe_file_prefix}-forkpoint.csv', 'text/csv')">CSV</button>
       <button class="btn" type="button" onclick="downloadAllTests()">Tests (.py)</button>
       <button class="btn" type="button" onclick="exportTriageDecisions()">Export Triage</button>
+      <button class="btn" type="button" onclick="triggerTriageImport()">Import Triage</button>
+      <input id="triage-file-input" type="file" accept=".json,application/json" style="display:none" onchange="handleTriageImportFile(this)">
       <button class="btn" type="button" data-copy="{esc(full_sha)}" onclick="copyFromAttr(this, 'Audit SHA-256 copied')">Copy SHA-256</button>
       <button class="btn" type="button" onclick="openDiffModal()">Compare Baseline (D)</button>
       <button class="btn" type="button" onclick="openCmdk()">Commands (&#8984;K)</button>
@@ -1121,6 +1124,9 @@ html[data-theme="dark"] .sim-verdict.agree {{ color: #6ee7b7; }}
           <button class="pill-tab" data-triage-btn="muted" type="button" onclick="setTriageFilter('muted', this)">Muted (<span id="tc-muted">0</span>)</button>
           <span class="readiness-pill" id="live-readiness" title="Live score excluding muted cards; verified Health Score remains immutable">Readiness: {health_score}/100 ({health_grade})</span>
           <span class="bulk-actions">
+            <button class="mini-btn inspect-btn" type="button" data-preset-btn="blocking" onclick="applyPreset('blocking', this)">Blocking Only</button>
+            <button class="mini-btn inspect-btn" type="button" data-preset-btn="needs_review" onclick="applyPreset('needs_review', this)">Needs Review</button>
+            <button class="mini-btn inspect-btn" type="button" data-preset-btn="with_notes" onclick="applyPreset('with_notes', this)">With Notes</button>
             <button class="mini-btn" type="button" onclick="bulkSetTriage('reviewed')">Review Visible</button>
             <button class="mini-btn" type="button" onclick="bulkSetTriage('muted')">Mute Visible</button>
             <button class="mini-btn" type="button" onclick="bulkSetTriage('open')">Reset Visible</button>
@@ -1167,6 +1173,7 @@ html[data-theme="dark"] .sim-verdict.agree {{ color: #6ee7b7; }}
       <button class="cmdk-item" type="button" onclick="closeCmdk();toggleSidebar()"><span>Toggle File Tree Sidebar</span><kbd class="kbd">B</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();resetFilters()"><span>Reset All Filters</span><kbd class="kbd">All</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();exportTriageDecisions()"><span>Export Triage &amp; SARIF Suppressions JSON</span><kbd class="kbd">Triage</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();triggerTriageImport()"><span>Import Triage &amp; Reviewer Notes JSON</span><kbd class="kbd">Import</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();downloadAllTests()"><span>Download Combined Regression Test Suite (.py)</span><kbd class="kbd">.py</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-markdown', '{safe_file_prefix}-forkpoint-pr.md', 'text/markdown')"><span>Download PR Markdown Summary</span><kbd class="kbd">.md</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();downloadBlob('audit-mermaid', '{safe_file_prefix}-forkpoint.mmd', 'text/plain')"><span>Download Mermaid stateDiagram-v2</span><kbd class="kbd">.mmd</kbd></button>
@@ -1255,6 +1262,7 @@ let activeKind = 'all';
 let activeFile = '';
 let activeLang = '';
 let activeTriage = 'all';
+let activePreset = '';
 let toastTimer = null;
 
 function safeGetStorage(k) {{ try {{ return localStorage.getItem(k); }} catch (e) {{ return null; }} }}
@@ -1625,6 +1633,86 @@ function exportTriageDecisions() {{
   showToast('Exported ' + payload.decisions.length + ' triage decision(s)');
   return payload;
 }}
+function triggerTriageImport() {{
+  const inp = document.getElementById('triage-file-input');
+  if (inp) inp.click();
+}}
+function applyTriagePayload(payload) {{
+  if (!payload || !Array.isArray(payload.decisions)) return 0;
+  const map = loadTriage();
+  const notes = loadNotes();
+  const byId = new Map();
+  for (const card of document.querySelectorAll('#cards .card[data-id]')) byId.set(card.dataset.id, card);
+  let applied = 0;
+  for (const dec of payload.decisions) {{
+    const card = byId.get(dec.id);
+    if (!card) continue;
+    const state = ['open', 'reviewed', 'flagged', 'muted'].includes(dec.triage) ? dec.triage : 'open';
+    card.dataset.triage = state;
+    const sel = card.querySelector('.triage-select');
+    if (sel) sel.value = state;
+    if (state === 'open') delete map[dec.id]; else map[dec.id] = state;
+    const noteVal = String(dec.note || '').trim();
+    card.dataset.note = noteVal;
+    const nInp = card.querySelector('.card-note');
+    if (nInp) nInp.value = noteVal;
+    if (!noteVal) delete notes[dec.id]; else notes[dec.id] = noteVal;
+    applied += 1;
+  }}
+  saveTriage(map);
+  saveNotes(notes);
+  updateTriageCounts();
+  filterCards();
+  showToast('Imported ' + applied + ' triage decision(s)');
+  return applied;
+}}
+function handleTriageImportFile(input) {{
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {{
+    try {{
+      const payload = JSON.parse(String(reader.result || '{{}}'));
+      applyTriagePayload(payload);
+    }} catch (err) {{
+      showToast('Invalid triage JSON: ' + err.message);
+    }}
+  }};
+  reader.readAsText(file);
+}}
+function buildFindingIssueMarkdown(card, rawObj, title) {{
+  const rep = JSON.parse(document.getElementById('audit-json').textContent || '{{}}');
+  const path = (card && card.dataset.path) || (rawObj && rawObj.path) || 'unknown';
+  const triage = (card && card.dataset.triage) || 'open';
+  const note = String((card && card.dataset.note) || '').trim();
+  const lines = [
+    '### [Forkpoint] ' + (title || 'Behavioral Finding') + ' in `' + path + '`',
+    '',
+    '- **Repository**: `' + (rep.repo || 'unknown') + '` (`' + String(rep.revision || '').slice(0, 12) + '`)',
+    '- **Triage Status**: `' + triage + '`',
+    '- **Audit SHA-256**: `' + String(rep.audit_sha256 || '').slice(0, 16) + '`'
+  ];
+  if (rawObj && rawObj.function) lines.push('- **Function**: `' + rawObj.function + '`');
+  if (rawObj && rawObj.comparison !== undefined) {{
+    lines.push('- **Boundary Witness**: `' + (rawObj.parameter || 'x') + ' ' + rawObj.comparison + ' ' + rawObj.argument + '` (expected `' + JSON.stringify(rawObj.expected) + '` vs rival `' + JSON.stringify(rawObj.alternative) + '`)');
+  }} else if (rawObj && rawObj.reason) {{
+    lines.push('- **Reason**: ' + rawObj.reason);
+  }}
+  if (note) lines.push('- **Reviewer Note**: ' + note);
+  return lines.join('\\n');
+}}
+function copyFindingIssue(btn) {{
+  const card = btn.closest('.card');
+  let rawObj = {{}};
+  try {{ rawObj = JSON.parse(btn.getAttribute('data-copy') || '{{}}'); }} catch (e) {{}}
+  const md = buildFindingIssueMarkdown(card, rawObj, btn.getAttribute('data-title') || 'Finding');
+  if (navigator.clipboard && navigator.clipboard.writeText) {{
+    navigator.clipboard.writeText(md).then(() => showToast('Issue Markdown copied')).catch(() => showToast('Copy unavailable'));
+  }} else {{
+    showToast('Clipboard unavailable in this browser');
+  }}
+  return md;
+}}
 function buildCombinedTests() {{
   const rep = JSON.parse(document.getElementById('audit-json').textContent || '{{}}');
   const exported = rep.exported_tests || {{}};
@@ -1711,11 +1799,18 @@ function applyChartFilter(el) {{
   }}
   filterCards();
 }}
+function applyPreset(preset, btn) {{
+  activePreset = activePreset === preset ? '' : preset;
+  for (const b of document.querySelectorAll('[data-preset-btn]')) b.classList.toggle('active', b.dataset.presetBtn === activePreset);
+  filterCards();
+  showToast(activePreset ? 'Preset: ' + activePreset.replace('_', ' ') : 'Preset cleared');
+}}
 function resetFilters() {{
-  activeKind = 'all'; activeFile = ''; activeLang = ''; activeTriage = 'all';
+  activeKind = 'all'; activeFile = ''; activeLang = ''; activeTriage = 'all'; activePreset = '';
   document.getElementById('q').value = '';
   for (const b of document.querySelectorAll('[data-kind-btn]')) b.classList.toggle('active', b.dataset.kindBtn === 'all');
   for (const b of document.querySelectorAll('[data-triage-btn]')) b.classList.toggle('active', b.dataset.triageBtn === 'all');
+  for (const b of document.querySelectorAll('[data-preset-btn]')) b.classList.remove('active');
   for (const b of document.querySelectorAll('#file-tree .tree-item')) b.classList.toggle('active', !b.dataset.file);
   filterCards();
   showToast('Filters reset');
@@ -1727,9 +1822,14 @@ function filterCards() {{
     const matchKind = activeKind === 'all' || el.dataset.kind === activeKind;
     const matchFile = !activeFile || el.dataset.path === activeFile;
     const matchLang = !activeLang || el.dataset.lang === activeLang;
-    const matchTriage = activeTriage === 'all' || (el.dataset.triage || 'open') === activeTriage;
+    const triage = el.dataset.triage || 'open';
+    const matchTriage = activeTriage === 'all' || triage === activeTriage;
     const matchText = !q || (el.dataset.text || '').includes(q);
-    const show = matchKind && matchFile && matchLang && matchTriage && matchText;
+    let matchPreset = true;
+    if (activePreset === 'blocking') matchPreset = el.dataset.scoreCat !== 'witness' && triage !== 'muted';
+    else if (activePreset === 'needs_review') matchPreset = triage === 'open' || triage === 'flagged';
+    else if (activePreset === 'with_notes') matchPreset = Boolean(String(el.dataset.note || '').trim());
+    const show = matchKind && matchFile && matchLang && matchTriage && matchText && matchPreset;
     el.style.display = show ? '' : 'none';
     if (show) visible += 1;
   }}
@@ -1741,6 +1841,7 @@ function filterCards() {{
     if (activeFile) parts.push('file: ' + activeFile);
     if (activeLang) parts.push('lang: ' + activeLang);
     if (activeTriage !== 'all') parts.push('triage: ' + activeTriage);
+    if (activePreset) parts.push('preset: ' + activePreset);
     af.innerHTML = 'Showing <strong id="visible-count">' + visible + '</strong> of {total_cards}'
       + (parts.length ? ' &middot; ' + parts.join(' &middot; ') : '');
   }}

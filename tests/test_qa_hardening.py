@@ -577,6 +577,107 @@ class TestQAHardening(unittest.TestCase):
         self.assertIn("# === calc.py ===", out["bundle"])
         self.assertIn("def test_clamp_boundary():", out["bundle"])
 
+    @unittest.skipUnless(shutil.which("osascript"), "macOS JavaScriptCore required")
+    def test_cycle5_triage_import_issue_md_and_presets_live_jsc(self):
+        report = {
+            "status": "audited",
+            "repo": "cycle5-demo",
+            "revision": "c5c5c5c5c5c5",
+            "languages": ["Python"],
+            "files_indexed": 2,
+            "audit_sha256": "5" * 64,
+            "telemetry": {"elapsed_ms": 1.2, "analysis_cache": {"hit_rate": 0.5}},
+            "summary": {"contract_violations": 1, "boundary_witnesses": 1},
+            "scorecard": {"total_witnesses": 1, "total_invariant_violations": 0},
+            "boundary_witnesses": [{
+                "path": "calc.py", "language": "Python", "line": 4, "function": "clamp",
+                "parameter": "x", "comparison": ">=", "argument": 10,
+                "expected": True, "alternative": False,
+            }],
+            "stateful_witnesses": [], "composed_witnesses": [], "idempotence_findings": [],
+            "commutativity_findings": [], "reachability_findings": [], "historical_regressions": [],
+            "contract_violations": [{
+                "rule_id": "C1", "path": "auth.py", "function": "verify", "kind": "invariant",
+                "status": "violated", "reason": "bypass",
+                "evidence": [{"path": "auth.py", "start_line": 5, "end_line": 5}],
+            }],
+            "exported_tests": {},
+        }
+        html_doc = render_audit_html(report)
+        self.assertIn("triggerTriageImport()", html_doc)
+        self.assertIn("copyFindingIssue(this)", html_doc)
+        self.assertIn("applyPreset('blocking', this)", html_doc)
+
+        scripts = re.findall(r"<script(?![^>]*type=)[^>]*>(.*?)</script>", html_doc, flags=re.S)
+        js_src = scripts[-1]
+        harness = f"""
+        var _store = {{}};
+        var localStorage = {{
+          getItem: function(k) {{ return Object.prototype.hasOwnProperty.call(_store, k) ? _store[k] : null; }},
+          setItem: function(k, v) {{ _store[k] = String(v); }}
+        }};
+        var _els = {{}};
+        function mkEl(id) {{
+          return {{
+            id: id, textContent: '', innerHTML: '', value: '', style: {{ display: '' }}, dataset: {{}},
+            classList: {{
+              _s: new Set(),
+              add: function(c) {{ this._s.add(c); }},
+              remove: function(c) {{ this._s.delete(c); }},
+              toggle: function(c, f) {{ if (f === undefined) {{ if (this._s.has(c)) this._s.delete(c); else this._s.add(c); }} else if (f) this._s.add(c); else this._s.delete(c); }},
+              contains: function(c) {{ return this._s.has(c); }}
+            }},
+            getAttribute: function(a) {{ return this['_attr_' + a] || null; }},
+            setAttribute: function(a, v) {{ this['_attr_' + a] = String(v); }},
+            querySelector: function() {{ return null; }},
+            querySelectorAll: function() {{ return []; }},
+            focus: function() {{}}
+          }};
+        }}
+        ['q','visible-count','active-filters','toast','theme-btn','workspace','cmdk','cmdk-input','inspector','inspector-title','inspector-body','diff-modal','diff-results','live-readiness','tc-all','tc-open','tc-reviewed','tc-flagged','tc-muted','sim-modal','shortcuts-modal','audit-json'].forEach(function(id){{ _els[id] = mkEl(id); }});
+        _els['audit-json'].textContent = {json.dumps(json.dumps(report))};
+        var _card1 = mkEl('c1'); _card1.dataset = {{ id: 'k1', kind: 'regression', scoreCat: 'contract', path: 'auth.py', lang: 'Contract', triage: 'open', note: '', text: 'auth.py verify' }};
+        var _card2 = mkEl('c2'); _card2.dataset = {{ id: 'k2', kind: 'boundary', scoreCat: 'witness', path: 'calc.py', lang: 'Python', triage: 'open', note: '', text: 'calc.py clamp' }};
+        var _cards = [_card1, _card2];
+        var document = {{
+          documentElement: mkEl('html'),
+          body: mkEl('body'),
+          getElementById: function(id) {{ return _els[id] || null; }},
+          querySelector: function() {{ return null; }},
+          querySelectorAll: function(sel) {{
+            if (sel === '#cards .card[data-id]' || sel === '#cards .card') return _cards;
+            return [];
+          }},
+          addEventListener: function() {{}}
+        }};
+        function setTimeout(fn) {{ return 1; }}
+        function clearTimeout() {{}}
+        {js_src}
+        var applied = applyTriagePayload({{
+          schema: 'forkpoint.triage.v1',
+          decisions: [
+            {{ id: 'k1', triage: 'flagged', note: 'Urgent auth fix needed' }},
+            {{ id: 'k2', triage: 'reviewed', note: '' }}
+          ]
+        }});
+        applyPreset('blocking', null);
+        var blockingVisible = _els['visible-count'].textContent;
+        applyPreset('with_notes', null);
+        var notesVisible = _els['visible-count'].textContent;
+        var issueMd = buildFindingIssueMarkdown(_card2, {json.dumps(report["boundary_witnesses"][0])}, 'Python Boundary');
+        JSON.stringify({{ applied: applied, c1Triage: _card1.dataset.triage, c1Note: _card1.dataset.note, blockingVisible: blockingVisible, notesVisible: notesVisible, issueMd: issueMd }});
+        """
+        proc = subprocess.run(["osascript", "-l", "JavaScript", "-e", harness], capture_output=True, text=True, check=False)
+        self.assertEqual(proc.returncode, 0, f"JSC failed: {proc.stderr}")
+        out = json.loads(proc.stdout.strip())
+        self.assertEqual(out["applied"], 2)
+        self.assertEqual(out["c1Triage"], "flagged")
+        self.assertEqual(out["c1Note"], "Urgent auth fix needed")
+        self.assertEqual(out["blockingVisible"], 1)
+        self.assertEqual(out["notesVisible"], 1)
+        self.assertIn("### [Forkpoint] Python Boundary in `calc.py`", out["issueMd"])
+        self.assertIn("`x >= 10`", out["issueMd"])
+
 
 if __name__ == "__main__":
     unittest.main()

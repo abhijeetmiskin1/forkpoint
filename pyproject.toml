@@ -27,6 +27,10 @@ forkpoint-baseline = "forkpoint.baseline:main"
 forkpoint-present = "forkpoint.present:main"
 forkpoint-demo = "forkpoint.demo:main"
 forkpoint-mcp = "forkpoint.mcp_server:main"
+forkpoint-contracts = "forkpoint.contracts:main"
+forkpoint-repair = "forkpoint.repair:main"
+forkpoint-patch-gate = "forkpoint.patch_gate:main"
+forkpoint-selfplay = "forkpoint.selfplay:main"
 
 [tool.setuptools.packages.find]
 include = ["forkpoint*"]

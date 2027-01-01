@@ -18,27 +18,58 @@ _ADJACENT_WILDCARD_RE = re.compile(r"(?:\.\*|\.\+)(?:\.\*|\.\+)")
 
 _PYTHON_RE_FUNCS = frozenset({"compile", "match", "search", "fullmatch", "findall", "finditer", "sub", "subn", "split"})
 
-# Polyglot regex extraction (Go regexp.MustCompile, Rust Regex::new, JS/TS new RegExp)
+# Polyglot backtracking regex extraction (JS/TS new RegExp uses a backtracking engine;
+# Go regexp and Rust regex use linear-time NFA/RE2 engines immune to catastrophic backtracking).
 _POLYGLOT_REGEX_CALL_RE = re.compile(
-    r"""(?:regexp\.MustCompile|regexp\.Compile|Regex::new|new\s+RegExp)\s*\(\s*["'`]([^"'`\n]{3,160})["'`]"""
+    r"""(?:new\s+RegExp)\s*\(\s*["'`]([^"'`\n]{3,160})["'`]"""
 )
+
+
+def _strip_escaped_and_char_classes(pattern: str) -> str:
+    """Replace escaped chars and [...] character classes so literal +/* do not cause false positives."""
+    out: list[str] = []
+    i = 0
+    n = len(pattern)
+    in_class = False
+    while i < n:
+        ch = pattern[i]
+        if ch == "\\" and i + 1 < n:
+            out.append("x")
+            i += 2
+            continue
+        if ch == "[" and not in_class:
+            in_class = True
+            out.append("c")
+            i += 1
+            continue
+        if ch == "]" and in_class:
+            in_class = False
+            i += 1
+            continue
+        if in_class:
+            i += 1
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
 
 
 def _classify_pattern(pattern: str) -> tuple[str, str] | None:
     """Inspect a regex pattern string statically (never compiles or runs it)."""
     if not isinstance(pattern, str) or len(pattern) < 4 or len(pattern) > 512:
         return None
-    if _NESTED_QUANTIFIER_RE.search(pattern):
+    normalized = _strip_escaped_and_char_classes(pattern)
+    if _NESTED_QUANTIFIER_RE.search(normalized):
         return (
             "nested_quantifier",
             "Nested quantifier inside quantified group can cause exponential backtracking (ReDoS).",
         )
-    if _OVERLAPPING_ALT_RE.search(pattern):
+    if _OVERLAPPING_ALT_RE.search(normalized):
         return (
             "overlapping_alternation",
             "Duplicate/overlapping alternation inside quantified group can cause exponential backtracking (ReDoS).",
         )
-    if _ADJACENT_WILDCARD_RE.search(pattern):
+    if _ADJACENT_WILDCARD_RE.search(normalized):
         return (
             "adjacent_unbounded_wildcards",
             "Adjacent unbounded wildcards (.*.* / .+.+) can cause polynomial backtracking (ReDoS).",

@@ -58,10 +58,12 @@ def render_svcomp_witness_yaml(report: dict) -> str:
     # 3. Invariant counterexamples (idempotence / commutativity / dead states)
     for idem in report.get("idempotence_findings", []):
         if idem.get("status") == "counterexample":
+            ev = idem.get("evidence") or []
+            line = int(ev[0].get("start_line", 1) or 1) if ev and isinstance(ev[0], dict) else 1
             entries.append({
                 "entry_type": "violation_sequence",
                 "path": str(idem.get("path", "unknown")),
-                "line": 1,
+                "line": max(1, line),
                 "function": str(idem.get("function", "")),
                 "language": "Python",
                 "constraint": f"idempotence_counterexample: events={idem.get('events')!r} -> trace={idem.get('trace')!r}",
@@ -69,10 +71,12 @@ def render_svcomp_witness_yaml(report: dict) -> str:
             })
     for comm in report.get("commutativity_findings", []):
         if comm.get("status") == "counterexample":
+            ev = comm.get("evidence") or []
+            line = int(ev[0].get("start_line", 1) or 1) if ev and isinstance(ev[0], dict) else 1
             entries.append({
                 "entry_type": "violation_sequence",
                 "path": str(comm.get("path", "unknown")),
-                "line": 1,
+                "line": max(1, line),
                 "function": str(comm.get("function", "")),
                 "language": "Python",
                 "constraint": f"commutativity_counterexample: {comm.get('order_ab')!r} vs {comm.get('order_ba')!r}",
@@ -80,10 +84,12 @@ def render_svcomp_witness_yaml(report: dict) -> str:
             })
     for rf in report.get("reachability_findings", []):
         if rf.get("status") == "dead_states_detected":
+            ev = rf.get("evidence") or []
+            line = int(ev[0].get("start_line", 1) or 1) if ev and isinstance(ev[0], dict) else 1
             entries.append({
                 "entry_type": "violation_sequence",
                 "path": str(rf.get("path", "unknown")),
-                "line": 1,
+                "line": max(1, line),
                 "function": str(rf.get("function", "")),
                 "language": "Python",
                 "constraint": f"unreachable_declared_states={rf.get('unreachable_declared_states')!r}",

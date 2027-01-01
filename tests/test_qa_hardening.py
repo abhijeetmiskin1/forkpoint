@@ -1361,6 +1361,101 @@ class TestQAHardening(unittest.TestCase):
         self.assertIn("pol-trojan_source", html_out)
         self.assertIn("pol-redos", html_out)
 
+    def test_dsse_verifier_rejects_malformed_signatures_and_non_object_payload(self):
+        import base64
+        from forkpoint.attestation import INTOTO_DSSE_PAYLOAD_TYPE, verify_intoto_dsse
+
+        bad_sig_type = {
+            "payloadType": INTOTO_DSSE_PAYLOAD_TYPE,
+            "payload": base64.b64encode(b"{}").decode("ascii"),
+            "signatures": "not-a-list",
+        }
+        res = verify_intoto_dsse(bad_sig_type, b"secret")
+        self.assertFalse(res["valid"])
+
+        bad_entry = {
+            "payloadType": INTOTO_DSSE_PAYLOAD_TYPE,
+            "payload": base64.b64encode(b'{"_type":"https://in-toto.io/Statement/v1"}').decode("ascii"),
+            "signatures": ["not-a-dict", None, 42],
+        }
+        res2 = verify_intoto_dsse(bad_entry, b"secret")
+        self.assertFalse(res2["valid"])
+
+        non_obj_stmt = {
+            "payloadType": INTOTO_DSSE_PAYLOAD_TYPE,
+            "payload": base64.b64encode(b"[1,2,3]").decode("ascii"),
+            "signatures": [{"keyid": "k", "sig": "abc"}],
+        }
+        res3 = verify_intoto_dsse(non_obj_stmt, b"secret")
+        self.assertFalse(res3["valid"])
+
+    def test_redos_detector_ignores_escaped_literals_char_classes_and_re2_engines(self):
+        from forkpoint.redos_audit import scan_redos_patterns
+        from forkpoint.repository import Source
+
+        py_safe = Source(
+            repo="demo",
+            path="safe_regex.py",
+            text=(
+                "import re\n"
+                "def f(s):\n"
+                "    re.match(r'([a+*])+$', s)\n"
+                "    re.match(r'(\\+)+$', s)\n"
+                "    re.match(r'(\\*)+$', s)\n"
+            ),
+        )
+        self.assertEqual(scan_redos_patterns(py_safe), [])
+
+        go_re2 = Source(
+            repo="demo",
+            path="matcher.go",
+            text='package p\nvar r = regexp.MustCompile("^([a-z]+)+$")\n',
+        )
+        self.assertEqual(scan_redos_patterns(go_re2), [])
+
+        rust_nfa = Source(
+            repo="demo",
+            path="matcher.rs",
+            text='let r = Regex::new("^([a-z]+)+$").unwrap();\n',
+        )
+        self.assertEqual(scan_redos_patterns(rust_nfa), [])
+
+    def test_svcomp_witness_yaml_uses_exact_evidence_start_line(self):
+        from forkpoint.witness_yaml import render_svcomp_witness_yaml
+
+        rep = {
+            "repo": "demo",
+            "revision": "abcdef123456",
+            "audit_sha256": "0" * 64,
+            "idempotence_findings": [{
+                "path": "fsm.py",
+                "function": "step",
+                "status": "counterexample",
+                "events": ["inc", "inc"],
+                "trace": [1, 2],
+                "evidence": [{"start_line": 42}],
+            }],
+            "commutativity_findings": [{
+                "path": "fsm.py",
+                "function": "apply",
+                "status": "counterexample",
+                "order_ab": ["a", "b"],
+                "order_ba": ["b", "a"],
+                "evidence": [{"start_line": 77}],
+            }],
+            "reachability_findings": [{
+                "path": "fsm.py",
+                "function": "mode",
+                "status": "dead_states_detected",
+                "unreachable_declared_states": ["archived"],
+                "evidence": [{"start_line": 103}],
+            }],
+        }
+        yaml_out = render_svcomp_witness_yaml(rep)
+        self.assertIn("line: 42", yaml_out)
+        self.assertIn("line: 77", yaml_out)
+        self.assertIn("line: 103", yaml_out)
+
 
 if __name__ == "__main__":
     unittest.main()

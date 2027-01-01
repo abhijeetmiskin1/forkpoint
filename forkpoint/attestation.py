@@ -99,18 +99,31 @@ def verify_intoto_dsse(envelope: dict, key: bytes) -> dict:
     """Verify a DSSE-signed in-toto Statement v1 envelope using constant-time HMAC-SHA256."""
     payload_type = envelope.get("payloadType", "")
     payload_b64 = envelope.get("payload", "")
-    signatures = envelope.get("signatures") or []
-    if payload_type != INTOTO_DSSE_PAYLOAD_TYPE or not payload_b64 or not signatures or not key:
+    signatures = envelope.get("signatures")
+    if (
+        payload_type != INTOTO_DSSE_PAYLOAD_TYPE
+        or not isinstance(payload_b64, str)
+        or not payload_b64
+        or not isinstance(signatures, list)
+        or not signatures
+        or not key
+    ):
         return {"valid": False, "reason": "Malformed DSSE envelope or missing key."}
     try:
         payload_bytes = base64.b64decode(payload_b64.encode("ascii"), validate=True)
         statement = json.loads(payload_bytes.decode("utf-8"))
     except Exception:
         return {"valid": False, "reason": "Invalid base64 or JSON DSSE payload."}
+    if not isinstance(statement, dict):
+        return {"valid": False, "reason": "Invalid DSSE statement payload (expected object)."}
     pae = _dsse_pae(payload_type, payload_bytes)
     expected_sig = base64.b64encode(hmac.new(key, pae, hashlib.sha256).digest()).decode("ascii")
     matched_keyid = next(
-        (entry.get("keyid", "") for entry in signatures if hmac.compare_digest(str(entry.get("sig", "")), expected_sig)),
+        (
+            entry.get("keyid", "")
+            for entry in signatures
+            if isinstance(entry, dict) and hmac.compare_digest(str(entry.get("sig", "")), expected_sig)
+        ),
         None,
     )
     return {

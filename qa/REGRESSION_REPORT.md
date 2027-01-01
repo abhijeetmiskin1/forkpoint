@@ -10,6 +10,6 @@
 | **UI-DOM-001** | Interactive dashboard JS (`toggleTheme`, `updateTriageCounts`, `renderDiffSummary`, `escHtml`) lacked automated JS engine execution | `tests/test_qa_hardening.py` (macOS JavaScriptCore execution) | `test_dashboard_js_executes_cleanly_in_jsc` | PASS |
 
 ## Full Regression Sweep
-- All 143 pre-existing tests (`test_present_and_dashboard.py`, `test_baseline_and_health.py`, and core engine suites) + 5 new hardening tests = **148/148 PASS**.
+- All 143 pre-existing tests (`test_present_and_dashboard.py`, `test_baseline_and_health.py`, and core engine suites) + 9 hardening/polyglot witness tests + 4 isolated bonus sourcing tests = **156/156 PASS**.
 - Directive 06 invariants preserved: **29/29 PASS** (`0 mismatches`).
 - CSP header preserved: `default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'`.

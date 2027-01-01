@@ -61,8 +61,9 @@ It preserves full `A4` legacy compatibility with the **Asysment AI Interviewer**
 Requires **Python 3.11+** and **Git** (zero `pip install` needed):
 
 ```sh
-bash scripts/run-full-qa.sh
+bash scripts/judge-demo.sh
 ```
+*(Runs all 156 tests, stdlib-only audit, Directive 06, Campaign Generalization holdout, 7-method `A4` latency replay, and isolated `+10` bonus sourcing fairness check.)*
 
 ### 1. Generate the Interactive Polyglot Visual Dashboard
 ```sh

@@ -1066,6 +1066,10 @@ html[data-theme="dark"] .hm-cell.heat-high {{ color: #fda4af; }}
 .grid.compact-view .card {{ padding: 10px 14px; }}
 .grid.compact-view .card p, .grid.compact-view .trace-block, .grid.compact-view .card-note-wrap {{ display: none; }}
 .grid.compact-view .card h3 {{ margin: 2px 0 0; font-size: 0.92rem; }}
+.card.card-focused {{ outline: 2.5px solid var(--gold); outline-offset: 2px; box-shadow: 0 0 0 5px rgba(212,175,55,0.18), var(--shadow-hover); }}
+.policy-checks {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; margin: 10px 0; }}
+.policy-chk {{ display: flex; align-items: center; gap: 7px; padding: 8px 10px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--silver-200); font-size: 0.8rem; font-weight: 650; cursor: pointer; }}
+.policy-cli {{ font-family: ui-monospace, Menlo, monospace; font-size: 0.78rem; padding: 10px 12px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--silver-200); overflow-x: auto; margin-top: 10px; white-space: pre-wrap; word-break: break-all; }}
 @media (max-width: 900px) {{
   .workspace {{ grid-template-columns: minmax(0, 1fr); }}
   .file-tree {{ position: static; max-height: 280px; }}
@@ -1124,6 +1128,7 @@ html[data-theme="dark"] .hm-cell.heat-high {{ color: #fda4af; }}
       <input id="triage-file-input" type="file" accept=".json,application/json" style="display:none" onchange="handleTriageImportFile(this)">
       <button class="btn" type="button" data-copy="{esc(full_sha)}" onclick="copyFromAttr(this, 'Audit SHA-256 copied')">Copy SHA-256</button>
       <button class="btn" type="button" onclick="openDiffModal()">Compare Baseline (D)</button>
+      <button class="btn" type="button" onclick="openPolicyModal()">Policy Gate (P)</button>
       <button class="btn" type="button" onclick="openCmdk()">Commands (&#8984;K)</button>
       <button class="btn" type="button" onclick="toggleTheme()" id="theme-btn">Dark Mode (T)</button>
       <button class="btn" type="button" onclick="toggleSidebar()">File Tree (B)</button>
@@ -1245,6 +1250,7 @@ html[data-theme="dark"] .hm-cell.heat-high {{ color: #fda4af; }}
       <button class="cmdk-item" type="button" onclick="closeCmdk();toggleAllTests()"><span>Expand / Collapse Regression Tests</span><kbd class="kbd">Tests</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();toggleRgbAura()"><span>Toggle RGB Aura</span><kbd class="kbd">UI</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();openDiffModal()"><span>Compare Against Baseline audit.json</span><kbd class="kbd">D</kbd></button>
+      <button class="cmdk-item" type="button" onclick="closeCmdk();openPolicyModal()"><span>Simulate CI Policy Gate &amp; Generate CLI</span><kbd class="kbd">P</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();openShortcuts()"><span>Keyboard Shortcuts Cheatsheet</span><kbd class="kbd">?</kbd></button>
       <button class="cmdk-item" type="button" onclick="closeCmdk();window.print()"><span>Print / Save PDF</span><kbd class="kbd">Print</kbd></button>
     </div>
@@ -1291,19 +1297,49 @@ html[data-theme="dark"] .hm-cell.heat-high {{ color: #fda4af; }}
     <div class="sim-verdict" id="sim-verdict"></div>
   </div>
 </div>
+<div id="policy-modal" class="modal-backdrop" onclick="if(event.target===this)closePolicyModal()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="policy-title">
+    <div class="modal-head">
+      <h3 id="policy-title">Interactive CI Policy Gate Simulator</h3>
+      <button class="mini-btn" type="button" onclick="closePolicyModal()">Esc</button>
+    </div>
+    <p class="muted">Tune blocking rules and minimum Health Score against this audit to preview CI pass/fail status and generate the exact CLI command.</p>
+    <div class="policy-checks">
+      <label class="policy-chk"><input type="checkbox" id="pol-regressions" checked onchange="evaluatePolicySim()"> Fail on Regressions</label>
+      <label class="policy-chk"><input type="checkbox" id="pol-contracts" checked onchange="evaluatePolicySim()"> Fail on Contracts</label>
+      <label class="policy-chk"><input type="checkbox" id="pol-dead_states" checked onchange="evaluatePolicySim()"> Fail on Dead States</label>
+      <label class="policy-chk"><input type="checkbox" id="pol-idempotence" onchange="evaluatePolicySim()"> Fail on Idempotence</label>
+      <label class="policy-chk"><input type="checkbox" id="pol-commutativity" onchange="evaluatePolicySim()"> Fail on Commutativity</label>
+      <label class="policy-chk"><input type="checkbox" id="pol-use-readiness" onchange="evaluatePolicySim()"> Exclude Muted Cards</label>
+    </div>
+    <div class="sim-controls">
+      <label for="pol-min-health" class="muted">Min Health Score: <strong id="pol-min-health-val">75</strong></label>
+      <input id="pol-min-health" class="sim-slider" type="range" min="0" max="100" step="5" value="75" oninput="evaluatePolicySim()">
+    </div>
+    <div class="sim-verdict" id="policy-verdict"></div>
+    <div class="policy-cli" id="policy-cli"></div>
+    <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end;">
+      <button class="mini-btn inspect-btn" type="button" onclick="copyPolicyCli()">Copy CLI Command</button>
+    </div>
+  </div>
+</div>
 <div id="shortcuts-modal" class="modal-backdrop" onclick="if(event.target===this)closeShortcuts()">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
     <div class="modal-head">
       <h3 id="shortcuts-title">Keyboard Shortcuts</h3>
       <button class="mini-btn" type="button" onclick="closeShortcuts()">Esc</button>
     </div>
-    <p class="muted">Fast offline navigation across witnesses, filters, baseline diff, and exports.</p>
+    <p class="muted">Fast offline navigation across witnesses, filters, rapid triage, policy gate, and exports.</p>
     <div class="kbd-grid">
       <div class="kbd-row"><span>Command Palette</span><kbd class="kbd">&#8984;K / Ctrl+K</kbd></div>
       <div class="kbd-row"><span>Focus Search</span><kbd class="kbd">/</kbd></div>
+      <div class="kbd-row"><span>Next / Previous Finding</span><kbd class="kbd">J / K</kbd></div>
+      <div class="kbd-row"><span>Triage Focused (Reviewed/Flag/Mute/Open)</span><kbd class="kbd">R / F / M / O</kbd></div>
+      <div class="kbd-row"><span>Inspect Focused Finding</span><kbd class="kbd">Enter</kbd></div>
       <div class="kbd-row"><span>Toggle Dark / Light Theme</span><kbd class="kbd">T</kbd></div>
       <div class="kbd-row"><span>Toggle File Tree Sidebar</span><kbd class="kbd">B</kbd></div>
       <div class="kbd-row"><span>Compare Baseline Diff</span><kbd class="kbd">D</kbd></div>
+      <div class="kbd-row"><span>CI Policy Gate Simulator</span><kbd class="kbd">P</kbd></div>
       <div class="kbd-row"><span>Keyboard Shortcuts</span><kbd class="kbd">?</kbd></div>
       <div class="kbd-row"><span>Close Active Modal</span><kbd class="kbd">Esc</kbd></div>
     </div>
@@ -1799,6 +1835,99 @@ function downloadAllTests() {{
   return bundle;
 }}
 
+function openPolicyModal() {{
+  evaluatePolicySim();
+  document.getElementById('policy-modal').classList.add('open');
+}}
+function closePolicyModal() {{ document.getElementById('policy-modal').classList.remove('open'); }}
+function evaluatePolicySim() {{
+  const rep = JSON.parse(document.getElementById('audit-json').textContent || '{{}}');
+  const summary = rep.summary || {{}};
+  const rules = [
+    ['regressions', 'historical_regressions', 'regression'],
+    ['contracts', 'contract_violations', 'contract'],
+    ['dead_states', 'dead_state_functions', 'dead_state'],
+    ['idempotence', 'idempotence_counterexamples', 'idempotence'],
+    ['commutativity', 'commutativity_counterexamples', 'commutativity']
+  ];
+  const useReadiness = Boolean(document.getElementById('pol-use-readiness') && document.getElementById('pol-use-readiness').checked);
+  const activeCounts = {{ regression: 0, contract: 0, dead_state: 0, idempotence: 0, commutativity: 0 }};
+  for (const card of document.querySelectorAll('#cards .card[data-id]')) {{
+    if (useReadiness && (card.dataset.triage || 'open') === 'muted') continue;
+    const sc = card.dataset.scoreCat || 'witness';
+    if (sc in activeCounts) activeCounts[sc] += 1;
+  }}
+  const selectedRules = [];
+  const triggered = [];
+  for (const [rKey, sumKey, catKey] of rules) {{
+    const el = document.getElementById('pol-' + rKey);
+    if (el && el.checked) {{
+      selectedRules.push(rKey);
+      const cnt = useReadiness ? activeCounts[catKey] : Number(summary[sumKey] || 0);
+      if (cnt > 0) triggered.push(rKey + '=' + cnt);
+    }}
+  }}
+  const minHealthEl = document.getElementById('pol-min-health');
+  const minHealth = minHealthEl ? Number(minHealthEl.value) : 75;
+  const minHealthLbl = document.getElementById('pol-min-health-val');
+  if (minHealthLbl) minHealthLbl.textContent = String(minHealth);
+  const deduct = Math.min(60, activeCounts.contract * 20) + Math.min(45, activeCounts.regression * 15)
+    + Math.min(30, activeCounts.dead_state * 10) + Math.min(24, activeCounts.commutativity * 8)
+    + Math.min(24, activeCounts.idempotence * 8);
+  const score = useReadiness ? Math.max(0, Math.min(100, 100 - deduct)) : Number((rep.scorecard && rep.scorecard.health_score) ?? (100 - deduct));
+  if (score < minHealth) triggered.push('health=' + score + '<' + minHealth);
+  const passed = triggered.length === 0;
+  const vd = document.getElementById('policy-verdict');
+  if (vd) {{
+    vd.className = 'sim-verdict ' + (passed ? 'agree' : 'diverge');
+    vd.textContent = passed
+      ? 'CI GATE PASS (exit 0) — Score ' + score + '/100 meets threshold ' + minHealth + ' with 0 triggered rules.'
+      : 'CI GATE FAIL (exit 2) — Triggered: ' + triggered.join(', ');
+  }}
+  const failArg = selectedRules.length ? ' --fail-on ' + selectedRules.join(',') : '';
+  const cli = 'python3.11 -m forkpoint.audit . --authorized-root . --format html --out audit.html' + failArg;
+  const cliEl = document.getElementById('policy-cli');
+  if (cliEl) cliEl.textContent = cli;
+  return {{ passed, score, minHealth, triggered, cli }};
+}}
+function copyPolicyCli() {{
+  const cliEl = document.getElementById('policy-cli');
+  const text = cliEl ? cliEl.textContent : '';
+  if (navigator.clipboard && navigator.clipboard.writeText) {{
+    navigator.clipboard.writeText(text).then(() => showToast('Policy CLI copied')).catch(() => showToast('Copy unavailable'));
+  }} else {{ showToast('Clipboard unavailable in this browser'); }}
+  return text;
+}}
+
+let focusedCardId = '';
+function getVisibleCards() {{
+  return Array.from(document.querySelectorAll('#cards .card[data-id]')).filter(c => c.style.display !== 'none');
+}}
+function setFocusedCard(card) {{
+  for (const c of document.querySelectorAll('#cards .card[data-id]')) c.classList.remove('card-focused');
+  if (!card) {{ focusedCardId = ''; return null; }}
+  card.classList.add('card-focused');
+  focusedCardId = card.dataset.id || '';
+  if (card.scrollIntoView) card.scrollIntoView({{ block: 'nearest', behavior: 'smooth' }});
+  return focusedCardId;
+}}
+function stepCardFocus(delta) {{
+  const vis = getVisibleCards();
+  if (!vis.length) return '';
+  const idx = vis.findIndex(c => c.dataset.id === focusedCardId);
+  let nextIdx = idx < 0 ? (delta >= 0 ? 0 : vis.length - 1) : (idx + delta + vis.length) % vis.length;
+  return setFocusedCard(vis[nextIdx]);
+}}
+function triageFocusedCard(state) {{
+  const vis = getVisibleCards();
+  const card = vis.find(c => c.dataset.id === focusedCardId) || vis[0];
+  if (!card) return false;
+  setFocusedCard(card);
+  const sel = card.querySelector('.triage-select');
+  if (sel) {{ sel.value = state; setCardTriage(sel); return true; }}
+  return false;
+}}
+
 function openShortcuts() {{ document.getElementById('shortcuts-modal').classList.add('open'); }}
 function closeShortcuts() {{ document.getElementById('shortcuts-modal').classList.remove('open'); }}
 
@@ -1811,12 +1940,25 @@ document.addEventListener('keydown', (e) => {{
     if (open) closeCmdk(); else openCmdk();
     return;
   }}
-  if (e.key === 'Escape') {{ closeInspector(); closeCmdk(); closeDiffModal(); closeSimulator(); closeShortcuts(); return; }}
+  if (e.key === 'Escape') {{ closeInspector(); closeCmdk(); closeDiffModal(); closeSimulator(); closePolicyModal(); closeShortcuts(); return; }}
   if (inInput) return;
+  const k = e.key.toLowerCase();
   if (e.key === '/') {{ e.preventDefault(); document.getElementById('q').focus(); }}
-  if (e.key.toLowerCase() === 't') {{ toggleTheme(); }}
-  if (e.key.toLowerCase() === 'b') {{ toggleSidebar(); }}
-  if (e.key.toLowerCase() === 'd') {{ openDiffModal(); }}
+  if (k === 't') {{ toggleTheme(); }}
+  if (k === 'b') {{ toggleSidebar(); }}
+  if (k === 'd') {{ openDiffModal(); }}
+  if (k === 'p') {{ openPolicyModal(); }}
+  if (k === 'j') {{ e.preventDefault(); stepCardFocus(1); }}
+  if (k === 'k') {{ e.preventDefault(); stepCardFocus(-1); }}
+  if (k === 'r') {{ triageFocusedCard('reviewed'); }}
+  if (k === 'f') {{ triageFocusedCard('flagged'); }}
+  if (k === 'm') {{ triageFocusedCard('muted'); }}
+  if (k === 'o') {{ triageFocusedCard('open'); }}
+  if (e.key === 'Enter' && focusedCardId) {{
+    const card = getVisibleCards().find(c => c.dataset.id === focusedCardId);
+    const btn = card && card.querySelector('.inspect-btn');
+    if (btn) {{ e.preventDefault(); openInspector(btn); }}
+  }}
   if (e.key === '?') {{ e.preventDefault(); const open = document.getElementById('shortcuts-modal').classList.contains('open'); if (open) closeShortcuts(); else openShortcuts(); }}
 }});
 

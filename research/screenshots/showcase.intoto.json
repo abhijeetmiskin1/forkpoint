@@ -4,8 +4,8 @@
     {
       "name": "forkpoint-polyglot-showcase",
       "digest": {
-        "sha256": "714aae107d057486a467e62fe3a8d61316c4706f35b618d9e8097b3e2d789568",
-        "gitCommit": "85e8e7fee5bc448be8776cef120be6a721261802"
+        "sha256": "d5d407013c9dd1e736c7c63e0025df41942ab4839bb7d0851d57d0e932b33032",
+        "gitCommit": "ca80adcb79185ff36a9deee0deb116194490c2c4"
       }
     }
   ],

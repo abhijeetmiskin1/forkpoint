@@ -59,3 +59,9 @@
   - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
 - [x] **F24 — Finding Sort Selector & Compact/Card View Mode (`#sort-select`, `#compact-btn`, `sortCards`, `toggleCompactView`)** (`forkpoint/audit.py`)
   - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
+
+## Cycle 7 (`F25–F26` — Complete)
+- [x] **F25 — Interactive CI Policy Gate Simulator & CLI Generator (`#policy-modal`, `openPolicyModal`, `evaluatePolicySim`, `copyPolicyCli`)** (`forkpoint/audit.py`)
+  - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified
+- [x] **F26 — Keyboard-First Rapid Triage Navigation (`J`/`K` + `R`/`F`/`M`/`O` + `Enter`, `stepCardFocus`, `triageFocusedCard`)** (`forkpoint/audit.py`)
+  - [x] Discovered [x] Researched [x] Approved [x] Designed [x] Implemented [x] Tested [x] Verified

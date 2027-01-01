@@ -1,7 +1,7 @@
-# Forkpoint Product Evolution — Implementation Report (Cycles 1–6)
+# Forkpoint Product Evolution — Implementation Report (Cycles 1–7)
 
 ## Summary
-All twenty-four visible user-facing features (**F1–F24**) are implemented, tested, and verified using **Python 3.11 standard library + Git only** (zero third-party runtime dependencies, zero network calls, zero candidate code execution).
+All twenty-six visible user-facing features (**F1–F26**) are implemented, tested, and verified using **Python 3.11 standard library + Git only** (zero third-party runtime dependencies, zero network calls, zero candidate code execution).
 
 ## Cycle 1 (`F1–F9`, committed at `4c39043`)
 | ID | Feature | File(s) | Entry Point |
@@ -45,16 +45,22 @@ All twenty-four visible user-facing features (**F1–F24**) are implemented, tes
 | **F21** | One-Click Copy-as-GitHub-Issue / PR-Comment Markdown per Finding Card | `forkpoint/audit.py` | `render_audit_html()` (`buildFindingIssueMarkdown`, `copyFindingIssue`) |
 | **F22** | One-Click Quick Filter Presets (`Blocking Only`, `Needs Review`, `With Notes`) | `forkpoint/audit.py` | `render_audit_html()` (`applyPreset`) |
 
-## Cycle 6 (`F23–F24`)
+## Cycle 6 (`F23–F24`, committed at `3fef69c`)
 | ID | Feature | File(s) | Entry Point |
 | :--- | :--- | :--- | :--- |
 | **F23** | Interactive File × Category Risk Hotspot Matrix (clickable heat-colored cells toggling file + category intersection filter) | `forkpoint/audit.py` | `render_audit_html()` (`#hotspot-matrix`, `applyHotspotCell`) |
 | **F24** | Finding Sort Selector (`Default` / `Severity` / `File Path` / `Category`) & persistent Compact/Card View Mode | `forkpoint/audit.py` | `render_audit_html()` (`#sort-select`, `#compact-btn`, `sortCards`, `toggleCompactView`) |
 
-## Verification Results (Cycle 6 — `bash scripts/judge-demo.sh`)
+## Cycle 7 (`F25–F26`)
+| ID | Feature | File(s) | Entry Point |
+| :--- | :--- | :--- | :--- |
+| **F25** | Interactive CI Policy Gate Simulator & CLI Generator (`--fail-on` rule checkboxes, Min Health Score slider, Exclude Muted Cards toggle, live PASS/FAIL verdict & Copy CLI) | `forkpoint/audit.py` | `render_audit_html()` (`#policy-modal`, `openPolicyModal`, `evaluatePolicySim`, `copyPolicyCli`) |
+| **F26** | Keyboard-First Rapid Triage Navigation (`J`/`K` card focus ring + `R`/`F`/`M`/`O` instant triage + `Enter` inspect) | `forkpoint/audit.py` | `render_audit_html()` (`stepCardFocus`, `triageFocusedCard`, `keydown`) |
+
+## Verification Results (Cycle 7 — `bash scripts/judge-demo.sh`)
 - **Compile check:** `/opt/homebrew/bin/python3.11 -m compileall -q forkpoint tests` — **PASS** (exit 0)
 - **Stdlib-only AST check on `forkpoint/`:** `NON_STDLIB_IMPORTS: []` — **PASS**
-- **Full unit, security & live JavaScriptCore DOM test suite:** **160/160 PASS**, including `test_cycle6_hotspot_matrix_sort_and_compact_view_live_jsc`
+- **Full unit, security & live JavaScriptCore DOM test suite:** **161/161 PASS**, including `test_cycle7_policy_gate_simulator_and_keyboard_triage_live_jsc`
 - **Directive 06 benchmark:** **29/29 PASS** (`mismatches: []`)
 - **Campaign Generalization (5-language holdout):** **5/5 verified**, `2` unsupported abstentions
 - **Live MCP stdio protocol check:** `MCP_STDIO_OK: 3 responses, 2 notifications silent, 9 tools registered`

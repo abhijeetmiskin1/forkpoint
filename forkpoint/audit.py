@@ -2174,10 +2174,25 @@ def main():
     if args.contracts:
         try:
             contract_obj = json.loads(args.contracts.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
             parser.error(f"Invalid --contracts file '{args.contracts}': {exc}")
         if not isinstance(contract_obj, dict):
             parser.error(f"Invalid --contracts file '{args.contracts}': top-level JSON value must be an object")
+        if "rules" in contract_obj and (
+            not isinstance(contract_obj["rules"], list)
+            or any(not isinstance(r, dict) for r in contract_obj["rules"])
+        ):
+            parser.error(f"Invalid --contracts file '{args.contracts}': 'rules' must be a list of rule objects")
+    sign_key = b""
+    if args.format == "intoto" and args.sign_key_env:
+        sign_key = os.environ.get(args.sign_key_env, "").encode("utf-8")
+        if not sign_key:
+            parser.error(f"Environment variable '{args.sign_key_env}' for --sign-key-env is unset or empty")
+    if args.out:
+        if args.out.exists() and args.out.is_dir():
+            parser.error(f"Invalid --out path '{args.out}': path is a directory")
+        if not args.out.parent.exists():
+            parser.error(f"Invalid --out path '{args.out}': parent directory '{args.out.parent}' does not exist")
     report = audit_repository(args.repository, authorized_root=args.authorized_root, contract=contract_obj)
     if args.format == "html":
         output = render_audit_html(report)
@@ -2185,9 +2200,8 @@ def main():
         output = json.dumps(render_audit_sarif(report), indent=2, ensure_ascii=False, allow_nan=False)
     elif args.format == "intoto":
         stmt = to_intoto_statement(report)
-        if args.sign_key_env:
-            key = os.environ.get(args.sign_key_env, "").encode("utf-8")
-            stmt = sign_intoto_dsse(stmt, key)
+        if sign_key:
+            stmt = sign_intoto_dsse(stmt, sign_key)
         output = json.dumps(stmt, indent=2, ensure_ascii=False, allow_nan=False)
     elif args.format == "markdown":
         output = render_pr_markdown(report)
@@ -2203,7 +2217,10 @@ def main():
         output = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False)
     gate = evaluate_policy_gate(report, fail_rules) if fail_rules else {"passed": True, "triggered": {}}
     if args.out:
-        args.out.write_text(output, encoding="utf-8")
+        try:
+            args.out.write_text(output, encoding="utf-8")
+        except OSError as exc:
+            parser.error(f"Unable to write --out file '{args.out}': {exc}")
         print(json.dumps({"status": report["status"], "out": str(args.out),
                           "audit_sha256": report.get("audit_sha256"), "summary": report.get("summary"),
                           "policy_gate": gate}))

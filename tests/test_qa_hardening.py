@@ -934,6 +934,54 @@ class TestQAHardening(unittest.TestCase):
             self.assertIn("top-level JSON value must be an object", proc_arr.stderr)
             self.assertNotIn("Traceback", proc_arr.stderr)
 
+            # 5. Invalid UTF-8 --contracts file exits 2 cleanly
+            bad_utf8 = Path(td) / "bad_utf8.json"
+            bad_utf8.write_bytes(b"\xff\xfe\x00\x01")
+            proc_utf8 = subprocess.run(
+                [sys.executable, "-m", "forkpoint.audit", str(root), "--authorized-root", str(root), "--contracts", str(bad_utf8)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc_utf8.returncode, 2)
+            self.assertIn("Invalid --contracts file", proc_utf8.stderr)
+            self.assertNotIn("Traceback", proc_utf8.stderr)
+
+            # 6. Malformed 'rules' type in --contracts exits 2 cleanly
+            bad_rules = Path(td) / "bad_rules.json"
+            bad_rules.write_text('{"rules": 12345}', encoding="utf-8")
+            proc_rules = subprocess.run(
+                [sys.executable, "-m", "forkpoint.audit", str(root), "--authorized-root", str(root), "--contracts", str(bad_rules)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc_rules.returncode, 2)
+            self.assertIn("'rules' must be a list of rule objects", proc_rules.stderr)
+            self.assertNotIn("Traceback", proc_rules.stderr)
+
+            # 7. --out pointing to a directory or missing parent exits 2 cleanly
+            proc_outdir = subprocess.run(
+                [sys.executable, "-m", "forkpoint.audit", str(root), "--authorized-root", str(root), "--out", td],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc_outdir.returncode, 2)
+            self.assertIn("path is a directory", proc_outdir.stderr)
+            self.assertNotIn("Traceback", proc_outdir.stderr)
+
+            proc_outmiss = subprocess.run(
+                [sys.executable, "-m", "forkpoint.audit", str(root), "--authorized-root", str(root), "--out", str(Path(td) / "missing_dir" / "out.json")],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc_outmiss.returncode, 2)
+            self.assertIn("parent directory", proc_outmiss.stderr)
+            self.assertNotIn("Traceback", proc_outmiss.stderr)
+
+            # 8. --format intoto with unset --sign-key-env exits 2 cleanly
+            proc_sign = subprocess.run(
+                [sys.executable, "-m", "forkpoint.audit", str(root), "--authorized-root", str(root), "--format", "intoto", "--sign-key-env", "FORKPOINT_UNSET_KEY_999"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc_sign.returncode, 2)
+            self.assertIn("unset or empty", proc_sign.stderr)
+            self.assertNotIn("Traceback", proc_sign.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

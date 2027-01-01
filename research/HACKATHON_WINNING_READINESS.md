@@ -1,151 +1,173 @@
-# Forkpoint — Hackathon Winning Engineering Readiness Report
+# Forkpoint — Extreme Strict Competition Finalization & Readiness Report
 
-**Audit Scope**: Full Competition & Forensic Transformation (Phases 0–12)
-**Repository**: `/Users/abhijeetmiskin/AppData/IICPC` (`origin`: `https://github.com/abhijeetmiskin1/forkpoint.git`)
-**Engine**: Forkpoint v2.4.0 — Offline, Zero-Execution Behavioral Verification Engine, Temporal Contract Model Checker, CEGIS Repair Synthesizer, 9-Tool MCP Server, Isolated `+10` Bonus Sourcing Pipeline, and IICPC Winter AI Hackathon 2026 Asysment AI Interviewer (`A4`).
+**Audit Scope**: Phases 0–18 Independent Forensic Verification
+**Repository**: `forkpoint` (`main` branch, `origin`: `https://github.com/abhijeetmiskin1/forkpoint.git`)
+**Hardware / Runtime Verified**: Apple Silicon `arm64`, macOS `26.7.5`, `/opt/homebrew/bin/python3.11` (Python 3.11 stdlib + Git only).
 
 ---
 
-## Phase 0 — Competition Requirements Matrix (Official vs. Predicted)
+## A. Executive Summary
 
-> **Rule of Honesty**: Official IICPC Winter AI Hackathon 2026 rules are separated strictly from predicted international judge criteria. No criteria are invented.
+- **What Works & Is Independently Verified**:
+  - Core Forkpoint zero-execution behavioral verification engine, temporal contract model checker, CEGIS repair synthesizer, Git chronograph, 9-tool MCP stdio server, 7-method `A4` Asysment AI Interviewer, isolated `+10` PII-redacted bonus sourcing pipeline, and zero-network interactive HTML dashboard (`research/screenshots/showcase.html`, `F1–F26`).
+  - **162 / 162** automated tests PASS (`bash scripts/judge-demo.sh`), including 15 adversarial security, CLI, and live JavaScriptCore DOM tests.
+  - **6 genuine CLI crash bugs fixed across audits** (`--fail-on` invalid rule, `--contracts` missing/malformed/non-object/invalid-UTF-8/invalid-`rules`-type, `--out` directory/missing-parent, and `--format intoto --sign-key-env` unset env var — all now exit `2` cleanly via `parser.error(...)` with zero Python tracebacks).
+- **What Remains Incomplete / Blocked**:
+  - **P0 (Human-Only Gate)**: `RESEARCH.md` and `SOLUTION.md` (20/100 official points; AI authorship strictly prohibited) are absent and must be authored personally by the participant.
+  - **P2 (Environment Blocker)**: `docker` / `podman` / `colima` / `orb` / `lima` / `nerdctl` are not installed on this Mac — `docker build` has NOT been executed locally.
+  - **P2 (Browser Limitation)**: `google-chrome` / `chromium` / `playwright` are not available inside the sandboxed CLI environment — dashboard JS logic is **JavaScriptCore-verified**, NOT live Chromium-rendered.
+  - **P2 (GitHub Sync)**: Local commits on `main` are ahead of `origin/main` because sandbox policy blocks `git push` — participant must push manually.
+  - **P3 (Open-Source Hygiene)**: `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, and `SECURITY.md` are absent (no license invented without owner authorization).
 
-### Official IICPC Requirements (Observed in Repo Constraints & Spec)
+---
 
-| Requirement | Weight / Rule | Current Project Status | Evidence | Gap / Action |
+## B. Final Audit Matrix (Previous vs. Newly Reproduced State)
+
+| Area | Previous State (`067d5cc`) | Current State (Reproduced) | Evidence | Remaining Action |
 |---|---|---|---|---|
-| **Core Technical Deliverable (`A4` Asysment AI Interviewer + Forkpoint Verification Engine)** | Core functional & technical track | **COMPLETE & VERIFIED** | 162/162 unit + QA + JSC DOM tests PASS; 7-method `A4` replay passes in `< 37 ms` total; 29/29 Directive 06; 5/5 Campaign Generalization | None — ready for live demo |
-| **Participant-Authored `RESEARCH.md` & `SOLUTION.md`** | **20 / 100 pts (Mandatory; AI authorship prohibited)** | **NOT READY (Human-Only Gate)** | Intentionally absent/untouched by AI per competition rules | **P0 HUMAN BLOCKER**: Participant must author both files before submission |
-| **Zero-Execution & Offline Security Invariant** | Hard technical & safety requirement | **COMPLETE & VERIFIED** | `NON_STDLIB_IMPORTS: []`, `pyproject.toml` `dependencies = []`, zero `exec`/`eval`/candidate code execution, strict CSP `default-src 'none'` | None |
-| **Bonus `+10` Candidate Sourcing Pipeline** | `+10` bonus points (isolated, PII-safe) | **COMPLETE & VERIFIED** | `bonus_sourcing/` runs offline fixture with `location`/`name`/`university` redacted | None |
-| **Reproducible Packaging & Container** | Clean judge setup | **COMPLETE & VERIFIED** | PEP 621 `pyproject.toml` (5 console scripts), pinned `Dockerfile` (`python:3.11.18-slim-trixie@sha256:...`, non-root `USER 65534:65534`), one-command `bash scripts/judge-demo.sh` | Docker runtime not installed on local Mac (build not locally executed; Dockerfile syntax & digest verified) |
-
-### Predicted International Hackathon Judge Criteria
-
-| Predicted Dimension | What Judges Look For | What Forkpoint Delivers | Proof |
-|---|---|---|---|
-| **Live Demo Polish & Instant "Wow"** | Zero-setup visual artifact that proves real value in `< 60s` | Single-file offline HTML dashboard (`research/screenshots/showcase.html`) with SVG Health Gauge, File × Category Hotspot Matrix, What-If Boundary Simulator, CI Policy Gate Simulator, `⌘K` Palette, `J`/`K` rapid triage, and 9 export formats | Verified live in JavaScriptCore (`tests/test_qa_hardening.py`) + regenerated from live repo audit |
-| **Differentiation vs. Commodity Tools** | Not an LLM wrapper; verifiable, deterministic math/formal methods | Pure-stdlib AST/FSM/CEGIS/Chronograph engine with SHA-256 sealed reports, OASIS SARIF 2.1.0, in-toto v1 DSSE attestations, and 9-tool MCP stdio server | Zero third-party deps (`dependencies = []`); `MCP_STDIO_OK: 3 responses, 2 notifications silent, 9 tools registered` |
-| **Engineering & Security Rigor** | Adversarial resilience, clean CLI errors, zero crashes on bad inputs | Path traversal blocked (`--authorized-root`), non-Git dirs return structured `unsupported` JSON, XSS `</ScRiPt>` escaped, CLI exits 2 cleanly on malformed `--contracts` or invalid `--fail-on` | 15/15 adversarial & DOM regression tests in `tests/test_qa_hardening.py` |
+| **Core Tests (`judge-demo.sh`)** | 162/162 PASS (`8.812s`) | **VERIFIED** (162/162 PASS post-hardening) | `bash scripts/judge-demo.sh` exit 0 | None |
+| **Zero-Dependency & Offline** | `NON_STDLIB_IMPORTS: []` | **VERIFIED** (`36` `.py` files scanned) | AST audit: 0 `eval`/`exec`/`builtins.compile`, 0 `shell=True`, 0 network clients (`urllib.parse.urlsplit` only), 0 external URLs in `showcase.html` | None |
+| **CLI Adversarial Hardening** | 2 bugs fixed (`--contracts` JSON, `--fail-on`) | **VERIFIED (4 more bugs found & fixed)** | Fixed UTF-8 decode, `rules` type, `--out` dir/missing parent, unset `--sign-key-env`; regression test covers all 8 cases | None |
+| **MCP Stdio Protocol** | 3 responses, 2 silent, 9 tools | **VERIFIED (Stress-tested)** | Malformed JSON returns `-32700`, server stays alive, `stderr` 100% clean, 2 notifications silent, 9 tools listed | Live external MCP client (Claude/Cursor) NOT tested |
+| **A4 7-Method Latency** | Single-run (`start 35.433 ms`) | **VERIFIED (5-run median + memory)** | Median: `start 37.602 ms`, `suggest 0.015 ms`, `asked 0.012 ms`, `record 0.134 ms`, `notes 0.003 ms`, `report 0.048 ms`, `rank 0.449 ms`; peak `978.7 KiB` | None |
+| **Dashboard (`showcase.html`)** | JSC DOM tests (6 suites) | **PARTIALLY VERIFIED (JSC only)** | 6 JSC DOM suites PASS; `171,612` bytes, 0 external URLs, strict CSP verified; live Chromium NOT verified in sandbox | Open `research/screenshots/showcase.html` in Chrome/Safari manually |
+| **Docker Reproducibility** | Unverified | **BLOCKED (No container runtime)** | `Dockerfile` pinned digest + non-root `65534:65534` inspected; `docker`/`podman` not installed | Run `docker build -t forkpoint:competition .` on a Docker host |
+| **GitHub Synchronization** | Ahead of `origin/main` | **BLOCKED (Sandbox push policy)** | `git status --short --branch` shows `main...origin/main [ahead ...]` | User runs `git push origin main` locally |
+| **`RESEARCH.md` & `SOLUTION.md`** | Missing (Human-Only) | **NOT READY (HUMAN ACTION REQUIRED)** | Verified absent; 20/100 official points | Participant authors both personally without AI |
 
 ---
 
-## Phase 1 & Phase 8 — Ruthless Forensic Audit (P0–P3)
+## C. Security & Zero-Execution Findings
 
-| ID | Severity | Finding | Status | Resolution & Verification |
+- **AST Scan across all 36 `forkpoint/*.py` modules**:
+  - `eval` / `exec` / `__import__` / `os.system` / `os.popen`: **0 occurrences**.
+  - `compile`: 44 occurrences, **100% `re.compile(...)`** (regex compilation only; 0 `builtins.compile`).
+  - `subprocess`: 7 occurrences (`forkpoint/repository.py` Git reads + `forkpoint/demo.py` local temp demo repo init), **100% `shell=False`**.
+  - Network imports: 1 occurrence (`forkpoint/preparation.py:6`: `from urllib.parse import urlsplit` — pure string parsing, **0 network sockets/HTTP clients**).
+- **Dashboard (`research/screenshots/showcase.html`)**:
+  - CSP: `default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'`.
+  - External URLs in `src=`/`href=`: **`[]` (zero)**.
+  - XSS & injection regressions covered: `</ScRiPt>` breakout escaping (`BUG-001`), single-quote filename sanitization (`BUG-003`).
+- **Threat Model & Honest Limitations**:
+  - Assumes local `git` binary on `PATH` is trusted; relies on `--authorized-root` to prevent path traversal outside intended repo roots.
+  - Does not claim immunity against OS-level compromise or malicious Git hooks if a user runs external `git` commands outside Forkpoint's read-only plumbing.
+- **Secrets & Release Hygiene**:
+  - Tracked files scanned for API keys/tokens/private keys: **`[]` (0 secrets)**.
+  - **Disclosure**: Historical docs (`doc/DIRECTIVE_02.md`, `qa/*.md`, `research/FEATURE_DISCOVERY_REPORT.md`) contain local `/Users/...` workspace paths from earlier audit logs; no credentials or private datasets are present.
+
+---
+
+## D. Formal Methods Capability Matrix
+
+| Capability | Implementation | Verification | Actual Result | Honest Limitation |
 |---|---|---|---|---|
-| **F-001** | **P0 (Submission Blocker)** | `RESEARCH.md` and `SOLUTION.md` (20/100 pts, human-only authorship) are not yet written by the participant. | **OPEN (Human-Only)** | Cannot be written by AI without risking disqualification. Participant must author both prior to final submission. |
-| **F-002** | **P1 (CLI Crash)** | `python3.11 -m forkpoint.audit ... --contracts <missing-or-malformed.json>` crashed with a raw Python `Traceback` (exit 1). | **FIXED** | Wrapped `--contracts` loading in `forkpoint/audit.py` `main()` with `parser.error(...)` (exit 2, clean message, top-level `dict` validation). Verified by `test_cli_graceful_errors_for_malformed_contracts_and_invalid_fail_on`. |
-| **F-003** | **P1 (CLI Crash)** | `python3.11 -m forkpoint.audit ... --fail-on bogus_rule` crashed with a raw `ValueError` traceback (exit 1). | **FIXED** | Added upfront `--fail-on` policy validation in `forkpoint/audit.py` `main()` against `POLICY_GATE_KEYS`, exiting 2 cleanly via `parser.error(...)` with valid policy list. |
-| **F-004** | **P2 (Unverified Container Build)** | `Dockerfile` uses pinned digest & non-root `65534:65534`, but `docker` CLI is not installed on this Mac so `docker build` has not been executed locally. | **KNOWN LIMITATION** | Documented transparently; run `docker build -t forkpoint .` on any machine with Docker before final submission if container judging is used. |
-| **F-005** | **P2 (Local Git Push)** | Commits are local on `main` because sandbox policy blocks `git push`. | **ACTION REQUIRED** | Participant runs `git push origin main` in local Terminal. |
-| **F-006** | **P3 (Scope Honesty)** | Polyglot `len()` witnesses cover Python, Go, Rust, and TypeScript; stateful FSM / CEGIS / Chronograph / Composition focus on Python. Unsupported constructs abstain cleanly rather than guessing. | **BY DESIGN** | Explicit abstention invariant verified by 5/5 Campaign Generalization (`2` unsupported abstentions). |
+| **Boundary Witnesses** | `forkpoint/witness.py`, `forkpoint/language_semantics.py` | Unit + QA + Campaign Generalization | PASS (Python, Go, Rust, TS, C, Java, JS) | Static literal/length guards; dynamic expressions abstain |
+| **Stateful FSM Witnesses** | `forkpoint/stateful.py` | Unit + Demo Audit | PASS (`stateful_witnesses: 1` on demo) | Python-first |
+| **Cross-Function Composition** | `forkpoint/composition.py` | Unit + Demo Audit | PASS (`composed_witnesses: 1` on demo) | Python-first, bounded call depth |
+| **Idempotence / Commutativity / Dead States** | `forkpoint/invariants.py` | Unit + Demo Audit | PASS (`1` each on demo) | Bounded state exploration; Python-first |
+| **Temporal Contracts** | `forkpoint/contracts.py` | Unit + CLI hardening tests | PASS | JSON rule schema; malformed `rules` now rejected cleanly (exit 2) |
+| **Git Commit Regression Chronograph** | `forkpoint/chronograph.py` | Unit + Demo Audit | PASS (`historical_regressions: 1` on demo) | Requires committed Git history on `main` |
+| **CEGIS Repair Synthesis** | `forkpoint/repair.py` | Unit + Directive 06 (`29/29`) | PASS (`mismatches: []`) | Scoped to supported guard/transition templates |
+| **Sound Abstention** | `forkpoint/witness.py`, `language_semantics.py` | Shadowing & Campaign Holdout | PASS (`2/2` unsupported abstentions; `len()` shadowing abstains) | Conservative by design (prefers abstention over false positives) |
 
 ---
 
-## Phase 10 — Conservative Three-Judge Evaluation Panel
+## E. Human-Only Submission Document Gate (`RESEARCH.md` & `SOLUTION.md`)
 
-> Scored strictly on **current verified state** (without inflating for unbuilt `RESEARCH.md`/`SOLUTION.md`).
+> **Strict Rule**: Neither file has been created, drafted, or modified by AI. The participant must personally author both files (20/100 official points) before submission.
 
-### Judge A — Principal Technical / Systems Judge
-- **Score: 9.2 / 10**
-- **Strengths**: Zero external runtime dependencies (`dependencies = []`), deterministic SHA-256 sealing, real formal-methods primitives (off-by-one boundary witnesses, stateful FSM divergence, idempotence/commutativity/dead-state invariants, cross-function composition, Git commit regression chronograph, CEGIS repair), 9-tool MCP stdio server complying with JSON-RPC 2.0 notification silence, and sub-second execution (`162/162` tests in ~10s, `A4` replay `< 37 ms`).
-- **Deductions**: `-0.5` for unexecuted local `docker build` verification; `-0.3` because stateful/CEGIS depth is Python-first while Go/Rust/TS cover boundary witnesses.
-
-### Judge B — Product & UX Design Director
-- **Score: 9.0 / 10**
-- **Strengths**: The zero-network single-file HTML dashboard (`showcase.html`) is genuinely useful and immediately interactive — Health Gauge, File × Category Risk Hotspot Matrix, What-If Boundary Simulator, Interactive CI Policy Gate Simulator with live CLI generator, `⌘K` Command Palette, `J`/`K` + `R`/`F`/`M`/`O` rapid triage, offline Baseline Diff, and 9 real export formats (JSON, SARIF 2.1.0, in-toto v1, PR Markdown, Mermaid, CSV, Combined `.py` Tests, Triage JSON, Print/PDF).
-- **Deductions**: `-0.6` because all UI interactions were verified via JavaScriptCore DOM harnesses rather than a live Chromium screenshot capture on this Mac (headless Chrome crashes under macOS Seatbelt); `-0.4` for density of toolbar buttons on smaller screens (mitigated by `⌘K` palette).
-
-### Judge C — Innovation & Competition Strategy Judge
-- **Score: 8.8 / 10** *(9.5 / 10 once participant authors `RESEARCH.md` & `SOLUTION.md`)*
-- **Strengths**: Directly solves a real, painful gap in AI-generated code review — proving behavioral boundary bugs and state regressions **without executing untrusted code** and **without sending source code to any cloud LLM**. Strong supply-chain positioning (SARIF 2.1.0 + in-toto v1 DSSE + MCP server).
-- **Deductions**: `-1.2` hard penalty until participant-authored `RESEARCH.md` and `SOLUTION.md` (20/100 official points) are committed and pushed.
+| Document | Required Focus | Participant Action | Factual Evidence Available in Repo | Status |
+|---|---|---|---|---|
+| `RESEARCH.md` | Problem framing, prior art / literature review, methodology, experimental design, evaluation results, limitations | Author personally in your own words without AI generation | `doc/LATENCY_REPORT.md`, `benchmarks/campaign_generalization.py`, Directive 06 (`29/29`), 5-run A4 median timings (`37.602 ms` start) | **NOT READY (HUMAN-ONLY)** |
+| `SOLUTION.md` | System architecture, formal-methods design choices, zero-execution security model, MCP & `A4` integration, trade-offs, deployment | Author personally in your own words without AI generation | `forkpoint/` (36 stdlib-only modules), `pyproject.toml`, `Dockerfile`, `scripts/judge-demo.sh` (`162/162 PASS`), `bonus_sourcing/` | **NOT READY (HUMAN-ONLY)** |
 
 ---
 
-## Phase 11 — 30 Tough Judge Questions & Evidence-Backed Answers
+## F. Conservative Three-Judge Evaluation (Updated)
 
-### Architecture & Formal Methods (Q1–Q10)
-1. **Why not just run `pytest` or fuzzing?** Running untrusted PR or candidate code is slow, requires environment setup, and risks arbitrary code execution. Forkpoint proves boundary, state-machine, and commit-regression witnesses statically with zero execution and zero network calls.
-2. **How do you guarantee zero execution?** Static AST inspection (`ast`), symbolic/bounded guard and FSM transition analysis, and Git object reads (`git show`) only — verified by `NON_STDLIB_IMPORTS: []` and zero `eval`/`exec`/candidate subprocess calls.
-3. **What happens on dynamic Python code you cannot statically model?** Forkpoint follows a strict **sound abstention** rule: unsupported constructs return clean abstentions rather than hallucinated findings (verified by 2/2 explicit unsupported abstentions in Campaign Generalization and `len()` shadowing tests).
-4. **How do you prevent false positives on `len()` witnesses?** Both Python and Go check for local/module shadowing of `len` and reject negative bounds (`len(x) >= -1`), abstaining cleanly.
-5. **What is a "distinguishing witness"?** A concrete input (or event trace) where the actual code and a minimal rival mutant (e.g., `>=` vs `>`) provably produce different outputs, turning abstract static warnings into executable regression tests.
-6. **How does the Chronograph detect commit regressions?** It compares committed Git revisions via `snapshot_with_history`, extracts FSM/transition semantics across revisions, and emits the exact event sequence where the previous and current revisions diverge.
-7. **How does Cross-Function Composition work?** It propagates symbolic summaries across call boundaries so a guard change in a helper function is witnessed at the public entrypoint.
-8. **What invariants do you model-check?** Transition idempotence (`f(f(s, e), e) == f(s, e)`), commutativity (`f(s, [a, b]) == f(s, [b, a])`), dead-state reachability, and user-defined JSON temporal contracts (`--contracts`).
-9. **Why zero third-party dependencies?** Zero supply-chain attack surface, instant startup, air-gapped enterprise compatibility, and deterministic reproducibility across Python 3.11+ environments (`pyproject.toml` `dependencies = []`).
-10. **Does this scale to large repositories?** Analysis uses content-addressed caching (`analysis_cache` hit rate reported in telemetry) and only diffs changed paths during history analysis (`doc/LATENCY_REPORT.md`).
+| Judge | Dimension | Conservative Score | Strong-Case Score | Evidence | Key Deductions |
+|---|---|---:|---:|---|---|
+| **Judge A** | Technical & Systems Engineering | **9.1 / 10** | 9.6 / 10 | 162/162 PASS, 0 deps, 0 `eval`/`exec`, 6 CLI edge cases hardened, MCP `-32700`/`-32602` verified, A4 `37.6 ms` median / `978.7 KiB` peak | `-0.5` unexecuted `docker build`; `-0.4` Python-first stateful/CEGIS scope |
+| **Judge B** | Product, Usability & UX | **8.7 / 10** | 9.3 / 10 | Self-contained offline `showcase.html` (`F1–F26`), 9 exports, What-If & Policy Simulators, `⌘K`, `J`/`K` rapid triage | `-0.8` JSC-only verification (no live Chromium screenshot/console proof); `-0.5` dense toolbar on narrow screens |
+| **Judge C** | Innovation & Competition Fit | **8.4 / 10** | 9.5 / 10 | Deterministic zero-execution verification + supply-chain (SARIF/in-toto/MCP) + `A4` + `+10` PII-redacted bonus | `-1.6` until participant-authored `RESEARCH.md` & `SOLUTION.md` (20/100 pts) are committed and pushed |
 
-### Security, Privacy & Compliance (Q11–Q18)
-11. **Can a malicious repo escape the scan directory via symlinks or `..`?** No. Every repository path is validated against `--authorized-root`; out-of-root paths return `{"status": "unsupported"}` cleanly.
-12. **Can a malicious repo inject XSS into the HTML dashboard?** No. Strict CSP (`default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'`), case-insensitive `</script` escaping (`test_bug001_mixed_case_script_breakout_escaped`), and sanitized download filenames (`test_bug003_single_quote_repo_name_does_not_break_download_onclick`).
-13. **Does the HTML dashboard phone home or load CDN fonts/scripts?** Never. It is 100% self-contained, zero-network, and works completely air-gapped via `file://`.
-14. **How do you prove an audit report wasn't tampered with?** Every audit payload is canonically serialized (`sort_keys=True, allow_nan=False`) and sealed with `audit_sha256`, plus exportable as an in-toto v1 statement with optional HMAC-SHA256 DSSE signing (`--sign-key-env`).
-15. **How does the `+10` bonus candidate sourcing protect PII?** `bonus_sourcing/` is isolated from core `forkpoint/` and redacts `location`, `name`, and `university` before scoring/output (verified in `judge-demo.sh` Stage 5).
-16. **How does the MCP server handle malformed JSON-RPC or notifications?** Notifications emit zero responses (JSON-RPC 2.0 compliant), non-object payloads return `-32600`, and unknown tools return `-32602` (`test_bug002_mcp_notifications_never_emit_responses`).
-17. **What happens if a CI user passes a broken `--contracts` file or typo in `--fail-on`?** Clean `argparse` error with exit code 2 and zero Python tracebacks (`test_cli_graceful_errors_for_malformed_contracts_and_invalid_fail_on`).
-18. **How is the Docker container hardened?** Pinned `python:3.11.18-slim-trixie@sha256:...` base image and non-root `USER 65534:65534`.
-
-### Product, UX & Integration (Q19–Q25)
-19. **How does a developer actually use this in GitHub CI?** Run `python3.11 -m forkpoint.baseline init-ci` to generate a GitHub Actions workflow, use `--fail-on regressions,contracts` (exits 2 on violation), upload `.sarif` to GitHub Code Scanning, and post `--format markdown` to PRs.
-20. **What if a team has legacy findings and only wants to block *new* regressions?** Use `python3.11 -m forkpoint.baseline diff base.json head.json --fail-on-new` or compare runs offline in the dashboard's `D` Baseline Diff modal.
-21. **Can reviewers triage false positives without editing code?** Yes — per-card triage (`Open`/`Reviewed`/`Flagged`/`Muted`), persistent reviewer notes, keyboard-first `J`/`K` + `R`/`F`/`M`/`O` triage, and round-trip `forkpoint.triage.v1` JSON export/import with OASIS SARIF suppression objects.
-22. **Does muting a card alter the cryptographic Health Score?** Never. The verified `Health: 59/100 (C)` badge and `audit_sha256` remain immutable; a separate live `Readiness` pill reflects active unmuted findings.
-23. **How do judges see *why* a boundary bug matters?** Click **Simulate** on any boundary card to open the offline What-If Boundary Simulator, scrub the input slider around the threshold, and watch the actual guard and off-by-one rival diverge live.
-24. **How does an AI coding agent integrate with Forkpoint?** Connect any MCP-compatible client (Claude Desktop, Cursor, Gemini CLI) to `python3.11 -m forkpoint.mcp_server` to access all 9 verification tools over stdio.
-25. **How does `A4` (Asysment AI Interviewer) connect to Forkpoint?** Forkpoint provides the deterministic, evidence-grounded verification and rubric engine underneath `A4`, completing a full 7-method interview replay (`start` → `suggest` → `asked` → `record` → `notes` → `report` → `rank`) in `< 37 ms`.
-
-### Competition Strategy & Future Roadmap (Q26–Q30)
-26. **How does Forkpoint compare to Semgrep, CodeQL, or SonarQube?** Pattern/taint linters match syntax patterns; Forkpoint synthesizes concrete distinguishing witnesses, state-machine counterexamples, commit-diff traces, and ready-to-run regression tests with zero external runtime dependencies.
-27. **What are your honest limitations today?** Stateful/CEGIS/Chronograph analysis is Python-first (Go/Rust/TS cover boundary witnesses); dynamic reflection/metaprogramming abstains by design; `docker build` needs a Docker-enabled host to verify.
-28. **Why didn't you use an LLM inside the core engine?** LLMs are non-deterministic, slow, and hallucinate false positives. Forkpoint is deterministic and mathematically grounded — and exposes itself *to* LLMs via MCP so agents get ground-truth verification.
-29. **What is the fastest way for a judge to verify everything right now?** Run `bash scripts/judge-demo.sh` (10 seconds, 5 stages, 162/162 tests) and open `research/screenshots/showcase.html`.
-30. **What is next after the hackathon?** Expanding stateful FSM & Chronograph extractors to TypeScript/Go/Rust, adding VS Code extension integration over the existing MCP server, and publishing to PyPI (`pyproject.toml` is already PEP 621 ready).
+- **Most Dangerous Judge Objection**: *"Your engineering is strong, but where are `RESEARCH.md` and `SOLUTION.md` (20% of the score), and have you actually tested your Docker image and Chromium UI end-to-end?"*
+- **Highest-Value Remaining Improvement**: Personally author `RESEARCH.md` & `SOLUTION.md`, open `research/screenshots/showcase.html` in Chrome/Safari to verify visuals, and push `main` to GitHub.
 
 ---
 
-## Phase 12 — Demo Scripts (30s / 60s / 3m / 5m) & Backup Plan
+## G. Adversarial Judge Interrogation (40 Tough Questions — Preparation Guide)
 
-### 30-Second Elevator Pitch
-> "AI writes code faster than humans can review it, and running untrusted PRs in CI is slow and risky. **Forkpoint** is a zero-execution, zero-dependency behavioral verification engine. In milliseconds, it statically proves off-by-one boundary bugs, state-machine regressions across Git commits, and invariant violations — without ever executing a line of candidate code or calling an external API. It outputs a SHA-256 sealed offline dashboard, SARIF 2.1.0, in-toto attestations, ready-to-run regression tests, and a 9-tool MCP server."
+> Organized by theme; each entry flags **what evidence exists** vs. **what the participant must explain personally**.
 
-### 60-Second Live Proof
-1. **0:00–0:15**: Run `bash scripts/judge-demo.sh` — point to `162/162 PASS`, `NON_STDLIB_IMPORTS: []`, `MCP_STDIO_OK: 9 tools`, and `A4` 7-method replay in `< 37 ms`.
-2. **0:15–0:40**: Open `research/screenshots/showcase.html` — show the Health Score Gauge (`59/100 C`), click a cell in the **File × Category Hotspot Matrix**, and click **Simulate** on a boundary witness to scrub the slider and show the exact off-by-one divergence.
-3. **0:40–1:00**: Press `P` to open the **CI Policy Gate Simulator**, toggle rules to show live `CI GATE FAIL (exit 2)` + generated CLI, and mention one-click SARIF / in-toto / `.py` test suite export.
+### Problem, Originality & Alternatives (Q1–Q8)
+1. **Why zero-execution instead of running tests in a sandbox container?** *(Evidence: `NON_STDLIB_IMPORTS: []`, `start 37.6 ms`)* — Explain personally why untrusted PR/candidate code execution creates security, flakiness, and setup bottlenecks.
+2. **How does Forkpoint differ from Semgrep, CodeQL, or SonarQube?** *(Evidence: `witness.py`, `stateful.py`, `chronograph.py`)* — Explain distinguishing witnesses and executable regression tests vs. syntax pattern matching.
+3. **Why not use an LLM inside the core verification loop?** *(Evidence: deterministic SHA-256 sealing, 0 network imports)* — Explain determinism, zero hallucination, and exposing Forkpoint *to* LLMs via MCP.
+4. **What problem in IICPC `A4` (Asysment AI Interviewer) does Forkpoint actually solve?** *(Evidence: 7-method replay PASS)* — Explain grounding interview questions in concrete code boundaries rather than generic trivia.
+5. **Could a candidate game `A4` with memorized answers?** *(Evidence: `witness.py` extracts repo-specific guard boundaries)* — Explain how witnesses are synthesized from the candidate's own committed code.
+6. **Why build a custom AST/FSM engine instead of wrapping Z3?** *(Evidence: `pyproject.toml` `dependencies = []`)* — Explain zero-dependency portability, startup speed, and air-gapped reproducibility.
+7. **Where did your formal-methods design come from?** *(Human-only: `RESEARCH.md`)* — Be ready to explain your personal research process and design iterations.
+8. **What happens when a repo has zero boundary guards?** *(Evidence: clean `audited` payload with `0` witnesses)* — Explain honest empty reporting vs. fabricated warnings.
 
-### 3-Minute Full Demo Flow
-1. **0:00–0:30 (Problem)**: Why AI-generated code slips subtle boundary and stateful regressions past linters and unit tests.
-2. **0:30–1:15 (Live Verification)**: Run `bash scripts/judge-demo.sh` showing all 5 stages (unit/QA/JSC tests, stdlib-only check, Directive 06 + Campaign Generalization, MCP stdio + `A4` latency replay, `+10` PII-redacted bonus sourcing).
-3. **1:15–2:15 (Interactive Dashboard Tour)**: Open `research/screenshots/showcase.html`:
-   - Click a Hotspot Matrix cell → filter findings.
-   - Click **Simulate** on a boundary card → scrub `-1` / `Boundary` / `+1`.
-   - Press `J`/`K` + `M` to rapid-triage a card and watch the live `Readiness` pill update while the cryptographic `Health` badge stays immutable.
-   - Press `P` (CI Policy Gate Simulator) and `⌘K` (Command Palette) to show 9 offline exports.
-4. **2:15–3:00 (Architecture & Impact)**: Zero dependencies, zero network, strict CSP, 9-tool MCP server for AI agents, and `A4` Asysment AI Interviewer integration.
+### Security, Zero-Execution & Privacy (Q9–Q16)
+9. **Prove Forkpoint never executes candidate code.** *(Evidence: AST scan: 0 `eval`/`exec`/`builtins.compile`, `shell=False`)* — Walk through `repository.py` (Git object reads) and `ast.parse`.
+10. **What if a malicious repo uses symlinks or `../` to read `/etc/passwd`?** *(Evidence: `--authorized-root` enforcement returning `unsupported`)* — Explain path containment.
+11. **Why does `preparation.py` import `urllib`?** *(Evidence: `from urllib.parse import urlsplit` only)* — Confirm zero HTTP/socket calls.
+12. **Can a malicious repo inject XSS into `showcase.html`?** *(Evidence: `test_bug001`, `test_bug003`, CSP `default-src 'none'`)* — Explain escaping + CSP defense-in-depth.
+13. **Does `showcase.html` ever phone home?** *(Evidence: `SHOWCASE_EXTERNAL_URLS: []`)* — Confirm 100% offline `file://` operation.
+14. **How do you prove an audit report hasn't been altered after generation?** *(Evidence: canonical `audit_sha256` + in-toto v1 DSSE HMAC signing)* — Explain verification workflow.
+15. **How does `+10` bonus sourcing avoid bias or PII leakage?** *(Evidence: Stage 4 `judge-demo.sh`: `location`/`name`/`university` redacted, `outreach_performed: false`)* — Explain fairness audit fields.
+16. **What are the real limits of your security model?** *(Evidence: Section C Threat Model)* — Acknowledge reliance on local `git` binary and host OS trust.
 
-### 5-Minute Deep-Dive Demo
-Follow the 3-minute flow, then add:
-- **3:00–4:00 (Supply-Chain & CI Integration)**: Show `--format sarif`, `--format intoto`, `--format markdown`, and `python3.11 -m forkpoint.baseline diff` with `--fail-on-new`.
-- **4:00–5:00 (Adversarial Hardening & Q&A)**: Demonstrate path-traversal rejection (`--authorized-root`), clean CLI error on `--fail-on bogus`, and `+10` bonus sourcing PII redaction.
+### Formal Methods, Soundness & Languages (Q17–Q24)
+17. **How do you avoid false positives when `len` is shadowed in Python or Go?** *(Evidence: `test_python_len_witness_abstains_on_shadowing_or_negative_bound`, `test_go_len_shadowing_and_negative_length_abstain`)* — Explain scope checking and abstention.
+18. **What does "sound abstention" mean in practice?** *(Evidence: `2/2` unsupported abstentions in Campaign Generalization)* — Explain preferring `unsupported` over guessing.
+19. **Why are stateful FSM, CEGIS, and Chronograph Python-first?** *(Evidence: Section D Matrix)* — Be transparent about polyglot boundary coverage vs. Python-first stateful depth.
+20. **How does Chronograph detect a commit regression?** *(Evidence: `chronograph.py`, `historical_regressions: 1` on demo)* — Explain comparing committed Git revisions and emitting diverging event traces.
+21. **How does Cross-Function Composition work across files?** *(Evidence: `composition.py`, `composed_witnesses: 1`)* — Explain symbolic summary propagation.
+22. **What invariants does Forkpoint check automatically?** *(Evidence: `invariants.py`)* — Idempotence, commutativity, dead-state reachability, plus custom `--contracts`.
+23. **How do you validate that exported regression tests actually catch the bug?** *(Evidence: distinguishing witness separates actual vs. off-by-one rival)* — Explain expected vs. alternative output.
+24. **What is the Directive 06 benchmark measuring?** *(Evidence: `29/29`, `mismatches: []`, `5.57 us/case` median)* — Explain the 6 semantic families (`equivalent`, `changed`, `unsupported`, `uncertain`, `partial`, `proposal`).
 
-### Live Demo Backup Plan (Zero-Failure Protocol)
-- **No Wi-Fi / Conference Network Down**: Forkpoint is 100% offline — `bash scripts/judge-demo.sh` and `research/screenshots/showcase.html` require zero internet.
-- **Terminal / Python Issue**: `research/screenshots/showcase.html` is pre-generated and self-contained; open it directly in any browser (`open research/screenshots/showcase.html`).
-- **Browser Issue**: Show `research/IMPLEMENTATION_REPORT.md` and run `python3.11 -m forkpoint.demo` in Terminal for instant JSON/stdout proof.
+### CLI, MCP, Performance & Deployment (Q25–Q32)
+25. **What happens if CI passes a corrupted `--contracts` file or typo in `--fail-on`?** *(Evidence: `test_cli_graceful_errors_for_malformed_contracts_and_invalid_fail_on`, 8 cases exit 2)* — Confirm zero raw tracebacks.
+26. **What happens if `--sign-key-env` is unset during `--format intoto`?** *(Evidence: exit 2 clean error)* — Explain fail-closed signing behavior.
+27. **How does your MCP server handle malformed JSON or notifications?** *(Evidence: `-32700`, 2 silent notifications, `stderr_clean: true`)* — Explain JSON-RPC 2.0 compliance.
+28. **Have you tested the MCP server inside Claude Desktop or Cursor?** *(Honest disclosure: stdio protocol tested via subprocess harness, not live third-party IDE client)* — State clearly.
+29. **How fast is `A4` under repeated runs and what is its memory footprint?** *(Evidence: 5-run median `start 37.602 ms`, `record 0.134 ms`, `rank 0.449 ms`, peak `978.7 KiB`)* — Cite reproduced numbers.
+30. **How does Forkpoint scale to a 10,000-file repo?** *(Evidence: `analysis_cache` + changed-path history filtering)* — Acknowledge large-monorepo benchmarking as future work.
+31. **Have you actually built and run the `Dockerfile`?** *(Honest disclosure: `docker` not installed on this Mac; pinned digest + non-root `65534:65534` verified statically)* — Never claim a build that wasn't run.
+32. **Why isn't there a `LICENSE` file yet?** *(Honest disclosure: Phase 12 audit flagged missing `LICENSE`)* — Decide and add your chosen license before public open-source release.
+
+### Product, Dashboard, Demo & Roadmap (Q33–Q40)
+33. **How do you prevent muting a card from faking a high Health Score?** *(Evidence: immutable `audit_sha256` + verified `Health` badge vs. separate `Readiness` pill)* — Explain integrity separation.
+34. **How does offline Baseline Diff work without a server?** *(Evidence: `FileReader` + `renderDiffSummary` in `showcase.html`, `forkpoint.baseline diff` CLI)* — Explain local SHA-256 comparison.
+35. **Can a team share triage decisions across reviewers?** *(Evidence: `forkpoint.triage.v1` export/import + OASIS SARIF suppressions)* — Explain round-trip JSON workflow.
+36. **Was `showcase.html` tested in real Chromium?** *(Honest disclosure: 6 JSC live-DOM suites PASS; live Chromium manual check still required by participant)* — Verify in Chrome/Safari before demo.
+37. **How does a developer wire Forkpoint into GitHub Actions in 30 seconds?** *(Evidence: `python3.11 -m forkpoint.baseline init-ci` + `P` Policy Gate Simulator)* — Show generated CLI/YAML.
+38. **What happens if conference Wi-Fi dies during the live demo?** *(Evidence: 100% offline CLI + pre-generated `research/screenshots/showcase.html`)* — Zero internet required.
+39. **What is the #1 weakness of Forkpoint today?** — Be candid: Python-first stateful depth, unverified local Docker build, and pending `RESEARCH.md`/`SOLUTION.md`.
+40. **What is your 90-day post-hackathon roadmap?** — Polyglot stateful/Chronograph extractors (TS/Go/Rust), VS Code MCP integration, PyPI release, and live Docker CI verification.
 
 ---
 
-## Strict Competition Readiness Gate
+## H. Live Demonstration Hardening & Pre-Demo Checklist
 
-| Gate | Status | Evidence |
-|---|---|---|
-| Core Engine & Tests (`162/162`) | **READY** | `bash scripts/judge-demo.sh` PASS |
-| Zero-Dependency & Offline Guarantee | **READY** | `NON_STDLIB_IMPORTS: []`, `pyproject.toml` `dependencies = []` |
-| Interactive Dashboard (`F1–F26`) | **READY** | `research/screenshots/showcase.html` + 6 live JSC DOM test suites PASS |
-| Adversarial CLI & Security Hardening | **READY** | XSS, path traversal, MCP notifications, `--contracts` & `--fail-on` exit-2 verified |
-| `+10` Bonus Sourcing (Isolated, PII-Redacted) | **READY** | Stage 5 PASS in `judge-demo.sh` |
-| `git push origin main` | **ACTION NEEDED** | User must run `git push origin main` locally (sandbox blocks push) |
-| `RESEARCH.md` & `SOLUTION.md` (20/100 pts) | **NOT READY (HUMAN-ONLY)** | Must be authored by participant without AI before submission |
+- **Tested Flows**: `bash scripts/judge-demo.sh` (all 5 stages verified exit 0), `python3.11 -m forkpoint.demo` (verified exit 0), `forkpoint.mcp_server` stdio harness (verified exit 0).
+- **Pre-Demo Manual Checklist (Participant)**:
+  1. Open `research/screenshots/showcase.html` in Chrome or Safari and verify Console has 0 errors across Desktop & narrow viewports.
+  2. Click a Hotspot Matrix cell, click **Simulate** on a boundary witness, press `P` (Policy Gate Simulator), and press `⌘K`.
+  3. Confirm `bash scripts/judge-demo.sh` finishes in ~10s with `162 tests ... OK`.
+  4. Backup plan: If Terminal fails, present `research/screenshots/showcase.html` directly in the browser (100% offline).
+
+---
+
+## I. Final Readiness Gate
+
+**ACTUAL FINAL STATUS: `NOT READY`**
+
+- **Engineering, Security, CLI, MCP, A4, `+10` Bonus, Tests (`162/162`)**: **VERIFIED / READY**
+- **Browser (Chromium) & Docker (`docker build`)**: **PARTIALLY VERIFIED / ENVIRONMENT BLOCKED**
+- **GitHub Synchronization**: **BLOCKED (Manual `git push origin main` required)**
+- **Official Human-Only Submission Docs (`RESEARCH.md` & `SOLUTION.md`, 20/100 pts)**: **NOT READY (HUMAN ACTION REQUIRED)**

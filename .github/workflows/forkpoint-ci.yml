@@ -13,45 +13,75 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
     steps:
       - name: Checkout full Git history
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Set up Python 3.11
+      - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python-version }}
 
       - name: Bytecode compilation check
         run: python -m compileall -q forkpoint tests benchmarks
 
-      - name: Run full unit and acceptance test suite
+      - name: Verify zero non-stdlib runtime imports
+        run: |
+          python - << 'EOF'
+          import ast, pathlib, sys
+          stdlib = sys.stdlib_module_names | {"forkpoint"}
+          bad = []
+          for p in sorted(pathlib.Path("forkpoint").rglob("*.py")):
+              tree = ast.parse(p.read_text(encoding="utf-8"))
+              for node in ast.walk(tree):
+                  if isinstance(node, ast.Import):
+                      for alias in node.names:
+                          root = alias.name.split(".")[0]
+                          if root not in stdlib:
+                              bad.append((str(p), root))
+                  elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                      root = node.module.split(".")[0]
+                      if root not in stdlib:
+                          bad.append((str(p), root))
+          assert not bad, f"Non-stdlib imports detected: {bad}"
+          print("NON_STDLIB_IMPORTS: []")
+          EOF
+
+      - name: Run full unit, security, and adversarial test suite
         run: python -m unittest discover -s tests -q
 
       - name: Run Directive 06 semantic audit benchmark
         run: python -m benchmarks.directive06_semantic_audit --engine .
 
       - name: Generate zero-execution behavioral audit and enforce CI policy gate
+        if: matrix.python-version == '3.11'
         run: |
           mkdir -p ci-artifacts
-          python -m forkpoint.audit . --authorized-root .. --format json --out ci-artifacts/forkpoint-audit.json --fail-on regressions,invariants
+          python -m forkpoint.audit . --authorized-root .. --format json --out ci-artifacts/forkpoint-audit.json --fail-on regressions,invariants,trojan_source,redos
           python -m forkpoint.attestation ci-artifacts/forkpoint-audit.json
           python -m forkpoint.audit . --authorized-root .. --format sarif --out ci-artifacts/forkpoint-audit.sarif
           python -m forkpoint.audit . --authorized-root .. --format intoto --out ci-artifacts/forkpoint-attestation.intoto.json
+          python -m forkpoint.audit . --authorized-root .. --format witness-yaml --out ci-artifacts/forkpoint-witnesses.yml
           python -m forkpoint.audit . --authorized-root .. --format html --out ci-artifacts/forkpoint-audit.html
           python -m forkpoint.audit . --authorized-root .. --format markdown --out ci-artifacts/forkpoint-pr.md
           python -m forkpoint.audit . --authorized-root .. --format badge --out ci-artifacts/forkpoint-badge.svg
           cat ci-artifacts/forkpoint-pr.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload SARIF 2.1.0 report to GitHub Code Scanning
+        if: matrix.python-version == '3.11'
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: ci-artifacts/forkpoint-audit.sarif
           category: forkpoint-behavioral-audit
 
       - name: Upload behavioral attestation and HTML audit dashboard
+        if: matrix.python-version == '3.11'
         uses: actions/upload-artifact@v4
         with:
           name: forkpoint-behavioral-audit
